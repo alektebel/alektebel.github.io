@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-11T00:28:44",
+ "generated_at": "2026-12-06T02:07:08",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -9,14 +9,14 @@
  "totals": {
   "courses": 75,
   "complete": 0,
-  "doing": 0,
-  "ready": 75,
+  "doing": 1,
+  "ready": 74,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 192,
-  "repo_remaining": 2490,
+  "checks_total": 180,
+  "repo_remaining": 2488,
   "repo_baseline": 2490,
-  "repo_fraction": 0.0
+  "repo_fraction": 0.0008
  },
  "next": {
   "slug": "aws-from-scratch",
@@ -44,15 +44,15 @@
     "headline": "Build your own AWS",
     "blurb": "Learn about IAM, S3, leased queues, DynamoDB and more",
     "description": "Toy IAM, S3, SQS, DynamoDB, Lambda, SNS, KMS and VPC, plus a capstone that wires them and breaks them on purpose.",
-    "why": "Eight mechanism families in pure Python, 18 checks. The best first course: no dependencies, every stage is a real failure mode.",
+    "why": "Eight mechanism families in pure Python, 68 one-behavior stages. The best first course: no dependencies, every stage is a real failure mode.",
     "logo": "aws",
     "logo_url": "logos/aws.svg",
-    "stages": 63,
+    "stages": 68,
     "ready": true,
-    "state": "ready",
+    "state": "doing",
     "checks": {
      "passed": 0,
-     "total": 63,
+     "total": 68,
      "fraction": 0.0
     },
     "stages_detail": [
@@ -200,8 +200,8 @@
        "Store the body under the FULL key, verbatim. \"a/b.txt\" is one opaque key: no split(\"/\"), no normalisation, no case handling, no pathlib, nothing created for the a/ prefix.",
        "get_object on the same bucket and key returns a Version whose body is exactly the bytes written (b\"hello\"), not a str, not decoded, not the key.",
        "Fill the Version record: bucket._next_version() for version_id, body, size=len(body), last_modified=time.time(), metadata=dict(metadata or {}), and a placeholder etag string.",
-       "Keep bucket.objects[key] as a list of Version. Unversioned writes overwrite in place (history[:] = [version], length 1); versioned writes append (stage 15). Stage 9 exercises only the unversioned path.",
-       "get_object defaults version_id=None to the current (last) Version. Version lookup is stages 15-17; do not implement it yet.",
+       "Keep bucket.objects[key] as a list of Version. Unversioned writes overwrite in place (history[:] = [version], length 1); versioned writes append (stage 16). Stage 9 exercises only the unversioned path.",
+       "get_object defaults version_id=None to the current (last) Version. Version lookup is stages 16-18; do not implement it yet.",
        "put_object returns a str. Stage 9 does not assert it: return the placeholder ETag string so stage 11 changes only compute_etag.",
        "Do not call compute_etag(): it is stage 11 and still raises NotImplementedError."
       ],
@@ -402,10 +402,42 @@
      {
       "id": 13,
       "file": "s3.py",
+      "title": "Assemble multipart parts in part-number order",
+      "tags": [],
+      "status": "TODO",
+      "action": "Implement create_multipart_upload (returns a new upload id), upload_part (stores the body under its part number; unknown upload id raises S3Error NoSuchUpload) and complete_multipart_upload (joins parts sorted by number, stores the object, removes the upload, returns the ETag).",
+      "why": "Large objects upload as numbered parts, possibly out of order and in parallel. Nothing exists under the key until the upload is completed; completion joins the parts by part number, not by arrival order, and stamps the multipart ETag from stage 12.",
+      "predict": "Parts 2 then 1 are uploaded; what body does get_object return after completion?",
+      "example": "",
+      "target": "S3.complete_multipart_upload",
+      "requirements": [],
+      "out_of_scope": [],
+      "hints": [],
+      "learning": null
+     },
+     {
+      "id": 14,
+      "file": "s3.py",
+      "title": "Report incomplete multipart uploads as stored bytes",
+      "tags": [],
+      "status": "TODO",
+      "action": "Implement abandoned_uploads(bucket): map each still-open upload id to the total bytes of its parts. Completed uploads no longer appear.",
+      "why": "An upload that is never completed or aborted keeps its parts. They are invisible to listings but still stored and still billed, which is why buckets that take large uploads need a lifecycle rule to abort them.",
+      "predict": "One upload has a 4-byte and a 6-byte part and was never completed. What does abandoned_uploads report? Does list_objects show it?",
+      "example": "",
+      "target": "S3.abandoned_uploads",
+      "requirements": [],
+      "out_of_scope": [],
+      "hints": [],
+      "learning": null
+     },
+     {
+      "id": 15,
+      "file": "s3.py",
       "title": "List object keys as a flat sequence",
       "tags": [],
       "status": "TODO",
-      "action": "List object keys as a flat sequence.",
+      "action": "List object keys as a flat sequence, sorted, keeping only keys that start with prefix (an empty prefix keeps everything).",
       "why": "S3 stores keys in a flat namespace.",
       "predict": "How many keys appear when listing a/1, a/2, and top without a delimiter?",
       "example": "",
@@ -416,7 +448,7 @@
       "learning": null
      },
      {
-      "id": 14,
+      "id": 16,
       "file": "s3.py",
       "title": "Collapse shared prefixes when a delimiter is requested",
       "tags": [],
@@ -432,7 +464,23 @@
       "learning": null
      },
      {
-      "id": 15,
+      "id": 17,
+      "file": "s3.py",
+      "title": "Page a listing with max_keys and a continuation token",
+      "tags": [],
+      "status": "TODO",
+      "action": "Extend S3.list_objects: stop once max_keys keys (plus common prefixes) are collected, report is_truncated only if live keys remain beyond them, and when continuation_token is given, start strictly after that key.",
+      "why": "S3 never returns an unbounded listing. A response holds at most max_keys entries, sets is_truncated when more remain, and hands back next_continuation_token: the last key it returned.",
+      "predict": "Listing a/1, a/2, top with max_keys=2: what comes back, and what does the second call with the token return?",
+      "example": "",
+      "target": "S3.list_objects",
+      "requirements": [],
+      "out_of_scope": [],
+      "hints": [],
+      "learning": null
+     },
+     {
+      "id": 18,
       "file": "s3.py",
       "title": "Retain prior values after writes to a versioned key",
       "tags": [],
@@ -448,7 +496,7 @@
       "learning": null
      },
      {
-      "id": 16,
+      "id": 19,
       "file": "s3.py",
       "title": "Append a delete marker for a plain delete in a versioned bucket",
       "tags": [],
@@ -464,7 +512,7 @@
       "learning": null
      },
      {
-      "id": 17,
+      "id": 20,
       "file": "s3.py",
       "title": "Delete one specified version",
       "tags": [],
@@ -480,12 +528,12 @@
       "learning": null
      },
      {
-      "id": 18,
+      "id": 21,
       "file": "sqs.py",
       "title": "Hide a received message for its visibility interval",
       "tags": [],
       "status": "TODO",
-      "action": "Queue.send is supplied. Implement receive so one message becomes invisible until its visibility timeout. Lease expiry arrives in stage 19.",
+      "action": "Queue.send is supplied. Implement receive so one message becomes invisible until its visibility timeout. Lease expiry arrives in stage 22.",
       "why": "Receiving an SQS message temporarily hides it from other consumers.",
       "predict": "Can a second consumer receive the message five seconds after the first?",
       "example": "",
@@ -496,7 +544,7 @@
       "learning": null
      },
      {
-      "id": 19,
+      "id": 22,
       "file": "sqs.py",
       "title": "Make an undeleted message visible after the interval",
       "tags": [],
@@ -512,7 +560,7 @@
       "learning": null
      },
      {
-      "id": 20,
+      "id": 23,
       "file": "sqs.py",
       "title": "Give each receive a new receipt handle",
       "tags": [],
@@ -528,7 +576,7 @@
       "learning": null
      },
      {
-      "id": 21,
+      "id": 24,
       "file": "sqs.py",
       "title": "Delete the message with its current handle",
       "tags": [],
@@ -544,7 +592,7 @@
       "learning": null
      },
      {
-      "id": 22,
+      "id": 25,
       "file": "sqs.py",
       "title": "Change visibility relative to the call time",
       "tags": [],
@@ -560,7 +608,7 @@
       "learning": null
      },
      {
-      "id": 23,
+      "id": 26,
       "file": "sqs.py",
       "title": "Move a repeatedly received message to a dead-letter queue",
       "tags": [],
@@ -576,7 +624,7 @@
       "learning": null
      },
      {
-      "id": 24,
+      "id": 27,
       "file": "sqs.py",
       "title": "Block another in-flight message from the same FIFO group",
       "tags": [],
@@ -592,7 +640,7 @@
       "learning": null
      },
      {
-      "id": 25,
+      "id": 28,
       "file": "sqs.py",
       "title": "Let a different FIFO group progress",
       "tags": [],
@@ -608,23 +656,23 @@
       "learning": null
      },
      {
-      "id": 26,
+      "id": 29,
       "file": "sqs.py",
       "title": "Suppress a duplicate deduplication ID inside the toy window",
       "tags": [],
-      "status": "FAIL",
-      "action": "Suppress a duplicate deduplication ID inside the toy window.",
-      "why": "A bounded deduplication window absorbs producer retries.",
+      "status": "TODO",
+      "action": "In sqs.py, implement Queue._is_duplicate(dedup_id, now): return True if dedup_window holds that id from less than 300 seconds ago; otherwise record now for the id and return False.",
+      "why": "A FIFO queue drops a message whose deduplication ID it accepted less than 300 seconds ago, so producer retries do not create duplicates. send() already calls _is_duplicate(); you write it.",
       "predict": "What happens to a repeated dedup ID at t=10 and t=400?",
       "example": "",
-      "target": "Queue.send",
+      "target": "Queue._is_duplicate",
       "requirements": [],
       "out_of_scope": [],
       "hints": [],
       "learning": null
      },
      {
-      "id": 27,
+      "id": 30,
       "file": "dynamodb.py",
       "title": "Use both partition and sort values as a composite key",
       "tags": [],
@@ -640,7 +688,7 @@
       "learning": null
      },
      {
-      "id": 28,
+      "id": 31,
       "file": "dynamodb.py",
       "title": "Query only a named partition key",
       "tags": [],
@@ -656,7 +704,7 @@
       "learning": null
      },
      {
-      "id": 29,
+      "id": 32,
       "file": "dynamodb.py",
       "title": "Make a conditional put atomic",
       "tags": [],
@@ -672,7 +720,7 @@
       "learning": null
      },
      {
-      "id": 30,
+      "id": 33,
       "file": "dynamodb.py",
       "title": "Charge the toy's strong read twice its eventual read",
       "tags": [],
@@ -688,7 +736,7 @@
       "learning": null
      },
      {
-      "id": 31,
+      "id": 34,
       "file": "dynamodb.py",
       "title": "Apply the toy's write budget per partition",
       "tags": [],
@@ -704,7 +752,7 @@
       "learning": null
      },
      {
-      "id": 32,
+      "id": 35,
       "file": "dynamodb.py",
       "title": "Spread distinct partition keys across partitions",
       "tags": [],
@@ -720,7 +768,7 @@
       "learning": null
      },
      {
-      "id": 33,
+      "id": 36,
       "file": "dynamodb.py",
       "title": "Apply a scan filter after reading items",
       "tags": [],
@@ -736,7 +784,23 @@
       "learning": null
      },
      {
-      "id": 34,
+      "id": 37,
+      "file": "dynamodb.py",
+      "title": "Query a global secondary index by a non-key attribute",
+      "tags": [],
+      "status": "TODO",
+      "action": "Implement Table.add_gsi (create the index, register it in self.indexes, build it) and GlobalSecondaryIndex.reindex and query: index every item that has the index's partition attribute, and return copies of the items under one value.",
+      "why": "A table can only be queried by its partition key. A global secondary index is a second copy of the items, keyed by another attribute, so you can ask a different question without a scan.",
+      "predict": "Orders are keyed by customer. Through an index on status, which orders does a query for 'pending' return?",
+      "example": "",
+      "target": "Table.add_gsi",
+      "requirements": [],
+      "out_of_scope": [],
+      "hints": [],
+      "learning": null
+     },
+     {
+      "id": 38,
       "file": "lambda_svc.py",
       "title": "Initialize an execution environment on first use",
       "tags": [],
@@ -752,7 +816,7 @@
       "learning": null
      },
      {
-      "id": 35,
+      "id": 39,
       "file": "lambda_svc.py",
       "title": "Reuse an environment between invocations",
       "tags": [],
@@ -768,7 +832,7 @@
       "learning": null
      },
      {
-      "id": 36,
+      "id": 40,
       "file": "lambda_svc.py",
       "title": "Replace an expired toy environment",
       "tags": [],
@@ -784,7 +848,7 @@
       "learning": null
      },
      {
-      "id": 37,
+      "id": 41,
       "file": "lambda_svc.py",
       "title": "Report and bill an invocation timeout",
       "tags": [],
@@ -800,7 +864,7 @@
       "learning": null
      },
      {
-      "id": 38,
+      "id": 42,
       "file": "lambda_svc.py",
       "title": "Enforce the account concurrency ceiling",
       "tags": [],
@@ -816,7 +880,7 @@
       "learning": null
      },
      {
-      "id": 39,
+      "id": 43,
       "file": "lambda_svc.py",
       "title": "Subtract reserved concurrency from the unreserved pool",
       "tags": [],
@@ -832,7 +896,7 @@
       "learning": null
      },
      {
-      "id": 40,
+      "id": 44,
       "file": "lambda_svc.py",
       "title": "Return synchronous handler failure to its caller",
       "tags": [],
@@ -848,7 +912,7 @@
       "learning": null
      },
      {
-      "id": 41,
+      "id": 45,
       "file": "lambda_svc.py",
       "title": "Retry a failed asynchronous handler in the toy's three-attempt policy",
       "tags": [],
@@ -864,7 +928,7 @@
       "learning": null
      },
      {
-      "id": 42,
+      "id": 46,
       "file": "lambda_svc.py",
       "title": "Send an exhausted asynchronous event to the dead-letter queue",
       "tags": [],
@@ -880,7 +944,7 @@
       "learning": null
      },
      {
-      "id": 43,
+      "id": 47,
       "file": "sns.py",
       "title": "Fan one publish out to all subscriptions",
       "tags": [],
@@ -896,7 +960,7 @@
       "learning": null
      },
      {
-      "id": 44,
+      "id": 48,
       "file": "sns.py",
       "title": "Match any allowed value for one SNS filter key",
       "tags": [],
@@ -912,7 +976,7 @@
       "learning": null
      },
      {
-      "id": 45,
+      "id": 49,
       "file": "sns.py",
       "title": "Require every ordinary SNS filter key",
       "tags": [],
@@ -928,7 +992,23 @@
       "learning": null
      },
      {
-      "id": 46,
+      "id": 50,
+      "file": "sns.py",
+      "title": "Match a numeric range in an SNS filter",
+      "tags": [],
+      "status": "TODO",
+      "action": "Extend _value_matches so a {\"numeric\": [...]} rule supports <, <=, >, >= and =, checking each operator/bound pair in turn.",
+      "why": "A filter value can be {\"numeric\": [op, bound, ...]}: operator/bound pairs such as [\">=\", 0, \"<\", 10]. Every pair must hold. Boundaries are where filters silently drop messages.",
+      "predict": "Does amount=100 match [\">\", 100]? Does it match [\">=\", 100]?",
+      "example": "",
+      "target": "_value_matches",
+      "requirements": [],
+      "out_of_scope": [],
+      "hints": [],
+      "learning": null
+     },
+     {
+      "id": 51,
       "file": "sns.py",
       "title": "Match a nested EventBridge pattern",
       "tags": [],
@@ -944,7 +1024,7 @@
       "learning": null
      },
      {
-      "id": 47,
+      "id": 52,
       "file": "sns.py",
       "title": "Fire every matching EventBridge rule",
       "tags": [],
@@ -960,7 +1040,7 @@
       "learning": null
      },
      {
-      "id": 48,
+      "id": 53,
       "file": "kms.py",
       "title": "Return plaintext and wrapped copies of one data key",
       "tags": [],
@@ -976,7 +1056,7 @@
       "learning": null
      },
      {
-      "id": 49,
+      "id": 54,
       "file": "kms.py",
       "title": "Encrypt an object locally with its data key",
       "tags": [],
@@ -992,7 +1072,7 @@
       "learning": null
      },
      {
-      "id": 50,
+      "id": 55,
       "file": "kms.py",
       "title": "Bind the wrapped key to an encryption context",
       "tags": [],
@@ -1008,7 +1088,7 @@
       "learning": null
      },
      {
-      "id": 51,
+      "id": 56,
       "file": "kms.py",
       "title": "Keep old key material usable after rotation",
       "tags": [],
@@ -1024,7 +1104,7 @@
       "learning": null
      },
      {
-      "id": 52,
+      "id": 57,
       "file": "vpc.py",
       "title": "Decide whether one CIDR contains another",
       "tags": [],
@@ -1040,7 +1120,7 @@
       "learning": null
      },
      {
-      "id": 53,
+      "id": 58,
       "file": "vpc.py",
       "title": "Reject an overlapping subnet",
       "tags": [],
@@ -1056,7 +1136,7 @@
       "learning": null
      },
      {
-      "id": 54,
+      "id": 59,
       "file": "vpc.py",
       "title": "Subtract AWS's five reserved subnet addresses",
       "tags": [],
@@ -1072,7 +1152,7 @@
       "learning": null
      },
      {
-      "id": 55,
+      "id": 60,
       "file": "vpc.py",
       "title": "Select the longest matching route prefix",
       "tags": [],
@@ -1088,7 +1168,7 @@
       "learning": null
      },
      {
-      "id": 56,
+      "id": 61,
       "file": "vpc.py",
       "title": "Permit reply traffic for an allowed security-group connection",
       "tags": [],
@@ -1104,7 +1184,7 @@
       "learning": null
      },
      {
-      "id": 57,
+      "id": 62,
       "file": "vpc.py",
       "title": "Evaluate a NACL reply separately",
       "tags": [],
@@ -1120,7 +1200,7 @@
       "learning": null
      },
      {
-      "id": 58,
+      "id": 63,
       "file": "vpc.py",
       "title": "Evaluate NACL rules in number order",
       "tags": [],
@@ -1136,7 +1216,7 @@
       "learning": null
      },
      {
-      "id": 59,
+      "id": 64,
       "file": "capstone.py",
       "title": "Publish one event after an upload",
       "tags": [],
@@ -1152,7 +1232,7 @@
       "learning": null
      },
      {
-      "id": 60,
+      "id": 65,
       "file": "capstone.py",
       "title": "Subscribe the work queue to the topic",
       "tags": [],
@@ -1168,7 +1248,7 @@
       "learning": null
      },
      {
-      "id": 61,
+      "id": 66,
       "file": "capstone.py",
       "title": "Connect SQS processing through Lambda to DynamoDB",
       "tags": [],
@@ -1184,7 +1264,7 @@
       "learning": null
      },
      {
-      "id": 62,
+      "id": 67,
       "file": "capstone.py",
       "title": "Authorize before the upload's first side effect",
       "tags": [],
@@ -1200,7 +1280,7 @@
       "learning": null
      },
      {
-      "id": 63,
+      "id": 68,
       "file": "capstone.py",
       "title": "Name the downstream failure origin",
       "tags": [],
@@ -1682,12 +1762,12 @@
     "why": "BPE, attention, sampling, KV cache, RoPE. 13 checks, pure Python.",
     "logo": "llm",
     "logo_url": "logos/llm.svg",
-    "stages": 30,
+    "stages": 13,
     "ready": true,
     "state": "ready",
     "checks": {
      "passed": 0,
-     "total": 30,
+     "total": 13,
      "fraction": 0.0
     },
     "stages_detail": [
@@ -1922,327 +2002,6 @@
       "action": "Rotate each (x2i, x2i+1) pair by pos*freq; check the norm is preserved and dot(q@p, k@p+d) ignores p entirely.",
       "why": "",
       "predict": "the relative dot product is identical for every p.",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 14,
-      "file": "architectures.py",
-      "title": "MoE: routing and expert loads",
-      "tags": [
-       "routing",
-       "sparsity"
-      ],
-      "status": "ERROR",
-      "action": "Router logits are dot products; route to the top_k experts by score (ties by lower index) and renormalise over the CHOSEN ones only.",
-      "why": "",
-      "predict": "top-2 of scores [1.0, 0.2, 1.08] picks experts 2 and 0.",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 15,
-      "file": "architectures.py",
-      "title": "GQA: shared KV heads",
-      "tags": [
-       "sharding",
-       "compression"
-      ],
-      "status": "ERROR",
-      "action": "Group KV heads into contiguous groups; each query head maps to KV head h % n_kv, cycling when there are more query heads.",
-      "why": "",
-      "predict": "32 query heads, 8 KV heads: the cache is a quarter the size.",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 16,
-      "file": "architectures.py",
-      "title": "MLA: latent compression",
-      "tags": [
-       "compression",
-       "exactness"
-      ],
-      "status": "ERROR",
-      "action": "Compress with an orthonormal seeded matrix (y = Wx), decompress with its transpose (x' = W^T y). W^T W = I makes the full-size roundtrip exact; a small latent must lose information.",
-      "why": "",
-      "predict": "the roundtrip error with latent = full dim (must be ~0).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 17,
-      "file": "architectures.py",
-      "title": "SSM: selective recurrence",
-      "tags": [
-       "recurrence"
-      ],
-      "status": "ERROR",
-      "action": "h' = exp(delta*A)*h + delta*B*x, y = C·h'. delta is the input-dependent gate: exp(delta*A) compounds every step.",
-      "why": "",
-      "predict": "an impulse with delta=1, A=-1 decays: 1, e^-1, e^-2...",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 18,
-      "file": "architectures.py",
-      "title": "diffusion: mask and denoise",
-      "tags": [
-       "denoising",
-       "determinism"
-      ],
-      "status": "ERROR",
-      "action": "Mask with the handed Random instance only; denoise unmasks the keep most-confident MASKED positions — already-final tokens are ignored.",
-      "why": "",
-      "predict": "rounds to fully unmask 10 tokens keeping 4/round (round up).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 19,
-      "file": "architectures.py",
-      "title": "TTT: inner-loop learning",
-      "tags": [
-       "inner-loop"
-      ],
-      "status": "ERROR",
-      "action": "One gradient step on (target - w·x)^2: w' = w + 2*lr*err*x. Train in sequence order; later tokens overwrite earlier ones.",
-      "why": "",
-      "predict": "error on the FIRST token after training the whole sequence (substantial).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 20,
-      "file": "architectures.py",
-      "title": "Titans: neural memory",
-      "tags": [
-       "memory-horizon",
-       "inner-loop"
-      ],
-      "status": "ERROR",
-      "action": "m' = m + lr*(surprise*x + momentum*prev_update), then 10% weight decay. Momentum carries the previous update through the window.",
-      "why": "",
-      "predict": "how many trailing tokens still influence the memory (the window).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 21,
-      "file": "architectures.py",
-      "title": "MoD: routed capacity",
-      "tags": [
-       "sparsity",
-       "routing"
-      ],
-      "status": "ERROR",
-      "action": "Pick exactly capacity positions by score (ties by lower index); every other row PASSES THROUGH UNCHANGED — that is the FLOP saving.",
-      "why": "",
-      "predict": "the multiply-adds skipped: (rows - capacity) * d.",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 22,
-      "file": "parallelism.py",
-      "title": "tensor parallelism",
-      "tags": [
-       "collectives",
-       "sharding"
-      ],
-      "status": "ERROR",
-      "action": "Column shards hold all rows / a band of columns and CONCATENATE; row shards hold a band of rows / all columns and ALL-REDUCE.",
-      "why": "",
-      "predict": "which path needs the all-reduce (row-parallel).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 23,
-      "file": "parallelism.py",
-      "title": "ZeRO model-state sharding",
-      "tags": [
-       "sharding",
-       "memory-horizon"
-      ],
-      "status": "ERROR",
-      "action": "Adam holds 4 floats per param (w, g, m, v). ZeRO partitions: stage 1 the optimizer state, 2 + gradients, 3 + parameters.",
-      "why": "",
-      "predict": "ZeRO-3 across 4 workers: exactly a quarter of the full footprint.",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 24,
-      "file": "parallelism.py",
-      "title": "GPipe microbatching",
-      "tags": [
-       "schedule",
-       "partition"
-      ],
-      "status": "ERROR",
-      "action": "Stage s starts microbatch t-s at step t (the staircase). Bubble = (stages-1) / (stages-1 + microbatches) — more microbatches shrink it.",
-      "why": "",
-      "predict": "the bubble fraction for 4 stages, 8 microbatches (3/11).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 25,
-      "file": "parallelism.py",
-      "title": "mixed precision",
-      "tags": [
-       "precision",
-       "numerical-stability"
-      ],
-      "status": "ERROR",
-      "action": "fp16 rounds to even at halfway (1+2^-11 stays 1.0; 1+2^-10+2^-11 steps up). Grads are fp16-rounded; the update lands on fp32 masters.",
-      "why": "",
-      "predict": "summing 60000+60000 in fp16 (overflow at 65504).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 26,
-      "file": "parallelism.py",
-      "title": "FlashAttention tiling",
-      "tags": [
-       "tiling",
-       "online-softmax"
-      ],
-      "status": "ERROR",
-      "action": "Fold tiles with a running max: rescale the accumulator by exp(old_max - new_max) each time. Never materialise the t*t scores.",
-      "why": "",
-      "predict": "tiled vs naive output difference (~0 to 1e-9).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 27,
-      "file": "parallelism.py",
-      "title": "activation checkpointing",
-      "tags": [
-       "recompute",
-       "exactness"
-      ],
-      "status": "ERROR",
-      "action": "Keep a checkpoint every k blocks, then RECOMPUTE the rest segment by segment. The recomputed activations must match eager exactly.",
-      "why": "",
-      "predict": "stored + one-block-recompute vs every-block (the saving).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 28,
-      "file": "parallelism.py",
-      "title": "sequence parallelism",
-      "tags": [
-       "collectives",
-       "exactness"
-      ],
-      "status": "ERROR",
-      "action": "Scatter the sequence into shards, reduce partial sums of x and x^2 across workers, then normalise. Must match single-worker LayerNorm.",
-      "why": "",
-      "predict": "sequence-parallel vs local LayerNorm difference (~0).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 29,
-      "file": "parallelism.py",
-      "title": "context parallelism",
-      "tags": [
-       "online-softmax",
-       "partition"
-      ],
-      "status": "ERROR",
-      "action": "The query positions are FIXED across ring steps; only the KV shard moves. Mask by absolute position, fold with the running max.",
-      "why": "",
-      "predict": "query 0's denominator after every shard (only key 0 is unmasked).",
-      "example": "",
-      "target": "",
-      "requirements": [],
-      "out_of_scope": [],
-      "hints": [],
-      "learning": null
-     },
-     {
-      "id": 30,
-      "file": "parallelism.py",
-      "title": "expert parallelism",
-      "tags": [
-       "partition",
-       "routing"
-      ],
-      "status": "ERROR",
-      "action": "Expert e lives on worker e % n_workers; dispatch groups token indices by their expert's worker, the combine scatters them back.",
-      "why": "",
-      "predict": "tokens [0,1,2,0] with experts [0,1,2,0] on 2 workers: [[0,2,3],[1]].",
       "example": "",
       "target": "",
       "requirements": [],
@@ -2863,10 +2622,10 @@
      "id": "A1",
      "title": "AWS From Scratch",
      "kind": "ready",
-     "why": "Eight mechanism families in pure Python, 18 checks. The best first course: no dependencies, every stage is a real failure mode.",
+     "why": "Eight mechanism families in pure Python, 68 one-behavior stages. The best first course: no dependencies, every stage is a real failure mode.",
      "prereq": [],
-     "state": "ready",
-     "symbol": "○",
+     "state": "doing",
+     "symbol": "●",
      "course": "aws-from-scratch",
      "logo": "aws",
      "logo_url": "logos/aws.svg",
@@ -2874,14 +2633,14 @@
      "showcase": true,
      "checks": {
       "passed": 0,
-      "total": 63,
+      "total": 68,
       "fraction": 0.0
      },
      "repo": {
       "baseline": 69,
-      "remaining": 69,
-      "written": 0,
-      "fraction": 0.0
+      "remaining": 67,
+      "written": 2,
+      "fraction": 0.029
      },
      "next_step": 1,
      "stages": [
@@ -3029,8 +2788,8 @@
         "Store the body under the FULL key, verbatim. \"a/b.txt\" is one opaque key: no split(\"/\"), no normalisation, no case handling, no pathlib, nothing created for the a/ prefix.",
         "get_object on the same bucket and key returns a Version whose body is exactly the bytes written (b\"hello\"), not a str, not decoded, not the key.",
         "Fill the Version record: bucket._next_version() for version_id, body, size=len(body), last_modified=time.time(), metadata=dict(metadata or {}), and a placeholder etag string.",
-        "Keep bucket.objects[key] as a list of Version. Unversioned writes overwrite in place (history[:] = [version], length 1); versioned writes append (stage 15). Stage 9 exercises only the unversioned path.",
-        "get_object defaults version_id=None to the current (last) Version. Version lookup is stages 15-17; do not implement it yet.",
+        "Keep bucket.objects[key] as a list of Version. Unversioned writes overwrite in place (history[:] = [version], length 1); versioned writes append (stage 16). Stage 9 exercises only the unversioned path.",
+        "get_object defaults version_id=None to the current (last) Version. Version lookup is stages 16-18; do not implement it yet.",
         "put_object returns a str. Stage 9 does not assert it: return the placeholder ETag string so stage 11 changes only compute_etag.",
         "Do not call compute_etag(): it is stage 11 and still raises NotImplementedError."
        ],
@@ -3231,10 +2990,42 @@
       {
        "id": 13,
        "file": "s3.py",
+       "title": "Assemble multipart parts in part-number order",
+       "tags": [],
+       "status": "TODO",
+       "action": "Implement create_multipart_upload (returns a new upload id), upload_part (stores the body under its part number; unknown upload id raises S3Error NoSuchUpload) and complete_multipart_upload (joins parts sorted by number, stores the object, removes the upload, returns the ETag).",
+       "why": "Large objects upload as numbered parts, possibly out of order and in parallel. Nothing exists under the key until the upload is completed; completion joins the parts by part number, not by arrival order, and stamps the multipart ETag from stage 12.",
+       "predict": "Parts 2 then 1 are uploaded; what body does get_object return after completion?",
+       "example": "",
+       "target": "S3.complete_multipart_upload",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "s3.py",
+       "title": "Report incomplete multipart uploads as stored bytes",
+       "tags": [],
+       "status": "TODO",
+       "action": "Implement abandoned_uploads(bucket): map each still-open upload id to the total bytes of its parts. Completed uploads no longer appear.",
+       "why": "An upload that is never completed or aborted keeps its parts. They are invisible to listings but still stored and still billed, which is why buckets that take large uploads need a lifecycle rule to abort them.",
+       "predict": "One upload has a 4-byte and a 6-byte part and was never completed. What does abandoned_uploads report? Does list_objects show it?",
+       "example": "",
+       "target": "S3.abandoned_uploads",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "s3.py",
        "title": "List object keys as a flat sequence",
        "tags": [],
        "status": "TODO",
-       "action": "List object keys as a flat sequence.",
+       "action": "List object keys as a flat sequence, sorted, keeping only keys that start with prefix (an empty prefix keeps everything).",
        "why": "S3 stores keys in a flat namespace.",
        "predict": "How many keys appear when listing a/1, a/2, and top without a delimiter?",
        "example": "",
@@ -3245,7 +3036,7 @@
        "learning": null
       },
       {
-       "id": 14,
+       "id": 16,
        "file": "s3.py",
        "title": "Collapse shared prefixes when a delimiter is requested",
        "tags": [],
@@ -3261,7 +3052,23 @@
        "learning": null
       },
       {
-       "id": 15,
+       "id": 17,
+       "file": "s3.py",
+       "title": "Page a listing with max_keys and a continuation token",
+       "tags": [],
+       "status": "TODO",
+       "action": "Extend S3.list_objects: stop once max_keys keys (plus common prefixes) are collected, report is_truncated only if live keys remain beyond them, and when continuation_token is given, start strictly after that key.",
+       "why": "S3 never returns an unbounded listing. A response holds at most max_keys entries, sets is_truncated when more remain, and hands back next_continuation_token: the last key it returned.",
+       "predict": "Listing a/1, a/2, top with max_keys=2: what comes back, and what does the second call with the token return?",
+       "example": "",
+       "target": "S3.list_objects",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
        "file": "s3.py",
        "title": "Retain prior values after writes to a versioned key",
        "tags": [],
@@ -3277,7 +3084,7 @@
        "learning": null
       },
       {
-       "id": 16,
+       "id": 19,
        "file": "s3.py",
        "title": "Append a delete marker for a plain delete in a versioned bucket",
        "tags": [],
@@ -3293,7 +3100,7 @@
        "learning": null
       },
       {
-       "id": 17,
+       "id": 20,
        "file": "s3.py",
        "title": "Delete one specified version",
        "tags": [],
@@ -3309,12 +3116,12 @@
        "learning": null
       },
       {
-       "id": 18,
+       "id": 21,
        "file": "sqs.py",
        "title": "Hide a received message for its visibility interval",
        "tags": [],
        "status": "TODO",
-       "action": "Queue.send is supplied. Implement receive so one message becomes invisible until its visibility timeout. Lease expiry arrives in stage 19.",
+       "action": "Queue.send is supplied. Implement receive so one message becomes invisible until its visibility timeout. Lease expiry arrives in stage 22.",
        "why": "Receiving an SQS message temporarily hides it from other consumers.",
        "predict": "Can a second consumer receive the message five seconds after the first?",
        "example": "",
@@ -3325,7 +3132,7 @@
        "learning": null
       },
       {
-       "id": 19,
+       "id": 22,
        "file": "sqs.py",
        "title": "Make an undeleted message visible after the interval",
        "tags": [],
@@ -3341,7 +3148,7 @@
        "learning": null
       },
       {
-       "id": 20,
+       "id": 23,
        "file": "sqs.py",
        "title": "Give each receive a new receipt handle",
        "tags": [],
@@ -3357,7 +3164,7 @@
        "learning": null
       },
       {
-       "id": 21,
+       "id": 24,
        "file": "sqs.py",
        "title": "Delete the message with its current handle",
        "tags": [],
@@ -3373,7 +3180,7 @@
        "learning": null
       },
       {
-       "id": 22,
+       "id": 25,
        "file": "sqs.py",
        "title": "Change visibility relative to the call time",
        "tags": [],
@@ -3389,7 +3196,7 @@
        "learning": null
       },
       {
-       "id": 23,
+       "id": 26,
        "file": "sqs.py",
        "title": "Move a repeatedly received message to a dead-letter queue",
        "tags": [],
@@ -3405,7 +3212,7 @@
        "learning": null
       },
       {
-       "id": 24,
+       "id": 27,
        "file": "sqs.py",
        "title": "Block another in-flight message from the same FIFO group",
        "tags": [],
@@ -3421,7 +3228,7 @@
        "learning": null
       },
       {
-       "id": 25,
+       "id": 28,
        "file": "sqs.py",
        "title": "Let a different FIFO group progress",
        "tags": [],
@@ -3437,23 +3244,23 @@
        "learning": null
       },
       {
-       "id": 26,
+       "id": 29,
        "file": "sqs.py",
        "title": "Suppress a duplicate deduplication ID inside the toy window",
        "tags": [],
-       "status": "FAIL",
-       "action": "Suppress a duplicate deduplication ID inside the toy window.",
-       "why": "A bounded deduplication window absorbs producer retries.",
+       "status": "TODO",
+       "action": "In sqs.py, implement Queue._is_duplicate(dedup_id, now): return True if dedup_window holds that id from less than 300 seconds ago; otherwise record now for the id and return False.",
+       "why": "A FIFO queue drops a message whose deduplication ID it accepted less than 300 seconds ago, so producer retries do not create duplicates. send() already calls _is_duplicate(); you write it.",
        "predict": "What happens to a repeated dedup ID at t=10 and t=400?",
        "example": "",
-       "target": "Queue.send",
+       "target": "Queue._is_duplicate",
        "requirements": [],
        "out_of_scope": [],
        "hints": [],
        "learning": null
       },
       {
-       "id": 27,
+       "id": 30,
        "file": "dynamodb.py",
        "title": "Use both partition and sort values as a composite key",
        "tags": [],
@@ -3469,7 +3276,7 @@
        "learning": null
       },
       {
-       "id": 28,
+       "id": 31,
        "file": "dynamodb.py",
        "title": "Query only a named partition key",
        "tags": [],
@@ -3485,7 +3292,7 @@
        "learning": null
       },
       {
-       "id": 29,
+       "id": 32,
        "file": "dynamodb.py",
        "title": "Make a conditional put atomic",
        "tags": [],
@@ -3501,7 +3308,7 @@
        "learning": null
       },
       {
-       "id": 30,
+       "id": 33,
        "file": "dynamodb.py",
        "title": "Charge the toy's strong read twice its eventual read",
        "tags": [],
@@ -3517,7 +3324,7 @@
        "learning": null
       },
       {
-       "id": 31,
+       "id": 34,
        "file": "dynamodb.py",
        "title": "Apply the toy's write budget per partition",
        "tags": [],
@@ -3533,7 +3340,7 @@
        "learning": null
       },
       {
-       "id": 32,
+       "id": 35,
        "file": "dynamodb.py",
        "title": "Spread distinct partition keys across partitions",
        "tags": [],
@@ -3549,7 +3356,7 @@
        "learning": null
       },
       {
-       "id": 33,
+       "id": 36,
        "file": "dynamodb.py",
        "title": "Apply a scan filter after reading items",
        "tags": [],
@@ -3565,7 +3372,23 @@
        "learning": null
       },
       {
-       "id": 34,
+       "id": 37,
+       "file": "dynamodb.py",
+       "title": "Query a global secondary index by a non-key attribute",
+       "tags": [],
+       "status": "TODO",
+       "action": "Implement Table.add_gsi (create the index, register it in self.indexes, build it) and GlobalSecondaryIndex.reindex and query: index every item that has the index's partition attribute, and return copies of the items under one value.",
+       "why": "A table can only be queried by its partition key. A global secondary index is a second copy of the items, keyed by another attribute, so you can ask a different question without a scan.",
+       "predict": "Orders are keyed by customer. Through an index on status, which orders does a query for 'pending' return?",
+       "example": "",
+       "target": "Table.add_gsi",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 38,
        "file": "lambda_svc.py",
        "title": "Initialize an execution environment on first use",
        "tags": [],
@@ -3581,7 +3404,7 @@
        "learning": null
       },
       {
-       "id": 35,
+       "id": 39,
        "file": "lambda_svc.py",
        "title": "Reuse an environment between invocations",
        "tags": [],
@@ -3597,7 +3420,7 @@
        "learning": null
       },
       {
-       "id": 36,
+       "id": 40,
        "file": "lambda_svc.py",
        "title": "Replace an expired toy environment",
        "tags": [],
@@ -3613,7 +3436,7 @@
        "learning": null
       },
       {
-       "id": 37,
+       "id": 41,
        "file": "lambda_svc.py",
        "title": "Report and bill an invocation timeout",
        "tags": [],
@@ -3629,7 +3452,7 @@
        "learning": null
       },
       {
-       "id": 38,
+       "id": 42,
        "file": "lambda_svc.py",
        "title": "Enforce the account concurrency ceiling",
        "tags": [],
@@ -3645,7 +3468,7 @@
        "learning": null
       },
       {
-       "id": 39,
+       "id": 43,
        "file": "lambda_svc.py",
        "title": "Subtract reserved concurrency from the unreserved pool",
        "tags": [],
@@ -3661,7 +3484,7 @@
        "learning": null
       },
       {
-       "id": 40,
+       "id": 44,
        "file": "lambda_svc.py",
        "title": "Return synchronous handler failure to its caller",
        "tags": [],
@@ -3677,7 +3500,7 @@
        "learning": null
       },
       {
-       "id": 41,
+       "id": 45,
        "file": "lambda_svc.py",
        "title": "Retry a failed asynchronous handler in the toy's three-attempt policy",
        "tags": [],
@@ -3693,7 +3516,7 @@
        "learning": null
       },
       {
-       "id": 42,
+       "id": 46,
        "file": "lambda_svc.py",
        "title": "Send an exhausted asynchronous event to the dead-letter queue",
        "tags": [],
@@ -3709,7 +3532,7 @@
        "learning": null
       },
       {
-       "id": 43,
+       "id": 47,
        "file": "sns.py",
        "title": "Fan one publish out to all subscriptions",
        "tags": [],
@@ -3725,7 +3548,7 @@
        "learning": null
       },
       {
-       "id": 44,
+       "id": 48,
        "file": "sns.py",
        "title": "Match any allowed value for one SNS filter key",
        "tags": [],
@@ -3741,7 +3564,7 @@
        "learning": null
       },
       {
-       "id": 45,
+       "id": 49,
        "file": "sns.py",
        "title": "Require every ordinary SNS filter key",
        "tags": [],
@@ -3757,7 +3580,23 @@
        "learning": null
       },
       {
-       "id": 46,
+       "id": 50,
+       "file": "sns.py",
+       "title": "Match a numeric range in an SNS filter",
+       "tags": [],
+       "status": "TODO",
+       "action": "Extend _value_matches so a {\"numeric\": [...]} rule supports <, <=, >, >= and =, checking each operator/bound pair in turn.",
+       "why": "A filter value can be {\"numeric\": [op, bound, ...]}: operator/bound pairs such as [\">=\", 0, \"<\", 10]. Every pair must hold. Boundaries are where filters silently drop messages.",
+       "predict": "Does amount=100 match [\">\", 100]? Does it match [\">=\", 100]?",
+       "example": "",
+       "target": "_value_matches",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 51,
        "file": "sns.py",
        "title": "Match a nested EventBridge pattern",
        "tags": [],
@@ -3773,7 +3612,7 @@
        "learning": null
       },
       {
-       "id": 47,
+       "id": 52,
        "file": "sns.py",
        "title": "Fire every matching EventBridge rule",
        "tags": [],
@@ -3789,7 +3628,7 @@
        "learning": null
       },
       {
-       "id": 48,
+       "id": 53,
        "file": "kms.py",
        "title": "Return plaintext and wrapped copies of one data key",
        "tags": [],
@@ -3805,7 +3644,7 @@
        "learning": null
       },
       {
-       "id": 49,
+       "id": 54,
        "file": "kms.py",
        "title": "Encrypt an object locally with its data key",
        "tags": [],
@@ -3821,7 +3660,7 @@
        "learning": null
       },
       {
-       "id": 50,
+       "id": 55,
        "file": "kms.py",
        "title": "Bind the wrapped key to an encryption context",
        "tags": [],
@@ -3837,7 +3676,7 @@
        "learning": null
       },
       {
-       "id": 51,
+       "id": 56,
        "file": "kms.py",
        "title": "Keep old key material usable after rotation",
        "tags": [],
@@ -3853,7 +3692,7 @@
        "learning": null
       },
       {
-       "id": 52,
+       "id": 57,
        "file": "vpc.py",
        "title": "Decide whether one CIDR contains another",
        "tags": [],
@@ -3869,7 +3708,7 @@
        "learning": null
       },
       {
-       "id": 53,
+       "id": 58,
        "file": "vpc.py",
        "title": "Reject an overlapping subnet",
        "tags": [],
@@ -3885,7 +3724,7 @@
        "learning": null
       },
       {
-       "id": 54,
+       "id": 59,
        "file": "vpc.py",
        "title": "Subtract AWS's five reserved subnet addresses",
        "tags": [],
@@ -3901,7 +3740,7 @@
        "learning": null
       },
       {
-       "id": 55,
+       "id": 60,
        "file": "vpc.py",
        "title": "Select the longest matching route prefix",
        "tags": [],
@@ -3917,7 +3756,7 @@
        "learning": null
       },
       {
-       "id": 56,
+       "id": 61,
        "file": "vpc.py",
        "title": "Permit reply traffic for an allowed security-group connection",
        "tags": [],
@@ -3933,7 +3772,7 @@
        "learning": null
       },
       {
-       "id": 57,
+       "id": 62,
        "file": "vpc.py",
        "title": "Evaluate a NACL reply separately",
        "tags": [],
@@ -3949,7 +3788,7 @@
        "learning": null
       },
       {
-       "id": 58,
+       "id": 63,
        "file": "vpc.py",
        "title": "Evaluate NACL rules in number order",
        "tags": [],
@@ -3965,7 +3804,7 @@
        "learning": null
       },
       {
-       "id": 59,
+       "id": 64,
        "file": "capstone.py",
        "title": "Publish one event after an upload",
        "tags": [],
@@ -3981,7 +3820,7 @@
        "learning": null
       },
       {
-       "id": 60,
+       "id": 65,
        "file": "capstone.py",
        "title": "Subscribe the work queue to the topic",
        "tags": [],
@@ -3997,7 +3836,7 @@
        "learning": null
       },
       {
-       "id": 61,
+       "id": 66,
        "file": "capstone.py",
        "title": "Connect SQS processing through Lambda to DynamoDB",
        "tags": [],
@@ -4013,7 +3852,7 @@
        "learning": null
       },
       {
-       "id": 62,
+       "id": 67,
        "file": "capstone.py",
        "title": "Authorize before the upload's first side effect",
        "tags": [],
@@ -4029,7 +3868,7 @@
        "learning": null
       },
       {
-       "id": 63,
+       "id": 68,
        "file": "capstone.py",
        "title": "Name the downstream failure origin",
        "tags": [],
@@ -4061,7 +3900,7 @@
      "showcase": true,
      "checks": {
       "passed": 0,
-      "total": 30,
+      "total": 13,
       "fraction": 0.0
      },
      "repo": {
@@ -4303,327 +4142,6 @@
        "action": "Rotate each (x2i, x2i+1) pair by pos*freq; check the norm is preserved and dot(q@p, k@p+d) ignores p entirely.",
        "why": "",
        "predict": "the relative dot product is identical for every p.",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 14,
-       "file": "architectures.py",
-       "title": "MoE: routing and expert loads",
-       "tags": [
-        "routing",
-        "sparsity"
-       ],
-       "status": "ERROR",
-       "action": "Router logits are dot products; route to the top_k experts by score (ties by lower index) and renormalise over the CHOSEN ones only.",
-       "why": "",
-       "predict": "top-2 of scores [1.0, 0.2, 1.08] picks experts 2 and 0.",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 15,
-       "file": "architectures.py",
-       "title": "GQA: shared KV heads",
-       "tags": [
-        "sharding",
-        "compression"
-       ],
-       "status": "ERROR",
-       "action": "Group KV heads into contiguous groups; each query head maps to KV head h % n_kv, cycling when there are more query heads.",
-       "why": "",
-       "predict": "32 query heads, 8 KV heads: the cache is a quarter the size.",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 16,
-       "file": "architectures.py",
-       "title": "MLA: latent compression",
-       "tags": [
-        "compression",
-        "exactness"
-       ],
-       "status": "ERROR",
-       "action": "Compress with an orthonormal seeded matrix (y = Wx), decompress with its transpose (x' = W^T y). W^T W = I makes the full-size roundtrip exact; a small latent must lose information.",
-       "why": "",
-       "predict": "the roundtrip error with latent = full dim (must be ~0).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 17,
-       "file": "architectures.py",
-       "title": "SSM: selective recurrence",
-       "tags": [
-        "recurrence"
-       ],
-       "status": "ERROR",
-       "action": "h' = exp(delta*A)*h + delta*B*x, y = C·h'. delta is the input-dependent gate: exp(delta*A) compounds every step.",
-       "why": "",
-       "predict": "an impulse with delta=1, A=-1 decays: 1, e^-1, e^-2...",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 18,
-       "file": "architectures.py",
-       "title": "diffusion: mask and denoise",
-       "tags": [
-        "denoising",
-        "determinism"
-       ],
-       "status": "ERROR",
-       "action": "Mask with the handed Random instance only; denoise unmasks the keep most-confident MASKED positions — already-final tokens are ignored.",
-       "why": "",
-       "predict": "rounds to fully unmask 10 tokens keeping 4/round (round up).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 19,
-       "file": "architectures.py",
-       "title": "TTT: inner-loop learning",
-       "tags": [
-        "inner-loop"
-       ],
-       "status": "ERROR",
-       "action": "One gradient step on (target - w·x)^2: w' = w + 2*lr*err*x. Train in sequence order; later tokens overwrite earlier ones.",
-       "why": "",
-       "predict": "error on the FIRST token after training the whole sequence (substantial).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 20,
-       "file": "architectures.py",
-       "title": "Titans: neural memory",
-       "tags": [
-        "memory-horizon",
-        "inner-loop"
-       ],
-       "status": "ERROR",
-       "action": "m' = m + lr*(surprise*x + momentum*prev_update), then 10% weight decay. Momentum carries the previous update through the window.",
-       "why": "",
-       "predict": "how many trailing tokens still influence the memory (the window).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 21,
-       "file": "architectures.py",
-       "title": "MoD: routed capacity",
-       "tags": [
-        "sparsity",
-        "routing"
-       ],
-       "status": "ERROR",
-       "action": "Pick exactly capacity positions by score (ties by lower index); every other row PASSES THROUGH UNCHANGED — that is the FLOP saving.",
-       "why": "",
-       "predict": "the multiply-adds skipped: (rows - capacity) * d.",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 22,
-       "file": "parallelism.py",
-       "title": "tensor parallelism",
-       "tags": [
-        "collectives",
-        "sharding"
-       ],
-       "status": "ERROR",
-       "action": "Column shards hold all rows / a band of columns and CONCATENATE; row shards hold a band of rows / all columns and ALL-REDUCE.",
-       "why": "",
-       "predict": "which path needs the all-reduce (row-parallel).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 23,
-       "file": "parallelism.py",
-       "title": "ZeRO model-state sharding",
-       "tags": [
-        "sharding",
-        "memory-horizon"
-       ],
-       "status": "ERROR",
-       "action": "Adam holds 4 floats per param (w, g, m, v). ZeRO partitions: stage 1 the optimizer state, 2 + gradients, 3 + parameters.",
-       "why": "",
-       "predict": "ZeRO-3 across 4 workers: exactly a quarter of the full footprint.",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 24,
-       "file": "parallelism.py",
-       "title": "GPipe microbatching",
-       "tags": [
-        "schedule",
-        "partition"
-       ],
-       "status": "ERROR",
-       "action": "Stage s starts microbatch t-s at step t (the staircase). Bubble = (stages-1) / (stages-1 + microbatches) — more microbatches shrink it.",
-       "why": "",
-       "predict": "the bubble fraction for 4 stages, 8 microbatches (3/11).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 25,
-       "file": "parallelism.py",
-       "title": "mixed precision",
-       "tags": [
-        "precision",
-        "numerical-stability"
-       ],
-       "status": "ERROR",
-       "action": "fp16 rounds to even at halfway (1+2^-11 stays 1.0; 1+2^-10+2^-11 steps up). Grads are fp16-rounded; the update lands on fp32 masters.",
-       "why": "",
-       "predict": "summing 60000+60000 in fp16 (overflow at 65504).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 26,
-       "file": "parallelism.py",
-       "title": "FlashAttention tiling",
-       "tags": [
-        "tiling",
-        "online-softmax"
-       ],
-       "status": "ERROR",
-       "action": "Fold tiles with a running max: rescale the accumulator by exp(old_max - new_max) each time. Never materialise the t*t scores.",
-       "why": "",
-       "predict": "tiled vs naive output difference (~0 to 1e-9).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 27,
-       "file": "parallelism.py",
-       "title": "activation checkpointing",
-       "tags": [
-        "recompute",
-        "exactness"
-       ],
-       "status": "ERROR",
-       "action": "Keep a checkpoint every k blocks, then RECOMPUTE the rest segment by segment. The recomputed activations must match eager exactly.",
-       "why": "",
-       "predict": "stored + one-block-recompute vs every-block (the saving).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 28,
-       "file": "parallelism.py",
-       "title": "sequence parallelism",
-       "tags": [
-        "collectives",
-        "exactness"
-       ],
-       "status": "ERROR",
-       "action": "Scatter the sequence into shards, reduce partial sums of x and x^2 across workers, then normalise. Must match single-worker LayerNorm.",
-       "why": "",
-       "predict": "sequence-parallel vs local LayerNorm difference (~0).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 29,
-       "file": "parallelism.py",
-       "title": "context parallelism",
-       "tags": [
-        "online-softmax",
-        "partition"
-       ],
-       "status": "ERROR",
-       "action": "The query positions are FIXED across ring steps; only the KV shard moves. Mask by absolute position, fold with the running max.",
-       "why": "",
-       "predict": "query 0's denominator after every shard (only key 0 is unmasked).",
-       "example": "",
-       "target": "",
-       "requirements": [],
-       "out_of_scope": [],
-       "hints": [],
-       "learning": null
-      },
-      {
-       "id": 30,
-       "file": "parallelism.py",
-       "title": "expert parallelism",
-       "tags": [
-        "partition",
-        "routing"
-       ],
-       "status": "ERROR",
-       "action": "Expert e lives on worker e % n_workers; dispatch groups token indices by their expert's worker, the combine scatters them back.",
-       "why": "",
-       "predict": "tokens [0,1,2,0] with experts [0,1,2,0] on 2 workers: [[0,2,3],[1]].",
        "example": "",
        "target": "",
        "requirements": [],
@@ -13838,7 +13356,7 @@
      "id": "K6",
      "title": "Forward Deployed Engineer",
      "kind": "ready",
-     "why": "The twelve skills an FDE is hired for, as twelve stages against a customer that is data: the assertion, the session and the row; a deployment that cannot reach out; an invoice feed reconciled into a hybrid store; a retriever that filters before the limit; the legacy system as tools with the credential staying in the vault; PII masked on the way out and restored on the way back; a workflow that stops at a person and journals the decision; the model that fits the GPU somebody else owns; the AI's work counted in hours and cents; the customer's own tickets run in shadow and answered with one verdict; a vague ask turned into a scoped four weeks; and a runbook drilled against armed faults, handed to an admin who is not you. Built as `fde-from-scratch`: twelve stages over a provided `estate.py`, `network.py` and `meter.py` — the customer's directory, its basement and its meter — where every claim is held against the world's own log and no stage may write it. B1 is the retriever this course makes refuse a row, C1 the harness it points at the customer's tickets, D1 the protocol behind its tools, and J4 the discipline its credentials follow.",
+     "why": "The twelve skills an FDE is hired for, as twelve modules (92 one-behaviour stages) against a customer that is data: the assertion, the session and the row; a deployment that cannot reach out; an invoice feed reconciled into a hybrid store; a retriever that filters before the limit; the legacy system as tools with the credential staying in the vault; PII masked on the way out and restored on the way back; a workflow that stops at a person and journals the decision; the model that fits the GPU somebody else owns; the AI's work counted in hours and cents; the customer's own tickets run in shadow and answered with one verdict; a vague ask turned into a scoped four weeks; and a runbook drilled against armed faults, handed to an admin who is not you. Built as `fde-from-scratch`: twelve modules over a provided `estate.py`, `network.py` and `meter.py` — the customer's directory, its basement and its meter — where every claim is held against the world's own log and no stage may write it. B1 is the retriever this course makes refuse a row, C1 the harness it points at the customer's tickets, D1 the protocol behind its tools, and J4 the discipline its credentials follow.",
      "prereq": [
       "B1",
       "C1",
@@ -13864,14 +13382,14 @@
       {
        "id": 1,
        "file": "stage_01.py",
-       "title": "The assertion, the session and the row",
+       "title": "Rights come from roles",
        "tags": [
+        "the-assertion-the-session-and-the-row",
         "identity",
-        "sessions",
-        "tenancy"
+        "sessions"
        ],
        "status": "TODO",
-       "action": "Write `principal`, `open_session`, `session_valid`, `rights`, `row_visible`, `refuse_reason`, `visible_rows`, `Sessions` and `apply_scim` in stage_01.py.",
+       "action": "Write `rights` in stage_01.py.",
        "why": "",
        "predict": "What a principal is actually made of once an assertion has been verified, and which of the two things a refused row's reason is about.",
        "example": "",
@@ -13883,15 +13401,275 @@
       },
       {
        "id": 2,
-       "file": "stage_02.py",
-       "title": "A deployment that cannot reach out",
+       "file": "stage_01.py",
+       "title": "A principal built from verified claims",
        "tags": [
-        "air-gap",
-        "manifests",
-        "egress"
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
        ],
        "status": "TODO",
-       "action": "Write `DeployError`, `validate`, `plan`, `deploy`, `rollback` and `verify` in stage_02.py.",
+       "action": "Write `principal` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "stage_01.py",
+       "title": "Roles from the claim's groups, tenant from the directory",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_01.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "stage_01.py",
+       "title": "Open a session from a signed assertion",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `open_session` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "stage_01.py",
+       "title": "A session is valid until, not at, its expiry",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `session_valid` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "stage_01.py",
+       "title": "Open and hold sessions",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `Sessions()`, `Sessions.held`, `Sessions.open` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "stage_01.py",
+       "title": "Which sessions have run out",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `Sessions.expired` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "stage_01.py",
+       "title": "A subject's current session",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `Sessions.current` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "stage_01.py",
+       "title": "Find sessions by group",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `Sessions.by_group` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "stage_01.py",
+       "title": "Close a subject's session",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `Sessions.close` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "stage_01.py",
+       "title": "Refuse malformed sessions",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_01.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 12,
+       "file": "stage_01.py",
+       "title": "One row: tenant first, then clearance",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `refuse_reason`, `row_visible` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 13,
+       "file": "stage_01.py",
+       "title": "The rows a principal may read",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `visible_rows` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "stage_01.py",
+       "title": "A SCIM deactivation closes the sessions",
+       "tags": [
+        "the-assertion-the-session-and-the-row",
+        "identity",
+        "sessions"
+       ],
+       "status": "TODO",
+       "action": "Write `apply_scim` in stage_01.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "stage_02.py",
+       "title": "Refuse a manifest that would reach out",
+       "tags": [
+        "a-deployment-that-cannot-reach-out",
+        "air-gap",
+        "manifests"
+       ],
+       "status": "TODO",
+       "action": "Write `validate` in stage_02.py.",
        "why": "",
        "predict": "Why a plan that would reach `public` is refused before a single step runs, and how the world's own log proves it never did.",
        "example": "",
@@ -13902,16 +13680,96 @@
        "learning": null
       },
       {
-       "id": 3,
-       "file": "stage_03.py",
-       "title": "The invoice, the reconciliation and the hybrid store",
+       "id": 16,
+       "file": "stage_02.py",
+       "title": "Plan the install, step by step",
        "tags": [
-        "etl",
-        "reconciliation",
-        "ocr"
+        "a-deployment-that-cannot-reach-out",
+        "air-gap",
+        "manifests"
        ],
        "status": "TODO",
-       "action": "Write `EtlError`, `parse`, `tokens`, `reconcile`, `hybrid_load` and `report` in stage_03.py.",
+       "action": "Write `plan` in stage_02.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 17,
+       "file": "stage_02.py",
+       "title": "Deploy only a plan that validated",
+       "tags": [
+        "a-deployment-that-cannot-reach-out",
+        "air-gap",
+        "manifests"
+       ],
+       "status": "TODO",
+       "action": "Write `deploy` in stage_02.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
+       "file": "stage_02.py",
+       "title": "Roll back what was installed",
+       "tags": [
+        "a-deployment-that-cannot-reach-out",
+        "air-gap",
+        "manifests"
+       ],
+       "status": "TODO",
+       "action": "Write `rollback` in stage_02.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 19,
+       "file": "stage_02.py",
+       "title": "Verify against the network's own log",
+       "tags": [
+        "a-deployment-that-cannot-reach-out",
+        "air-gap",
+        "manifests"
+       ],
+       "status": "TODO",
+       "action": "Write `verify` in stage_02.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 20,
+       "file": "stage_03.py",
+       "title": "Parse a scanned invoice into a record",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Write `parse` in stage_03.py.",
        "why": "",
        "predict": "Which of a dirty amount's two separators is the decimal point, and what a record reports when its amount cannot be read at all.",
        "example": "",
@@ -13922,16 +13780,136 @@
        "learning": null
       },
       {
-       "id": 4,
-       "file": "stage_04.py",
-       "title": "Retrieval that cannot leak a row",
+       "id": 21,
+       "file": "stage_03.py",
+       "title": "Amounts: decimal commas and ambiguous separators",
        "tags": [
-        "retrieval",
-        "permissions",
-        "audit"
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
        ],
        "status": "TODO",
-       "action": "Write `RagError`, `search`, `filtered`, `answer` and `audit_answer` in stage_04.py.",
+       "action": "Make the functions you already wrote in stage_03.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 22,
+       "file": "stage_03.py",
+       "title": "Missing fields are reported, never defaulted",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_03.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 23,
+       "file": "stage_03.py",
+       "title": "Tokens for the keyword index",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Write `tokens` in stage_03.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 24,
+       "file": "stage_03.py",
+       "title": "Reconcile the invoice against the ledger",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Write `reconcile` in stage_03.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 25,
+       "file": "stage_03.py",
+       "title": "Load the hybrid store",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Write `hybrid_load` in stage_03.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 26,
+       "file": "stage_03.py",
+       "title": "The reconciliation report",
+       "tags": [
+        "the-invoice-the-reconciliation-and-the-h",
+        "etl",
+        "reconciliation"
+       ],
+       "status": "TODO",
+       "action": "Write `report` in stage_03.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 27,
+       "file": "stage_04.py",
+       "title": "Score and rank a query",
+       "tags": [
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
+       ],
+       "status": "TODO",
+       "action": "Write `search` in stage_04.py.",
        "why": "",
        "predict": "Where filtering has to happen so that a small `limit` cannot leak a row, and what an answer says when everything it retrieved was refused.",
        "example": "",
@@ -13942,16 +13920,116 @@
        "learning": null
       },
       {
-       "id": 5,
-       "file": "stage_05.py",
-       "title": "The legacy system as tools, and the credentials that stay behind",
+       "id": 28,
+       "file": "stage_04.py",
+       "title": "Filter before the limit",
        "tags": [
-        "tools",
-        "leases",
-        "rate-limits"
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
        ],
        "status": "TODO",
-       "action": "Write `MCPError`, `Vault`, `describe`, `authorized`, `tick_calls` and `call` in stage_05.py.",
+       "action": "Write `filtered` in stage_04.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 29,
+       "file": "stage_04.py",
+       "title": "Answer, or abstain with a reason",
+       "tags": [
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
+       ],
+       "status": "TODO",
+       "action": "Write `answer`, `audit_answer` in stage_04.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 30,
+       "file": "stage_04.py",
+       "title": "One audit line per answer",
+       "tags": [
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_04.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 31,
+       "file": "stage_04.py",
+       "title": "Refuse malformed stores, answers and audits",
+       "tags": [
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_04.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 32,
+       "file": "stage_04.py",
+       "title": "Two tenants, no leak",
+       "tags": [
+        "retrieval-that-cannot-leak-a-row",
+        "retrieval",
+        "permissions"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_04.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 33,
+       "file": "stage_05.py",
+       "title": "The vault holds one secret per name",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `Vault.log`, `Vault.secret_of` in stage_05.py.",
        "why": "",
        "predict": "What a tool call is authorized against before anything else happens, and how a lease is spent without its secret ever leaving the vault.",
        "example": "",
@@ -13962,16 +14040,156 @@
        "learning": null
       },
       {
-       "id": 6,
-       "file": "stage_06.py",
-       "title": "Mask, forward, restore, and prove nothing leaked",
+       "id": 34,
+       "file": "stage_05.py",
+       "title": "Lease a credential for a few ticks",
        "tags": [
-        "pii",
-        "masking",
-        "guardrails"
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
        ],
        "status": "TODO",
-       "action": "Write `GuardError`, `digits`, `luhn`, `detect`, `Masker`, `scan` and `forward` in stage_06.py.",
+       "action": "Write `Vault.lease` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 35,
+       "file": "stage_05.py",
+       "title": "Redeem a lease once, before its deadline",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `Vault.redeem` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 36,
+       "file": "stage_05.py",
+       "title": "Describe the legacy system as tools",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `describe` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 37,
+       "file": "stage_05.py",
+       "title": "Who may call which tool",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `authorized` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 38,
+       "file": "stage_05.py",
+       "title": "Count calls per tool per tick",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `tick_calls` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 39,
+       "file": "stage_05.py",
+       "title": "An allowed call, the secret kept in the vault",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Write `call` in stage_05.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 40,
+       "file": "stage_05.py",
+       "title": "Refused calls spend nothing",
+       "tags": [
+        "the-legacy-system-as-tools-and-the-crede",
+        "tools",
+        "leases"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_05.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 41,
+       "file": "stage_06.py",
+       "title": "Digits out of text",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `digits` in stage_06.py.",
        "why": "",
        "predict": "Why a card that contains an SSN-shaped run is one detection rather than three, and what `forward` computes its leaks from.",
        "example": "",
@@ -13982,16 +14200,136 @@
        "learning": null
       },
       {
-       "id": 7,
-       "file": "stage_07.py",
-       "title": "The workflow that waits for a human",
+       "id": 42,
+       "file": "stage_06.py",
+       "title": "The Luhn checksum",
        "tags": [
-        "workflows",
-        "approvals",
-        "journals"
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
        ],
        "status": "TODO",
-       "action": "Write `WorkflowError`, `Workflow`, `resume` and `effects_of` in stage_07.py.",
+       "action": "Write `luhn` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 43,
+       "file": "stage_06.py",
+       "title": "Detect PII spans",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `detect` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 44,
+       "file": "stage_06.py",
+       "title": "Mask PII with stable placeholders",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `Masker.mapping`, `Masker.seen`, `Masker.mask` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 45,
+       "file": "stage_06.py",
+       "title": "Restore exactly what was masked",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `Masker.restore` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 46,
+       "file": "stage_06.py",
+       "title": "Scan what was actually sent",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `scan` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 47,
+       "file": "stage_06.py",
+       "title": "Forward with no unsafe fallback",
+       "tags": [
+        "mask-forward-restore-and-prove-nothing-l",
+        "pii",
+        "masking"
+       ],
+       "status": "TODO",
+       "action": "Write `forward` in stage_06.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 48,
+       "file": "stage_07.py",
+       "title": "Refuse a workflow plan that cannot run",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `Workflow()` in stage_07.py.",
        "why": "",
        "predict": "What a step whose actor is `human` does to everything after it, and when an approval stops being accepted at all.",
        "example": "",
@@ -14002,16 +14340,156 @@
        "learning": null
       },
       {
-       "id": 8,
-       "file": "stage_08.py",
-       "title": "The model that fits the customer's GPU",
+       "id": 49,
+       "file": "stage_07.py",
+       "title": "Start a ticket and run to the gate",
        "tags": [
-        "inference",
-        "placement",
-        "capacity"
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
        ],
        "status": "TODO",
-       "action": "Write `EdgeError`, `fits`, `place` and `Scheduler` in stage_08.py.",
+       "action": "Write `Workflow.start`, `Workflow.state` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 50,
+       "file": "stage_07.py",
+       "title": "Journal every step",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `Workflow.journal` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 51,
+       "file": "stage_07.py",
+       "title": "Tickets still pending at a tick",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `Workflow.pending` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 52,
+       "file": "stage_07.py",
+       "title": "An approver opens the gate",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `Workflow.approve` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 53,
+       "file": "stage_07.py",
+       "title": "Approve, reject, and who may answer",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `effects_of`, `Workflow.reject`, `Workflow.advance` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 54,
+       "file": "stage_07.py",
+       "title": "Escalate at due_at, not a tick early",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_07.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 55,
+       "file": "stage_07.py",
+       "title": "Resume from the journal exactly once",
+       "tags": [
+        "the-workflow-that-waits-for-a-human",
+        "workflows",
+        "approvals"
+       ],
+       "status": "TODO",
+       "action": "Write `resume` in stage_07.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 56,
+       "file": "stage_08.py",
+       "title": "Does the model fit the GPU, with headroom",
+       "tags": [
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
+       ],
+       "status": "TODO",
+       "action": "Write `fits` in stage_08.py.",
        "why": "",
        "predict": "What the integer headroom rule accepts at exactly 90% of a node's GPU memory, and what a submission that would wait too long does to the queue.",
        "example": "",
@@ -14022,16 +14500,116 @@
        "learning": null
       },
       {
-       "id": 9,
-       "file": "stage_09.py",
-       "title": "What the AI did for this team, in hours and cents",
+       "id": 57,
+       "file": "stage_08.py",
+       "title": "Place the model on a node",
        "tags": [
-        "observability",
-        "roi",
-        "attribution"
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
        ],
        "status": "TODO",
-       "action": "Write `MetricError`, `rollup`, `team_day`, `dashboard`, `anomalies` and `unattributed` in stage_09.py.",
+       "action": "Write `place` in stage_08.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 58,
+       "file": "stage_08.py",
+       "title": "Submit work to the queue",
+       "tags": [
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
+       ],
+       "status": "TODO",
+       "action": "Write `Scheduler()`, `Scheduler.submit`, `Scheduler.queue` in stage_08.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 59,
+       "file": "stage_08.py",
+       "title": "Drain the queue, tokens_per_tick at a time",
+       "tags": [
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
+       ],
+       "status": "TODO",
+       "action": "Write `Scheduler.served`, `Scheduler.refused`, `Scheduler.drain` in stage_08.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 60,
+       "file": "stage_08.py",
+       "title": "A refused submission holds no slot",
+       "tags": [
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_08.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 61,
+       "file": "stage_08.py",
+       "title": "Never serve into a public zone",
+       "tags": [
+        "the-model-that-fits-the-customer-s-gpu",
+        "inference",
+        "placement"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_08.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 62,
+       "file": "stage_09.py",
+       "title": "Roll up spans per ticket and day",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Write `rollup` in stage_09.py.",
        "why": "",
        "predict": "What a dashboard is recounted from, and what the ROI of a day whose cost is zero is.",
        "example": "",
@@ -14042,16 +14620,136 @@
        "learning": null
       },
       {
-       "id": 10,
-       "file": "stage_10.py",
-       "title": "Shadow traffic and a verdict",
+       "id": 63,
+       "file": "stage_09.py",
+       "title": "One team's day",
        "tags": [
-        "evals",
-        "shadow",
-        "verdicts"
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
        ],
        "status": "TODO",
-       "action": "Write `EvalError`, `shadow`, `grade`, `calibrate`, `verdict` and `user_visible` in stage_10.py.",
+       "action": "Write `team_day` in stage_09.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 64,
+       "file": "stage_09.py",
+       "title": "The dashboard, recounted from spans",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Write `dashboard` in stage_09.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 65,
+       "file": "stage_09.py",
+       "title": "Anomalies against a team's own mean",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Write `anomalies` in stage_09.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 66,
+       "file": "stage_09.py",
+       "title": "Tokens nobody can attribute",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Write `unattributed` in stage_09.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 67,
+       "file": "stage_09.py",
+       "title": "Refusals in the order they are decided",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_09.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 68,
+       "file": "stage_09.py",
+       "title": "Read the meter without writing it",
+       "tags": [
+        "what-the-ai-did-for-this-team-in-hours-a",
+        "observability",
+        "roi"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_09.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 69,
+       "file": "stage_10.py",
+       "title": "Run the candidate in shadow",
+       "tags": [
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
+       ],
+       "status": "TODO",
+       "action": "Write `shadow` in stage_10.py.",
        "why": "",
        "predict": "Which answer the user is allowed to see in a shadow run, and which verdict reason is decided before the target is ever consulted.",
        "example": "",
@@ -14062,16 +14760,116 @@
        "learning": null
       },
       {
-       "id": 11,
-       "file": "stage_11.py",
-       "title": "From a vague ask to a scoped four weeks",
+       "id": 70,
+       "file": "stage_10.py",
+       "title": "Grade the shadow answers",
        "tags": [
-        "discovery",
-        "scoping",
-        "requirements"
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
        ],
        "status": "TODO",
-       "action": "Write `ScopeError`, `requirements`, `workstreams`, `schedule`, `metrics` and `sow` in stage_11.py.",
+       "action": "Write `grade` in stage_10.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 71,
+       "file": "stage_10.py",
+       "title": "Calibrate the judge in basis points",
+       "tags": [
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
+       ],
+       "status": "TODO",
+       "action": "Write `calibrate` in stage_10.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 72,
+       "file": "stage_10.py",
+       "title": "One verdict: ship or not",
+       "tags": [
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
+       ],
+       "status": "TODO",
+       "action": "Write `verdict` in stage_10.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 73,
+       "file": "stage_10.py",
+       "title": "The user only sees the incumbent",
+       "tags": [
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
+       ],
+       "status": "TODO",
+       "action": "Write `user_visible` in stage_10.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 74,
+       "file": "stage_10.py",
+       "title": "Refuse a verdict without evidence",
+       "tags": [
+        "shadow-traffic-and-a-verdict",
+        "evals",
+        "shadow"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_10.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 75,
+       "file": "stage_11.py",
+       "title": "Requirements from a transcript",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `requirements` in stage_11.py.",
        "why": "",
        "predict": "What a requirement keeps even when its owner or its metric is missing, and where a priority actually comes from.",
        "example": "",
@@ -14082,18 +14880,338 @@
        "learning": null
       },
       {
-       "id": 12,
-       "file": "stage_12.py",
-       "title": "A runbook that is tested, and an admin who is not you",
+       "id": 76,
+       "file": "stage_11.py",
+       "title": "Priority from the words, not the speaker",
        "tags": [
-        "runbook",
-        "handoff",
-        "admin"
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
        ],
        "status": "TODO",
-       "action": "Write `RunbookError`, `Runbook`, `Admin` and `gaps` in stage_12.py.",
+       "action": "Make the functions you already wrote in stage_11.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 77,
+       "file": "stage_11.py",
+       "title": "Group requirements into workstreams",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `workstreams` in stage_11.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 78,
+       "file": "stage_11.py",
+       "title": "Schedule the weeks",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `schedule` in stage_11.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 79,
+       "file": "stage_11.py",
+       "title": "Metrics with a baseline",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `metrics` in stage_11.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 80,
+       "file": "stage_11.py",
+       "title": "The scoped plan",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `scope` in stage_11.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 81,
+       "file": "stage_11.py",
+       "title": "What does not fit four weeks",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_11.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 82,
+       "file": "stage_11.py",
+       "title": "The statement of work",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Write `sow` in stage_11.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 83,
+       "file": "stage_11.py",
+       "title": "Refuse a scope that cannot be planned",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_11.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 84,
+       "file": "stage_11.py",
+       "title": "The plan depends on the transcript alone",
+       "tags": [
+        "from-a-vague-ask-to-a-scoped-four-weeks",
+        "discovery",
+        "scoping"
+       ],
+       "status": "TODO",
+       "action": "Make the functions you already wrote in stage_11.py pass these cases.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 85,
+       "file": "stage_12.py",
+       "title": "Add a procedure to the runbook",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Runbook()`, `Runbook.add` in stage_12.py.",
        "why": "",
        "predict": "What `run` reports when a step's expectation fails and the rollback list is empty, and which procedures `gaps` refuses to call leverage.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 86,
+       "file": "stage_12.py",
+       "title": "List procedures, refuse malformed ones",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Runbook.procedures` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 87,
+       "file": "stage_12.py",
+       "title": "What the runbook cannot vouch for",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Runbook.self_serve`, `Runbook.problems` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 88,
+       "file": "stage_12.py",
+       "title": "Run a procedure",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Runbook.run` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 89,
+       "file": "stage_12.py",
+       "title": "Drill against armed faults",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Runbook.drill`, `gaps` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 90,
+       "file": "stage_12.py",
+       "title": "An admin applies or refuses a change",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Admin()`, `Admin.change` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 91,
+       "file": "stage_12.py",
+       "title": "The admin log, one line per attempt",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Admin.log` in stage_12.py.",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 92,
+       "file": "stage_12.py",
+       "title": "A dry run changes nothing",
+       "tags": [
+        "a-runbook-that-is-tested-and-an-admin-wh",
+        "runbook",
+        "handoff"
+       ],
+       "status": "TODO",
+       "action": "Write `Admin.dry_run` in stage_12.py.",
+       "why": "",
+       "predict": "",
        "example": "",
        "target": "",
        "requirements": [],
@@ -25232,9 +26350,9 @@
     "fraction": 0.0
    },
    "checks": {
-    "total": 30,
+    "total": 13,
     "passed": 0,
-    "failed": 17,
+    "failed": 0,
     "todo": 13,
     "next_step": 1,
     "stages": {
@@ -25302,91 +26420,6 @@
       "status": "TODO",
       "file": "rope.py",
       "title": "norm and relative-position invariants"
-     },
-     "14": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "MoE: routing and expert loads"
-     },
-     "15": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "GQA: shared KV heads"
-     },
-     "16": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "MLA: latent compression"
-     },
-     "17": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "SSM: selective recurrence"
-     },
-     "18": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "diffusion: mask and denoise"
-     },
-     "19": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "TTT: inner-loop learning"
-     },
-     "20": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "Titans: neural memory"
-     },
-     "21": {
-      "status": "ERROR",
-      "file": "architectures.py",
-      "title": "MoD: routed capacity"
-     },
-     "22": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "tensor parallelism"
-     },
-     "23": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "ZeRO model-state sharding"
-     },
-     "24": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "GPipe microbatching"
-     },
-     "25": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "mixed precision"
-     },
-     "26": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "FlashAttention tiling"
-     },
-     "27": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "activation checkpointing"
-     },
-     "28": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "sequence parallelism"
-     },
-     "29": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "context parallelism"
-     },
-     "30": {
-      "status": "ERROR",
-      "file": "parallelism.py",
-      "title": "expert parallelism"
      }
     }
    },
@@ -25704,15 +26737,15 @@
    "order": 5,
    "repo": {
     "baseline": 69,
-    "remaining": 69,
-    "written": 0,
-    "fraction": 0.0
+    "remaining": 67,
+    "written": 2,
+    "fraction": 0.029
    },
    "checks": {
-    "total": 63,
+    "total": 68,
     "passed": 0,
-    "failed": 1,
-    "todo": 62,
+    "failed": 0,
+    "todo": 68,
     "next_step": 1,
     "stages": {
      "1": {
@@ -25778,254 +26811,279 @@
      "13": {
       "status": "TODO",
       "file": "s3.py",
-      "title": "List object keys as a flat sequence"
+      "title": "Assemble multipart parts in part-number order"
      },
      "14": {
       "status": "TODO",
       "file": "s3.py",
-      "title": "Collapse shared prefixes when a delimiter is requested"
+      "title": "Report incomplete multipart uploads as stored bytes"
      },
      "15": {
       "status": "TODO",
       "file": "s3.py",
-      "title": "Retain prior values after writes to a versioned key"
+      "title": "List object keys as a flat sequence"
      },
      "16": {
       "status": "TODO",
       "file": "s3.py",
-      "title": "Append a delete marker for a plain delete in a versioned bucket"
+      "title": "Collapse shared prefixes when a delimiter is requested"
      },
      "17": {
       "status": "TODO",
       "file": "s3.py",
-      "title": "Delete one specified version"
+      "title": "Page a listing with max_keys and a continuation token"
      },
      "18": {
       "status": "TODO",
-      "file": "sqs.py",
-      "title": "Hide a received message for its visibility interval"
+      "file": "s3.py",
+      "title": "Retain prior values after writes to a versioned key"
      },
      "19": {
       "status": "TODO",
-      "file": "sqs.py",
-      "title": "Make an undeleted message visible after the interval"
+      "file": "s3.py",
+      "title": "Append a delete marker for a plain delete in a versioned bucket"
      },
      "20": {
       "status": "TODO",
-      "file": "sqs.py",
-      "title": "Give each receive a new receipt handle"
+      "file": "s3.py",
+      "title": "Delete one specified version"
      },
      "21": {
       "status": "TODO",
       "file": "sqs.py",
-      "title": "Delete the message with its current handle"
+      "title": "Hide a received message for its visibility interval"
      },
      "22": {
       "status": "TODO",
       "file": "sqs.py",
-      "title": "Change visibility relative to the call time"
+      "title": "Make an undeleted message visible after the interval"
      },
      "23": {
       "status": "TODO",
       "file": "sqs.py",
-      "title": "Move a repeatedly received message to a dead-letter queue"
+      "title": "Give each receive a new receipt handle"
      },
      "24": {
       "status": "TODO",
       "file": "sqs.py",
-      "title": "Block another in-flight message from the same FIFO group"
+      "title": "Delete the message with its current handle"
      },
      "25": {
       "status": "TODO",
       "file": "sqs.py",
-      "title": "Let a different FIFO group progress"
+      "title": "Change visibility relative to the call time"
      },
      "26": {
-      "status": "FAIL",
+      "status": "TODO",
       "file": "sqs.py",
-      "title": "Suppress a duplicate deduplication ID inside the toy window"
+      "title": "Move a repeatedly received message to a dead-letter queue"
      },
      "27": {
       "status": "TODO",
-      "file": "dynamodb.py",
-      "title": "Use both partition and sort values as a composite key"
+      "file": "sqs.py",
+      "title": "Block another in-flight message from the same FIFO group"
      },
      "28": {
       "status": "TODO",
-      "file": "dynamodb.py",
-      "title": "Query only a named partition key"
+      "file": "sqs.py",
+      "title": "Let a different FIFO group progress"
      },
      "29": {
       "status": "TODO",
-      "file": "dynamodb.py",
-      "title": "Make a conditional put atomic"
+      "file": "sqs.py",
+      "title": "Suppress a duplicate deduplication ID inside the toy window"
      },
      "30": {
       "status": "TODO",
       "file": "dynamodb.py",
-      "title": "Charge the toy's strong read twice its eventual read"
+      "title": "Use both partition and sort values as a composite key"
      },
      "31": {
       "status": "TODO",
       "file": "dynamodb.py",
-      "title": "Apply the toy's write budget per partition"
+      "title": "Query only a named partition key"
      },
      "32": {
       "status": "TODO",
       "file": "dynamodb.py",
-      "title": "Spread distinct partition keys across partitions"
+      "title": "Make a conditional put atomic"
      },
      "33": {
       "status": "TODO",
       "file": "dynamodb.py",
-      "title": "Apply a scan filter after reading items"
+      "title": "Charge the toy's strong read twice its eventual read"
      },
      "34": {
       "status": "TODO",
-      "file": "lambda_svc.py",
-      "title": "Initialize an execution environment on first use"
+      "file": "dynamodb.py",
+      "title": "Apply the toy's write budget per partition"
      },
      "35": {
       "status": "TODO",
-      "file": "lambda_svc.py",
-      "title": "Reuse an environment between invocations"
+      "file": "dynamodb.py",
+      "title": "Spread distinct partition keys across partitions"
      },
      "36": {
       "status": "TODO",
-      "file": "lambda_svc.py",
-      "title": "Replace an expired toy environment"
+      "file": "dynamodb.py",
+      "title": "Apply a scan filter after reading items"
      },
      "37": {
       "status": "TODO",
-      "file": "lambda_svc.py",
-      "title": "Report and bill an invocation timeout"
+      "file": "dynamodb.py",
+      "title": "Query a global secondary index by a non-key attribute"
      },
      "38": {
       "status": "TODO",
       "file": "lambda_svc.py",
-      "title": "Enforce the account concurrency ceiling"
+      "title": "Initialize an execution environment on first use"
      },
      "39": {
       "status": "TODO",
       "file": "lambda_svc.py",
-      "title": "Subtract reserved concurrency from the unreserved pool"
+      "title": "Reuse an environment between invocations"
      },
      "40": {
       "status": "TODO",
       "file": "lambda_svc.py",
-      "title": "Return synchronous handler failure to its caller"
+      "title": "Replace an expired toy environment"
      },
      "41": {
       "status": "TODO",
       "file": "lambda_svc.py",
-      "title": "Retry a failed asynchronous handler in the toy's three-attempt policy"
+      "title": "Report and bill an invocation timeout"
      },
      "42": {
       "status": "TODO",
       "file": "lambda_svc.py",
-      "title": "Send an exhausted asynchronous event to the dead-letter queue"
+      "title": "Enforce the account concurrency ceiling"
      },
      "43": {
       "status": "TODO",
-      "file": "sns.py",
-      "title": "Fan one publish out to all subscriptions"
+      "file": "lambda_svc.py",
+      "title": "Subtract reserved concurrency from the unreserved pool"
      },
      "44": {
       "status": "TODO",
-      "file": "sns.py",
-      "title": "Match any allowed value for one SNS filter key"
+      "file": "lambda_svc.py",
+      "title": "Return synchronous handler failure to its caller"
      },
      "45": {
       "status": "TODO",
-      "file": "sns.py",
-      "title": "Require every ordinary SNS filter key"
+      "file": "lambda_svc.py",
+      "title": "Retry a failed asynchronous handler in the toy's three-attempt policy"
      },
      "46": {
       "status": "TODO",
-      "file": "sns.py",
-      "title": "Match a nested EventBridge pattern"
+      "file": "lambda_svc.py",
+      "title": "Send an exhausted asynchronous event to the dead-letter queue"
      },
      "47": {
       "status": "TODO",
       "file": "sns.py",
-      "title": "Fire every matching EventBridge rule"
+      "title": "Fan one publish out to all subscriptions"
      },
      "48": {
+      "status": "TODO",
+      "file": "sns.py",
+      "title": "Match any allowed value for one SNS filter key"
+     },
+     "49": {
+      "status": "TODO",
+      "file": "sns.py",
+      "title": "Require every ordinary SNS filter key"
+     },
+     "50": {
+      "status": "TODO",
+      "file": "sns.py",
+      "title": "Match a numeric range in an SNS filter"
+     },
+     "51": {
+      "status": "TODO",
+      "file": "sns.py",
+      "title": "Match a nested EventBridge pattern"
+     },
+     "52": {
+      "status": "TODO",
+      "file": "sns.py",
+      "title": "Fire every matching EventBridge rule"
+     },
+     "53": {
       "status": "TODO",
       "file": "kms.py",
       "title": "Return plaintext and wrapped copies of one data key"
      },
-     "49": {
+     "54": {
       "status": "TODO",
       "file": "kms.py",
       "title": "Encrypt an object locally with its data key"
      },
-     "50": {
+     "55": {
       "status": "TODO",
       "file": "kms.py",
       "title": "Bind the wrapped key to an encryption context"
      },
-     "51": {
+     "56": {
       "status": "TODO",
       "file": "kms.py",
       "title": "Keep old key material usable after rotation"
      },
-     "52": {
+     "57": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Decide whether one CIDR contains another"
      },
-     "53": {
+     "58": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Reject an overlapping subnet"
      },
-     "54": {
+     "59": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Subtract AWS's five reserved subnet addresses"
      },
-     "55": {
+     "60": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Select the longest matching route prefix"
      },
-     "56": {
+     "61": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Permit reply traffic for an allowed security-group connection"
      },
-     "57": {
+     "62": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Evaluate a NACL reply separately"
      },
-     "58": {
+     "63": {
       "status": "TODO",
       "file": "vpc.py",
       "title": "Evaluate NACL rules in number order"
      },
-     "59": {
+     "64": {
       "status": "TODO",
       "file": "capstone.py",
       "title": "Publish one event after an upload"
      },
-     "60": {
+     "65": {
       "status": "TODO",
       "file": "capstone.py",
       "title": "Subscribe the work queue to the topic"
      },
-     "61": {
+     "66": {
       "status": "TODO",
       "file": "capstone.py",
       "title": "Connect SQS processing through Lambda to DynamoDB"
      },
-     "62": {
+     "67": {
       "status": "TODO",
       "file": "capstone.py",
       "title": "Authorize before the upload's first side effect"
      },
-     "63": {
+     "68": {
       "status": "TODO",
       "file": "capstone.py",
       "title": "Name the downstream failure origin"
@@ -26932,5 +27990,5 @@
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-11-11T00:28:44"
+ "generated": "2026-12-06T02:07:08"
 }
