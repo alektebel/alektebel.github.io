@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T02:14:45",
+ "generated_at": "2026-12-06T12:44:46",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -7,15 +7,15 @@
   "loop": "Pick a challenge, open your editor, forja test. That's it."
  },
  "totals": {
-  "courses": 76,
+  "courses": 77,
   "complete": 0,
   "doing": 1,
-  "ready": 75,
+  "ready": 76,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 209,
-  "repo_remaining": 2518,
-  "repo_baseline": 2520,
+  "checks_total": 253,
+  "repo_remaining": 2562,
+  "repo_baseline": 2564,
   "repo_fraction": 0.0008
  },
  "next": {
@@ -9798,7 +9798,7 @@
      "id": "H3",
      "title": "Generative models",
      "kind": "legacy",
-     "why": "diffusion-models, world-models (10k lines of PyTorch), deepfake creation and detection. The architecture primitives these assume (convolution, recurrence) are A9's syllabus; H3 itself waits for a checker.",
+     "why": "Superseded for video generation by H9 (video-world-model-from-scratch). diffusion-models, world-models (10k lines of PyTorch), deepfake creation and detection. The architecture primitives these assume (convolution, recurrence) are A9's syllabus; H3 itself waits for a checker.",
      "prereq": [
       "C1"
      ],
@@ -10742,6 +10742,740 @@
    "code": "I",
    "title": "Inference engineering: from silicon to serving",
    "items": [
+    {
+     "id": "H9",
+     "title": "Video World Models",
+     "kind": "ready",
+     "why": "Built: 44 one-behaviour stages over the video world-model recipe (Wan, Oasis, GameNGen, Genie): VAE reparameterization, KL and the latent scale factor; flow matching with a shifted schedule, Euler sampling and a straightness measure; patchify with (t, row, col) positions; 3D RoPE and its relative-position proof; a DiT block with adaLN-Zero; spatial, temporal and block-causal masks with a leak audit; diffusion forcing, scheduled sampling, rollout and drift on a provided 4x4 game; action and anchor conditioning with a sensitivity check; VQ with straight-through gradients and a bigram next-token model; latent actions from unlabeled frames, named afterwards by purity. Plain-Python floats, runs on the phone. Not here: training at scale, CausVid/Self Forcing distillation.",
+     "prereq": [
+      "C1"
+     ],
+     "state": "ready",
+     "symbol": "○",
+     "course": "video-world-model-from-scratch",
+     "logo": "forge",
+     "logo_url": "logos/forge.svg",
+     "command": "cz run video-world-model-from-scratch",
+     "showcase": false,
+     "checks": {
+      "passed": 0,
+      "total": 44,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 44,
+      "remaining": 44,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "vae.py",
+       "title": "Sample a latent you can backpropagate through",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vae.py, write reparameterize(): mu + exp(logvar / 2) * eps, element by element.",
+       "why": "A VAE encoder outputs a mean and a log-variance, not a sample. To train through the sampling step, draw eps outside the network and compute z from it.",
+       "predict": "logvar is log 4. What is the standard deviation?",
+       "example": "return [m + math.exp(0.5 * lv) * e for m, lv, e in zip(mu, logvar, eps)]",
+       "target": "reparameterize",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "vae.py",
+       "title": "Price a latent: KL to a standard normal",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vae.py, write kl_standard_normal(): 0.5 * sum(mu^2 + exp(logvar) - 1 - logvar).",
+       "why": "Without a price on the latent, the encoder spreads codes far apart and the decoder memorises them. The KL to N(0, 1) is that price, in closed form.",
+       "predict": "What does it cost when mu = 0 and logvar = 0?",
+       "example": "return 0.5 * sum(m * m + math.exp(lv) - 1 - lv for m, lv in zip(mu, logvar))",
+       "target": "kl_standard_normal",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "vae.py",
+       "title": "The VAE loss",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vae.py, write elbo_loss(): summed squared error between x and x_hat, plus beta * kl_standard_normal(mu, logvar).",
+       "why": "The VAE trains on reconstruction plus KL. beta trades sharp reconstructions for a smooth latent space; latent diffusion uses a small beta.",
+       "predict": "If beta is 0, what stops the latents from drifting far from zero?",
+       "example": "rec = sum((a - b) ** 2 for a, b in zip(x, x_hat))\nreturn rec + beta * kl_standard_normal(mu, logvar)",
+       "target": "elbo_loss",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "vae.py",
+       "title": "Scale latents to unit variance",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vae.py, write scale_factor(): 1 / population std of every value in the batch, measured around the mean. Raise ValueError for zero variance.",
+       "why": "The diffusion model assumes unit-variance inputs. VAE latents are not; Stable Diffusion multiplies them by a measured constant (0.18215) before training.",
+       "predict": "Latents 5 and 7: is the std about zero or about 6?",
+       "example": "values = [v for z in latents for v in z]\nmean = sum(values) / len(values)\nvar = sum((v - mean) ** 2 for v in values) / len(values)",
+       "target": "scale_factor",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "flow.py",
+       "title": "The straight line from noise to data",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write interpolate(): (1 - t) * noise + t * data.",
+       "why": "Flow matching trains on points along a straight line between a noise sample and a data sample. In this course t = 0 is noise and t = 1 is data.",
+       "predict": "At t = 0.25, is the point closer to noise or to data?",
+       "example": "return [(1 - t) * n + t * d for n, d in zip(noise, data)]",
+       "target": "interpolate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "flow.py",
+       "title": "The velocity the network learns",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write velocity_target(): data - noise.",
+       "why": "The network does not predict the clean frame. It predicts the velocity of the line it is on, which is the same at every t.",
+       "predict": "Why is the velocity the same at t = 0.1 and t = 0.9?",
+       "example": "return [d - n for n, d in zip(noise, data)]",
+       "target": "velocity_target",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "flow.py",
+       "title": "The flow-matching loss",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write fm_loss(): the mean of (pred - (data - noise))^2.",
+       "why": "Training is regression: predicted velocity against the target, mean squared error.",
+       "predict": "A network that outputs the data itself: what loss does it get?",
+       "example": "target = velocity_target(noise, data)\nreturn sum((p - v) ** 2 for p, v in zip(pred, target)) / len(pred)",
+       "target": "fm_loss",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "flow.py",
+       "title": "A sampling schedule with a shift",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write timesteps(n, shift): for i in 0..n, sigma = 1 - i/n, sigma' = shift*sigma / (1 + (shift-1)*sigma), t = 1 - sigma'. Raise ValueError when n < 1.",
+       "why": "Sampling steps do not have to be even. Wan and SD3 shift the schedule so more steps go to the noisy end, where a large video still has its layout undecided.",
+       "predict": "With shift 3, is the first step shorter or longer than 1/n?",
+       "example": "sigma = 1 - i / n\nshifted = shift * sigma / (1 + (shift - 1) * sigma)\nout.append(1 - shifted)",
+       "target": "timesteps",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "flow.py",
+       "title": "Integrate from noise to data",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write euler_sample(): for each pair (a, b) in ts, x += (b - a) * velocity_fn(x, a). Do not modify noise.",
+       "why": "Generation integrates the learned velocity from noise (t = 0) to data (t = 1). Euler is the simplest integrator: take the velocity at the start of each step.",
+       "predict": "With velocity v(x, t) = t and steps at 0 and 0.5, where does x end?",
+       "example": "for a, b in zip(ts, ts[1:]):\n    v = velocity_fn(x, a)\n    x = [xi + (b - a) * vi for xi, vi in zip(x, v)]",
+       "target": "euler_sample",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "flow.py",
+       "title": "Measure how curved a flow is",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flow.py, write one_step_error(): the distance between euler_sample with timesteps(n) and with [0.0, 1.0].",
+       "why": "If the learned flow were straight, one Euler step would be enough. Rectified flow's reflow retrains on its own (noise, sample) pairs to straighten it; this is the number reflow drives down.",
+       "predict": "Why does a straight flow give zero?",
+       "example": "many = euler_sample(velocity_fn, noise, timesteps(n))\none = euler_sample(velocity_fn, noise, [0.0, 1.0])",
+       "target": "one_step_error",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "patch.py",
+       "title": "Cut a latent frame into patch tokens",
+       "tags": [],
+       "status": "TODO",
+       "action": "In patch.py, write patchify(): patches in row-major order, each token its pixels row by row with each pixel's channels kept together. Raise ValueError if p does not divide H and W.",
+       "why": "A DiT does not see pixels. It cuts the latent frame into p x p patches and flattens each one into a token.",
+       "predict": "How many tokens does a 4 x 6 frame make with p = 2?",
+       "example": "for i in range(0, h, p):\n    for j in range(0, w, p):\n        tok = []\n        for di in range(p):\n            for dj in range(p):\n                tok.extend(frame[i + di][j + dj])",
+       "target": "patchify",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 12,
+       "file": "patch.py",
+       "title": "Put the frame back together",
+       "tags": [],
+       "status": "TODO",
+       "action": "In patch.py, write unpatchify(tokens, h, w, p). Raise ValueError if there are not (h/p)*(w/p) tokens.",
+       "why": "The model's output tokens become a frame again. If unpatchify does not invert patchify exactly, every generated frame is scrambled in a pattern that looks like a model bug.",
+       "predict": "What is the channel count, given a token's length and p?",
+       "example": "c = len(tokens[0]) // (p * p)",
+       "target": "unpatchify",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 13,
+       "file": "patch.py",
+       "title": "Tokens with (t, row, col) positions",
+       "tags": [],
+       "status": "TODO",
+       "action": "In patch.py, write video_tokens(): patchify each frame, return (tokens, positions).",
+       "why": "A video is frames of tokens. Attention cannot tell them apart by list order, so every token carries (t, row, col) in patch units.",
+       "predict": "What is the position of the first token of frame 1?",
+       "example": "tokens.append(tok)\npositions.append((t, n // per_row, n % per_row))",
+       "target": "video_tokens",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "rope.py",
+       "title": "RoPE frequencies",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rope.py, write rope_angles(): pos * base ** (-2i / dim) for i in range(dim // 2). Raise ValueError for odd dim.",
+       "why": "RoPE encodes position by rotating pairs of dimensions. Low dimensions spin fast, high ones slowly, so near and far offsets both stay visible.",
+       "predict": "For dim 4, what are the two frequencies?",
+       "example": "return [pos * base ** (-2 * i / dim) for i in range(dim // 2)]",
+       "target": "rope_angles",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "rope.py",
+       "title": "Rotate pairs of dimensions",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rope.py, write rotate(): (x cos a - y sin a, x sin a + y cos a) for each pair. Raise ValueError if the lengths do not match.",
+       "why": "Each pair (x, y) turns by its own angle. A rotation keeps the vector's length, so position never changes how strongly a token can attend.",
+       "predict": "Rotate (1, 0) by pi/2. Where does it go?",
+       "example": "x, y = vec[2 * i], vec[2 * i + 1]\nout += [x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)]",
+       "target": "rotate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 16,
+       "file": "rope.py",
+       "title": "3D RoPE: one slice per axis",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rope.py, write rope_3d(vec, pos, split): rotate slice k (length split[k]) with rope_angles(pos[k], split[k]). Raise ValueError unless the split covers the vector.",
+       "why": "A video token has three coordinates. 3D RoPE cuts the head into three slices and rotates each by its own axis: time, row, column.",
+       "predict": "Which slice changes when only the time step changes?",
+       "example": "out += rotate(vec[start:start + d], rope_angles(p, d))\nstart += d",
+       "target": "rope_3d",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 17,
+       "file": "rope.py",
+       "title": "Attention sees relative position only",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rope.py, write score(): dot(rope_3d(q, pos_q), rope_3d(k, pos_k)).",
+       "why": "This is the property RoPE exists for: the score depends only on the offset between query and key, so a model trained on short clips can attend the same way at frame 500.",
+       "predict": "Shift both positions by (2, 2, 5). Does the score change?",
+       "example": "return dot(rope_3d(q, pos_q, split), rope_3d(k, pos_k, split))",
+       "target": "score",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
+       "file": "dit.py",
+       "title": "A sinusoidal timestep embedding",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write timestep_embedding(): cosines then sines of t * f_i, f_i = exp(-ln(max_period) * i / half).",
+       "why": "The noise level t enters the model as a vector. Sinusoids at many frequencies let nearby t look similar and distant t look different.",
+       "predict": "At t = 0, what are the cosines and the sines?",
+       "example": "freqs = [math.exp(-math.log(max_period) * i / half) for i in range(half)]",
+       "target": "timestep_embedding",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 19,
+       "file": "dit.py",
+       "title": "LayerNorm without an affine",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write layer_norm(): (x - mean) / sqrt(var + eps), population variance.",
+       "why": "adaLN replaces LayerNorm's learned scale and shift with ones computed from the condition, so the norm itself has no affine.",
+       "predict": "What does eps do for a constant vector?",
+       "example": "return [(v - mean) / math.sqrt(var + eps) for v in x]",
+       "target": "layer_norm",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 20,
+       "file": "dit.py",
+       "title": "Shift and scale after the norm",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write modulate(): layer_norm(x) * (1 + scale) + shift.",
+       "why": "The condition steers each token through a shift and a scale after the norm. The scale is written as 1 + scale so that zero means no change.",
+       "predict": "With scale = 0, does a token keep its normalized value or become zero?",
+       "example": "return [n * (1 + sc) + sh for n, sh, sc in zip(layer_norm(x), shift, scale)]",
+       "target": "modulate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 21,
+       "file": "dit.py",
+       "title": "Six adaLN vectors from the condition",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write adaln_params(): matvec(weight, cond) cut into six equal slices. Raise ValueError if it does not divide by six.",
+       "why": "One linear layer maps the condition (timestep plus action) to six vectors: shift, scale and gate for attention, and the same for the MLP.",
+       "predict": "Which of the six multiplies the residual branch?",
+       "example": "out = matvec(weight, cond)\nd = len(out) // 6\nreturn tuple(out[k * d:(k + 1) * d] for k in range(6))",
+       "target": "adaln_params",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 22,
+       "file": "dit.py",
+       "title": "Masked scaled dot-product attention",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write attention(q, k, v, mask): softmax of q.k / sqrt(d) over allowed keys (subtract the max first), weighted sum of values. Raise ValueError if a query sees nothing.",
+       "why": "Every mask in the next module plugs in here. A masked key gets no weight, and a query with no visible key is a bug, not a NaN to propagate.",
+       "predict": "Why subtract the largest logit before exp?",
+       "example": "logits = [dot(qi, k[j]) / math.sqrt(d) for j in allowed]\ntop = max(logits)\nweights = [math.exp(s - top) for s in logits]",
+       "target": "attention",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 23,
+       "file": "dit.py",
+       "title": "A DiT block that starts as the identity",
+       "tags": [],
+       "status": "TODO",
+       "action": "In dit.py, write dit_block(): h = modulate(x, sh1, sc1); x += g1 * attention(h, h, h, mask); h = modulate(x, sh2, sc2); x += g2 * (mlp_weight @ h).",
+       "why": "A DiT block: modulated attention, then a modulated MLP, each added back through a gate. With the adaLN weights at zero every gate is zero and the block is the identity, which is what lets a deep stack start training (adaLN-Zero).",
+       "predict": "With zero adaLN weights, what does the block return?",
+       "example": "sh1, sc1, g1, sh2, sc2, g2 = adaln_params(cond, ada_weight)",
+       "target": "dit_block",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 24,
+       "file": "masks.py",
+       "title": "Spatial attention: same frame",
+       "tags": [],
+       "status": "TODO",
+       "action": "In masks.py, write spatial_mask(): True when two tokens share a frame.",
+       "why": "Full attention over T frames of N tokens costs (TN)^2. TimeSformer factorises it: attend within the frame, then across time. This is the first half.",
+       "predict": "For 16 frames of 256 tokens, how many pairs does spatial attention score compared with full?",
+       "example": "return [[p[0] == q[0] for q in positions] for p in positions]",
+       "target": "spatial_mask",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 25,
+       "file": "masks.py",
+       "title": "Temporal attention: same place",
+       "tags": [],
+       "status": "TODO",
+       "action": "In masks.py, write temporal_mask(): True when two tokens share (row, col).",
+       "why": "The second half: each place attends to itself across time.",
+       "predict": "Does a token in temporal attention see its left neighbour?",
+       "example": "return [[p[1:] == q[1:] for q in positions] for p in positions]",
+       "target": "temporal_mask",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 26,
+       "file": "masks.py",
+       "title": "Block-causal attention",
+       "tags": [],
+       "status": "TODO",
+       "action": "In masks.py, write block_causal_mask(): True when the key's frame is not after the query's frame. Use positions, not list order.",
+       "why": "A world model generates frame by frame. Inside the current frame, tokens attend both ways; across frames, only to the past. That is block-causal attention, the frame-level version of a language model's causal mask.",
+       "predict": "Does a token in frame 1 see a token in frame 1 that comes later in the list?",
+       "example": "return [[q[0] <= p[0] for q in positions] for p in positions]",
+       "target": "block_causal_mask",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 27,
+       "file": "masks.py",
+       "title": "Audit a mask for future leaks",
+       "tags": [],
+       "status": "TODO",
+       "action": "In masks.py, write leaks(): every (i, j) the mask allows where key j is from a later frame than query i.",
+       "why": "A leak trains beautifully and fails at generation, when the future does not exist. Run this audit on every mask you build.",
+       "predict": "Does full attention over one frame leak?",
+       "example": "return [(i, j) for i in range(n) for j in range(n)\n        if mask[i][j] and positions[j][0] > positions[i][0]]",
+       "target": "leaks",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 28,
+       "file": "forcing.py",
+       "title": "A noise level per frame",
+       "tags": [],
+       "status": "TODO",
+       "action": "In forcing.py, write independent_levels(n, rng): n draws of rng.random(), in order.",
+       "why": "Ordinary video diffusion uses one noise level for the whole clip. Diffusion forcing draws one per frame, so the model learns to denoise the next frame next to a past that is itself noisy.",
+       "predict": "Why pass an rng instead of calling random.random()?",
+       "example": "return [rng.random() for _ in range(n)]",
+       "target": "independent_levels",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 29,
+       "file": "forcing.py",
+       "title": "Noise each frame at its own level",
+       "tags": [],
+       "status": "TODO",
+       "action": "In forcing.py, write noisy_sequence(): interpolate(noise_i, frame_i, level_i) for each frame. Raise ValueError on length mismatch.",
+       "why": "Each frame is mixed with its own noise at its own level.",
+       "predict": "Level 1.0: is the frame clean or pure noise?",
+       "example": "return [interpolate(n, f, t) for f, n, t in zip(frames, noises, levels)]",
+       "target": "noisy_sequence",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 30,
+       "file": "forcing.py",
+       "title": "Scheduled sampling",
+       "tags": [],
+       "status": "TODO",
+       "action": "In forcing.py, write scheduled_inputs(): predicted[i] if rng.random() < p_model else real[i], one draw per frame.",
+       "why": "Teacher forcing only shows the model real past frames, then generation feeds it its own. Scheduled sampling closes that gap by feeding it some of its own predictions during training.",
+       "predict": "What are p_model = 0 and p_model = 1 called?",
+       "example": "return [predicted[i] if rng.random() < p_model else real[i] for i in range(len(real))]",
+       "target": "scheduled_inputs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 31,
+       "file": "forcing.py",
+       "title": "Generate frame by frame",
+       "tags": [],
+       "status": "TODO",
+       "action": "In forcing.py, write rollout(model, first, actions): start from a copy of first; append model(last, action) for each action.",
+       "why": "At play time there are no real frames after the first. Each new frame comes from the model's last output and the player's action.",
+       "predict": "Which frame does the model see when it makes the third frame?",
+       "example": "frames = [list(first)]\nfor action in actions:\n    frames.append(model(frames[-1], action))",
+       "target": "rollout",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 32,
+       "file": "forcing.py",
+       "title": "Measure drift",
+       "tags": [],
+       "status": "TODO",
+       "action": "In forcing.py, write drift(): mse(generated[i], real[i]) per step.",
+       "why": "The provided toy model is nearly right on one step. Fed its own output, its error compounds. Plotting this curve is how GameNGen and Oasis judge stability.",
+       "predict": "Is drift at step 0 always zero?",
+       "example": "return [mse(g, r) for g, r in zip(generated, real)]",
+       "target": "drift",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 33,
+       "file": "conditioning.py",
+       "title": "Add the action to the condition",
+       "tags": [],
+       "status": "TODO",
+       "action": "In conditioning.py, write condition(): t_emb + table[action]. Raise KeyError for an unknown action.",
+       "why": "An action reaches every DiT block through adaLN: embed it and add it to the timestep embedding. Adding keeps the width; concatenating would change every weight shape.",
+       "predict": "Why add rather than concatenate?",
+       "example": "if action not in table:\n    raise KeyError(action)\nreturn add(t_emb, table[action])",
+       "target": "condition",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 34,
+       "file": "conditioning.py",
+       "title": "Pin anchor frames",
+       "tags": [],
+       "status": "TODO",
+       "action": "In conditioning.py, write apply_anchors(sequence, levels, anchors): copies, each anchor frame placed at its index with level 1.0. IndexError outside the sequence; do not change the inputs.",
+       "why": "Anchor (goal) conditioning places real frames in the sequence as waypoints, fully clean, so generation has to pass through them instead of wandering.",
+       "predict": "In this course's convention, what level means clean?",
+       "example": "seq, lv = [list(f) for f in sequence], list(levels)\nseq[i], lv[i] = list(frame), 1.0",
+       "target": "apply_anchors",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 35,
+       "file": "conditioning.py",
+       "title": "Check that the controls matter",
+       "tags": [],
+       "status": "TODO",
+       "action": "In conditioning.py, write action_sensitivity(): for each action except the no-op, mse(model(frame, action), model(frame, noop)).",
+       "why": "A world model can learn to ignore its controls, because most frames look like the previous frame. Before trusting action conditioning, measure it.",
+       "predict": "In a corner, is pressing into the wall different from doing nothing?",
+       "example": "base = model(frame, noop)\nreturn {a: mse(model(frame, a), base) for a in actions if a != noop}",
+       "target": "action_sensitivity",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 36,
+       "file": "vq.py",
+       "title": "The nearest code",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vq.py, write nearest(): the index of the code with the smallest squared distance, ties to the lowest index.",
+       "why": "The other road to video: discrete tokens plus an autoregressive transformer (VQ-VAE, IRIS, Genie). Quantization maps each encoder vector to its nearest codebook entry.",
+       "predict": "Two codes equally far: which index wins?",
+       "example": "d = sqdist(vec, code)\nif best_d is None or d < best_d:\n    best, best_d = i, d",
+       "target": "nearest",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 37,
+       "file": "vq.py",
+       "title": "Quantize a batch",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vq.py, write quantize(): (indices, copies of the chosen codes).",
+       "why": "A batch of encoder vectors becomes a batch of indices (the tokens) and the code vectors the decoder sees.",
+       "predict": "Why return copies of the codes?",
+       "example": "ids = [nearest(v, codebook) for v in vectors]\nreturn ids, [list(codebook[i]) for i in ids]",
+       "target": "quantize",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 38,
+       "file": "vq.py",
+       "title": "Gradients around the argmin",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vq.py, write vq_gradients(z, q, grad_out, beta): encoder = grad_out + 2*beta*(z - q); code = 2*(q - z).",
+       "why": "argmin has no gradient. VQ-VAE copies the decoder's gradient straight through to the encoder, moves the code toward the encoder output, and adds a commitment term so the encoder stays near its code.",
+       "predict": "If z is exactly its code, what gradient reaches the encoder?",
+       "example": "enc = [g + 2 * beta * (a - b) for g, a, b in zip(grad_out, z, q)]\ncode = [2 * (b - a) for a, b in zip(z, q)]",
+       "target": "vq_gradients",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 39,
+       "file": "vq.py",
+       "title": "Count which token follows which",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vq.py, write bigram_counts(): {token: {next: count}} over adjacent pairs inside each sequence.",
+       "why": "Once video is tokens, the next frame is next-token prediction. The smallest model that does it counts which token follows which.",
+       "predict": "Does the last token of one clip predict the first of the next?",
+       "example": "row = counts.setdefault(a, {})\nrow[b] = row.get(b, 0) + 1",
+       "target": "bigram_counts",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 40,
+       "file": "vq.py",
+       "title": "Predict the next token",
+       "tags": [],
+       "status": "TODO",
+       "action": "In vq.py, write predict_next(): the most common next token, ties to the smallest, None if unseen.",
+       "why": "Prediction is the most frequent follower. A token never seen gets no guess.",
+       "predict": "Counts 4 -> 2 and 5 -> 2. Which wins?",
+       "example": "return min(row, key=lambda b: (-row[b], b))",
+       "target": "predict_next",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 41,
+       "file": "latent_action.py",
+       "title": "Where the sprite is",
+       "tags": [],
+       "status": "TODO",
+       "action": "In latent_action.py, write centroid(): mass-weighted (row, col) of the flattened grid. Raise ValueError for an empty frame.",
+       "why": "Genie learns controls from video with no controller data. The first signal is motion: where the content moved between two frames.",
+       "predict": "Half the mass at (0, 0) and half at (0, 3): where is the centroid?",
+       "example": "r = sum(v * (i // SIZE) for i, v in enumerate(frame)) / total",
+       "target": "centroid",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 42,
+       "file": "latent_action.py",
+       "title": "How it moved",
+       "tags": [],
+       "status": "TODO",
+       "action": "In latent_action.py, write motion(): centroid(nxt) - centroid(prev).",
+       "why": "Motion is the change in position, independent of where on the grid it happened. That is what makes it an action rather than a location.",
+       "predict": "Does moving right from (0, 0) and from (2, 2) give the same motion?",
+       "example": "return sub(centroid(nxt), centroid(prev))",
+       "target": "motion",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 43,
+       "file": "latent_action.py",
+       "title": "Latent actions from unlabeled frames",
+       "tags": [],
+       "status": "TODO",
+       "action": "In latent_action.py, write infer_actions(): nearest(motion(a, b), codebook) for each consecutive pair.",
+       "why": "Snap each transition's motion to a small discrete codebook: those indices are the latent actions, learned without a single label.",
+       "predict": "How many latent actions does a clip of 6 frames have?",
+       "example": "return [nearest(motion(a, b), codebook) for a, b in zip(frames, frames[1:])]",
+       "target": "infer_actions",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 44,
+       "file": "latent_action.py",
+       "title": "Name the codes after the fact",
+       "tags": [],
+       "status": "TODO",
+       "action": "In latent_action.py, write purity(): for each code, count its most common true action; sum over codes, divide by transitions, as a Fraction. Fraction(1) for none.",
+       "why": "A latent code has no name until you compare it with real actions. Purity measures how well the codes line up, and shows what labels cannot recover: a blocked move looks like standing still.",
+       "predict": "Walking into a wall three times then standing still: how many codes does that use?",
+       "example": "return Fraction(sum(max(row.values()) for row in by_code.values()), len(latent_ids))",
+       "target": "purity",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
+    },
     {
      "id": "I1",
      "title": "Systems & GPU Foundations",
@@ -28574,6 +29308,249 @@
    },
    "checks": null,
    "next_step": null
+  },
+  {
+   "name": "video-world-model-from-scratch",
+   "title": "Video World Model From Scratch",
+   "dir": "/home/runner/work/forja/forja/video-world-model-from-scratch",
+   "mode": "check",
+   "order": 99,
+   "repo": {
+    "baseline": 44,
+    "remaining": 44,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 44,
+    "passed": 0,
+    "failed": 0,
+    "todo": 44,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "vae.py",
+      "title": "Sample a latent you can backpropagate through"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "vae.py",
+      "title": "Price a latent: KL to a standard normal"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "vae.py",
+      "title": "The VAE loss"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "vae.py",
+      "title": "Scale latents to unit variance"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "The straight line from noise to data"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "The velocity the network learns"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "The flow-matching loss"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "A sampling schedule with a shift"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "Integrate from noise to data"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "flow.py",
+      "title": "Measure how curved a flow is"
+     },
+     "11": {
+      "status": "TODO",
+      "file": "patch.py",
+      "title": "Cut a latent frame into patch tokens"
+     },
+     "12": {
+      "status": "TODO",
+      "file": "patch.py",
+      "title": "Put the frame back together"
+     },
+     "13": {
+      "status": "TODO",
+      "file": "patch.py",
+      "title": "Tokens with (t, row, col) positions"
+     },
+     "14": {
+      "status": "TODO",
+      "file": "rope.py",
+      "title": "RoPE frequencies"
+     },
+     "15": {
+      "status": "TODO",
+      "file": "rope.py",
+      "title": "Rotate pairs of dimensions"
+     },
+     "16": {
+      "status": "TODO",
+      "file": "rope.py",
+      "title": "3D RoPE: one slice per axis"
+     },
+     "17": {
+      "status": "TODO",
+      "file": "rope.py",
+      "title": "Attention sees relative position only"
+     },
+     "18": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "A sinusoidal timestep embedding"
+     },
+     "19": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "LayerNorm without an affine"
+     },
+     "20": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "Shift and scale after the norm"
+     },
+     "21": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "Six adaLN vectors from the condition"
+     },
+     "22": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "Masked scaled dot-product attention"
+     },
+     "23": {
+      "status": "TODO",
+      "file": "dit.py",
+      "title": "A DiT block that starts as the identity"
+     },
+     "24": {
+      "status": "TODO",
+      "file": "masks.py",
+      "title": "Spatial attention: same frame"
+     },
+     "25": {
+      "status": "TODO",
+      "file": "masks.py",
+      "title": "Temporal attention: same place"
+     },
+     "26": {
+      "status": "TODO",
+      "file": "masks.py",
+      "title": "Block-causal attention"
+     },
+     "27": {
+      "status": "TODO",
+      "file": "masks.py",
+      "title": "Audit a mask for future leaks"
+     },
+     "28": {
+      "status": "TODO",
+      "file": "forcing.py",
+      "title": "A noise level per frame"
+     },
+     "29": {
+      "status": "TODO",
+      "file": "forcing.py",
+      "title": "Noise each frame at its own level"
+     },
+     "30": {
+      "status": "TODO",
+      "file": "forcing.py",
+      "title": "Scheduled sampling"
+     },
+     "31": {
+      "status": "TODO",
+      "file": "forcing.py",
+      "title": "Generate frame by frame"
+     },
+     "32": {
+      "status": "TODO",
+      "file": "forcing.py",
+      "title": "Measure drift"
+     },
+     "33": {
+      "status": "TODO",
+      "file": "conditioning.py",
+      "title": "Add the action to the condition"
+     },
+     "34": {
+      "status": "TODO",
+      "file": "conditioning.py",
+      "title": "Pin anchor frames"
+     },
+     "35": {
+      "status": "TODO",
+      "file": "conditioning.py",
+      "title": "Check that the controls matter"
+     },
+     "36": {
+      "status": "TODO",
+      "file": "vq.py",
+      "title": "The nearest code"
+     },
+     "37": {
+      "status": "TODO",
+      "file": "vq.py",
+      "title": "Quantize a batch"
+     },
+     "38": {
+      "status": "TODO",
+      "file": "vq.py",
+      "title": "Gradients around the argmin"
+     },
+     "39": {
+      "status": "TODO",
+      "file": "vq.py",
+      "title": "Count which token follows which"
+     },
+     "40": {
+      "status": "TODO",
+      "file": "vq.py",
+      "title": "Predict the next token"
+     },
+     "41": {
+      "status": "TODO",
+      "file": "latent_action.py",
+      "title": "Where the sprite is"
+     },
+     "42": {
+      "status": "TODO",
+      "file": "latent_action.py",
+      "title": "How it moved"
+     },
+     "43": {
+      "status": "TODO",
+      "file": "latent_action.py",
+      "title": "Latent actions from unlabeled frames"
+     },
+     "44": {
+      "status": "TODO",
+      "file": "latent_action.py",
+      "title": "Name the codes after the fact"
+     }
+    }
+   },
+   "next_step": 1
   }
  ],
  "workspaces": [
@@ -28629,9 +29606,10 @@
   "tcp-ip-from-scratch",
   "transformer-inference-physics",
   "vector-index-from-scratch",
+  "video-world-model-from-scratch",
   "websocket-from-scratch"
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-12-06T02:14:45"
+ "generated": "2026-12-06T12:44:46"
 }
