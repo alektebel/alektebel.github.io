@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T02:07:08",
+ "generated_at": "2026-12-06T02:14:45",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -7,15 +7,15 @@
   "loop": "Pick a challenge, open your editor, forja test. That's it."
  },
  "totals": {
-  "courses": 75,
+  "courses": 76,
   "complete": 0,
   "doing": 1,
-  "ready": 74,
+  "ready": 75,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 180,
-  "repo_remaining": 2488,
-  "repo_baseline": 2490,
+  "checks_total": 209,
+  "repo_remaining": 2518,
+  "repo_baseline": 2520,
   "repo_fraction": 0.0008
  },
  "next": {
@@ -15224,23 +15224,497 @@
     {
      "id": "K7",
      "title": "Data Curation & Synthetic Pipelines",
-     "kind": "author",
-     "why": "The dataset before the trainer, judged by the filter's own decisions: a document stream with the duplicates planted in it (exact, near, and cross-corpus), MinHash shingles and LSH bands that must cluster the near pair and pass the merely similar one, a quality classifier calibrated on held-out labels, domain weighting as a mixture with a measured per-domain token share, a scaling-law fit that predicts the loss the held-out fold actually shows, and a synthetic trace pipeline where a generator's output survives only what a verifier model accepts — with the rejection rate and the contamination it catches named per batch. Deterministic hashing and fixed-point arithmetic over a provided corpus, no network, no clock. Author data-curation-from-scratch; A2 is the model the traces are generated with and C1 the harness the filtered set is graded through.",
+     "kind": "ready",
+     "why": "Built: 29 one-behaviour stages — normalize and fingerprint, shingles and exact Jaccard, MinHash with a stable hash, LSH bands and the S-curve, union-find clusters, 8-gram contamination, Gopher-style quality rules, a largest-remainder token mixture with epoch caps, and a verifier that parses arithmetic instead of eval() and filters synthetic traces. Not yet: the quality classifier and the scaling-law fit. The dataset before the trainer, judged by the filter's own decisions: a document stream with the duplicates planted in it (exact, near, and cross-corpus), MinHash shingles and LSH bands that must cluster the near pair and pass the merely similar one, a quality classifier calibrated on held-out labels, domain weighting as a mixture with a measured per-domain token share, a scaling-law fit that predicts the loss the held-out fold actually shows, and a synthetic trace pipeline where a generator's output survives only what a verifier model accepts — with the rejection rate and the contamination it catches named per batch. Deterministic hashing and fixed-point arithmetic over a provided corpus, no network, no clock. Author data-curation-from-scratch; A2 is the model the traces are generated with and C1 the harness the filtered set is graded through.",
      "prereq": [
       "A2",
       "C1"
      ],
-     "state": "author",
-     "symbol": "✎",
-     "course": null,
+     "state": "ready",
+     "symbol": "○",
+     "course": "data-curation-from-scratch",
      "logo": "forge",
      "logo_url": "logos/forge.svg",
-     "command": null,
+     "command": "cz run data-curation-from-scratch",
      "showcase": false,
-     "checks": null,
-     "repo": null,
-     "next_step": null,
-     "stages": []
+     "checks": {
+      "passed": 0,
+      "total": 29,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 30,
+      "remaining": 30,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "normalize.py",
+       "title": "Normalize before you compare",
+       "tags": [],
+       "status": "TODO",
+       "action": "In normalize.py, write normalize(): NFKC-normalize, lowercase, split on whitespace and join with single spaces. Keep punctuation.",
+       "why": "A crawler sees the same page with different case, spacing and full-width characters. Comparing raw bytes misses those copies.",
+       "predict": "Do 'Hello  World' and 'hello world' normalize to the same string?",
+       "example": "return \" \".join(unicodedata.normalize(\"NFKC\", text).lower().split())",
+       "target": "normalize",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "normalize.py",
+       "title": "A fingerprint for exact copies",
+       "tags": [],
+       "status": "TODO",
+       "action": "In normalize.py, write fingerprint(): the sha256 hex digest of normalize(text) encoded as UTF-8.",
+       "why": "An exact-duplicate filter compares fingerprints, not whole documents. The fingerprint must be taken after normalization, or case and spacing changes defeat it.",
+       "predict": "Why hash the normalized text rather than the raw text?",
+       "example": "return hashlib.sha256(normalize(text).encode(\"utf-8\")).hexdigest()",
+       "target": "fingerprint",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "normalize.py",
+       "title": "Keep the first exact copy",
+       "tags": [],
+       "status": "TODO",
+       "action": "In normalize.py, write exact_dedup(docs) returning (kept ids in input order, {dropped id: kept id}). The survivor is the first in input order, not the smallest id.",
+       "why": "With fingerprints, exact dedup is one pass over the corpus: the first copy of each fingerprint survives and every later copy points at it.",
+       "predict": "In the provided corpus, which document is an exact copy of d01?",
+       "example": "if key in first: dropped[doc_id] = first[key]",
+       "target": "exact_dedup",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "shingles.py",
+       "title": "Word shingles",
+       "tags": [],
+       "status": "TODO",
+       "action": "In shingles.py, write shingles(text, k): the set of k-word tuples of the normalized words. An empty text has none; a text shorter than k words is one shingle of all its words.",
+       "why": "Near-duplicates differ by a few words, so whole-document hashes miss them. Shingles (overlapping runs of k words) turn a document into a set whose overlap measures similarity.",
+       "predict": "How many 3-shingles does a 6-word text have?",
+       "example": "{tuple(words[i:i + k]) for i in range(len(words) - k + 1)}",
+       "target": "shingles",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "shingles.py",
+       "title": "Exact Jaccard similarity",
+       "tags": [],
+       "status": "TODO",
+       "action": "In shingles.py, write jaccard(a, b) returning a Fraction. Two empty sets are identical: return 1.",
+       "why": "Jaccard similarity is the size of the intersection over the size of the union. It is the quantity MinHash will estimate, so compute it exactly first.",
+       "predict": "What is the Jaccard similarity of two empty sets, and why not divide by zero?",
+       "example": "return Fraction(len(a & b), len(a | b))",
+       "target": "jaccard",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "shingles.py",
+       "title": "A hash that survives a restart",
+       "tags": [],
+       "status": "TODO",
+       "action": "In shingles.py, write stable_hash(shingle): blake2b(digest_size=8) of the words joined by single spaces, read as a big-endian int.",
+       "why": "MinHash needs every shingle as an integer. Python's hash() is salted per process, so signatures built with it change on restart and cannot be compared with yesterday's index.",
+       "predict": "What goes wrong if you use hash() and rebuild the index tomorrow?",
+       "example": "int.from_bytes(hashlib.blake2b(data, digest_size=8).digest(), \"big\")",
+       "target": "stable_hash",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "minhash.py",
+       "title": "One random permutation",
+       "tags": [],
+       "status": "TODO",
+       "action": "In minhash.py, write permute(x, a, b): (a*x + b) % PRIME.",
+       "why": "A random permutation of all 64-bit values is too big to store. A universal hash (a*x + b) mod p acts like one. params() supplies seeded (a, b) pairs.",
+       "predict": "Does Python need special care for a*x overflowing 64 bits?",
+       "example": "return (a * x + b) % PRIME",
+       "target": "permute",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "minhash.py",
+       "title": "A MinHash signature",
+       "tags": [],
+       "status": "TODO",
+       "action": "In minhash.py, write signature(hashes, perms): a tuple with min(permute(h, a, b)) for each (a, b). An empty set's signature is PRIME everywhere.",
+       "why": "For one permutation, two sets share the same minimum with probability equal to their Jaccard similarity. A signature keeps the minimum under each of n permutations.",
+       "predict": "Why return a tuple rather than a list?",
+       "example": "tuple(min(permute(h, a, b) for h in hashes) for a, b in perms)",
+       "target": "signature",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "minhash.py",
+       "title": "Estimate Jaccard from two signatures",
+       "tags": [],
+       "status": "TODO",
+       "action": "In minhash.py, write estimate(sig_a, sig_b) as a Fraction. Raise ValueError if the signatures are empty or differ in length.",
+       "why": "The fraction of positions where two signatures agree estimates Jaccard. More permutations means less error, at the cost of a longer signature.",
+       "predict": "With 256 permutations, roughly how far off can the estimate be?",
+       "example": "Fraction(sum(1 for x, y in zip(sig_a, sig_b) if x == y), len(sig_a))",
+       "target": "estimate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "lsh.py",
+       "title": "Cut a signature into bands",
+       "tags": [],
+       "status": "TODO",
+       "action": "In lsh.py, write bands(sig, b): b tuples of r = len(sig) // b consecutive rows. Raise ValueError if b does not divide the length.",
+       "why": "Comparing every pair is quadratic. LSH cuts each signature into b bands of r rows and only compares documents that match on a whole band.",
+       "predict": "What would silently happen to the last rows if b did not divide n?",
+       "example": "[tuple(sig[i * r:(i + 1) * r]) for i in range(b)]",
+       "target": "bands",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "lsh.py",
+       "title": "Candidate pairs from matching bands",
+       "tags": [],
+       "status": "TODO",
+       "action": "In lsh.py, write candidates(signatures, b): sorted (smaller id, larger id) pairs that share at least one (band index, band) bucket.",
+       "why": "Documents that share a band land in the same bucket. The bucket key must include the band index, or equal rows in different positions collide by accident.",
+       "predict": "Should (1, 2) in band 0 match (1, 2) in band 1?",
+       "example": "buckets.setdefault((index, band), []).append(doc_id)",
+       "target": "candidates",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 12,
+       "file": "lsh.py",
+       "title": "The S-curve",
+       "tags": [],
+       "status": "TODO",
+       "action": "In lsh.py, write collision_probability(s, b, r) exactly, with Fractions.",
+       "why": "Two documents of similarity s collide in a band with probability s**r, and in at least one of b bands with probability 1 - (1 - s**r)**b: an S-curve.",
+       "predict": "What happens to the curve when you increase r and keep b fixed?",
+       "example": "return 1 - (1 - s ** r) ** b",
+       "target": "collision_probability",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 13,
+       "file": "lsh.py",
+       "title": "Choose bands for a threshold",
+       "tags": [],
+       "status": "TODO",
+       "action": "In lsh.py, write choose_bands(n, threshold): the (b, r) dividing n whose collision probability at the threshold is nearest 1/2; ties to the smaller b.",
+       "why": "You choose b and r with b * r = n so that the steep part of the S-curve sits at your similarity threshold.",
+       "predict": "For n = 64 and a threshold of 0.7, which split do you expect?",
+       "example": "gap = abs(collision_probability(threshold, b, r) - Fraction(1, 2))",
+       "target": "choose_bands",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "lsh.py",
+       "title": "Drop the false positives",
+       "tags": [],
+       "status": "TODO",
+       "action": "In lsh.py, write verify_pairs(pairs, shingle_sets, threshold): keep the pairs whose Jaccard is >= threshold, in input order.",
+       "why": "LSH has false positives: some candidates are below the threshold. Removing documents on a candidate alone deletes good data, so verify with exact Jaccard.",
+       "predict": "Is a pair exactly at the threshold kept?",
+       "example": "if jaccard(shingle_sets[a], shingle_sets[b]) >= threshold",
+       "target": "verify_pairs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "clusters.py",
+       "title": "Union-find",
+       "tags": [],
+       "status": "TODO",
+       "action": "In clusters.py, write UnionFind.find (unseen ids are their own set; compress paths) and UnionFind.union (the smaller root by < becomes the root).",
+       "why": "If a~b and b~c, all three are one cluster even if a and c were never compared. Union-find merges sets in near-linear time.",
+       "predict": "Why make the smaller id the root?",
+       "example": "self.parent.setdefault(x, x)",
+       "target": "UnionFind.find, UnionFind.union",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 16,
+       "file": "clusters.py",
+       "title": "From pairs to clusters",
+       "tags": [],
+       "status": "TODO",
+       "action": "In clusters.py, write clusters(ids, pairs): a sorted list of sorted id lists covering every id once.",
+       "why": "Clusters are the connected components of the duplicate pairs. Documents in no pair are clusters of one.",
+       "predict": "Given a~b and b~c, how many clusters do a, b, c, d form?",
+       "example": "groups.setdefault(uf.find(doc_id), []).append(doc_id)",
+       "target": "clusters",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 17,
+       "file": "clusters.py",
+       "title": "Near-duplicate removal, end to end",
+       "tags": [],
+       "status": "TODO",
+       "action": "In clusters.py, write dedup(docs, threshold, num_perm, k) returning (kept ids in input order, {dropped: survivor}). Use choose_bands for b.",
+       "why": "Now the pipeline: shingle, sign, band, verify, cluster, and keep the first document of each cluster in input order.",
+       "predict": "Which corpus document is similar in topic but must survive?",
+       "example": "b, _ = choose_bands(num_perm, threshold)",
+       "target": "dedup",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
+       "file": "contamination.py",
+       "title": "Word n-grams",
+       "tags": [],
+       "status": "TODO",
+       "action": "In contamination.py, write ngrams(text, n): the set of n-word tuples of normalized words. Fewer than n words gives an empty set.",
+       "why": "Contamination means an evaluation item appears in the training data. The usual screen looks for long shared word n-grams.",
+       "predict": "Why must a short text not become one padded n-gram here?",
+       "example": "{tuple(words[i:i + n]) for i in range(len(words) - n + 1)}",
+       "target": "ngrams",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 19,
+       "file": "contamination.py",
+       "title": "Flag training text that leaks the eval set",
+       "tags": [],
+       "status": "TODO",
+       "action": "In contamination.py, write contaminated(train, evals, n): {train id: sorted eval ids it overlaps}, flagged documents only.",
+       "why": "Index every eval n-gram, then scan the training set once. A document that shares any n-gram with an eval item is flagged.",
+       "predict": "Is a 7-word overlap enough to flag with n = 8?",
+       "example": "hits |= index.get(gram, set())",
+       "target": "contaminated",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 20,
+       "file": "quality.py",
+       "title": "Word statistics",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quality.py, write word_stats(text): words, mean word length and symbol ratio (# and ... per word) as Fractions; zeros when there are no words.",
+       "why": "Cheap rule-based filters catch boilerplate before any model sees it. They start from simple word statistics.",
+       "predict": "What is the mean word length of 'ab abcd'?",
+       "example": "Fraction(sum(len(w) for w in words), len(words))",
+       "target": "word_stats",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 21,
+       "file": "quality.py",
+       "title": "Repeated lines",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quality.py, write repeated_line_fraction(text): over non-empty stripped lines, (lines - distinct lines) / lines.",
+       "why": "Spam and navigation menus repeat the same line many times. Measure the fraction of lines that repeat an earlier one.",
+       "predict": "In 'a, b, a, a', how many lines repeat an earlier line?",
+       "example": "Fraction(len(lines) - len(set(lines)), len(lines))",
+       "target": "repeated_line_fraction",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 22,
+       "file": "quality.py",
+       "title": "Name every rule a page breaks",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quality.py, write quality_reasons(text): every broken rule in REASONS order, using the provided thresholds with inclusive bounds.",
+       "why": "A filter you can audit names the rule that rejected each document, so you can count what every rule removes.",
+       "predict": "Does a page whose mean word length is exactly 3 pass?",
+       "example": "reasons.append(\"too-short\")",
+       "target": "quality_reasons",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 23,
+       "file": "mixture.py",
+       "title": "Token share per domain",
+       "tags": [],
+       "status": "TODO",
+       "action": "In mixture.py, write token_shares(docs): {domain: Fraction of all tokens}. Raise ValueError when there are no tokens.",
+       "why": "A mixture says how much of each domain the model sees. Start from the natural share of tokens per domain.",
+       "predict": "Does a domain with 0 tokens appear in the result?",
+       "example": "return {domain: Fraction(n, whole) for domain, n in totals.items()}",
+       "target": "token_shares",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 24,
+       "file": "mixture.py",
+       "title": "Allocate a token budget exactly",
+       "tags": [],
+       "status": "TODO",
+       "action": "In mixture.py, write allocate(weights, budget): integer tokens per domain summing exactly to budget; ties by domain name.",
+       "why": "Rounding each domain's share separately can miss the budget. Largest remainder floors every share and gives the leftover tokens to the largest fractional parts.",
+       "predict": "Split 100 tokens equally over 3 domains: who gets the extra token?",
+       "example": "order = sorted(exact, key=lambda d: (-(exact[d] - out[d]), d))",
+       "target": "allocate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 25,
+       "file": "mixture.py",
+       "title": "Cap how often a small domain repeats",
+       "tags": [],
+       "status": "TODO",
+       "action": "In mixture.py, write cap_epochs(weights, available, budget, max_epochs): fix capped domains at their cap, re-allocate the rest, repeat. ValueError when caps total less than the budget.",
+       "why": "Repeating a small domain too many times makes the model memorize it. Cap each domain at available * max_epochs and give the excess to the others.",
+       "predict": "If one domain is capped, does the total still equal the budget?",
+       "example": "fixed[d] = caps[d]",
+       "target": "cap_epochs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 26,
+       "file": "verifier.py",
+       "title": "Evaluate arithmetic without eval()",
+       "tags": [],
+       "status": "TODO",
+       "action": "In verifier.py, write evaluate(expr) with recursive descent over the provided _tokens(): + - * / with precedence, unary minus, parentheses, exact Fractions. ValueError for anything else.",
+       "why": "Synthetic reasoning traces are model output: untrusted text. Calling eval() on them runs arbitrary code. Parse arithmetic yourself.",
+       "predict": "What is 10 - 4 - 3, and what does a right-associative parser get?",
+       "example": "while peek() in ('*', '/'):",
+       "target": "evaluate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 27,
+       "file": "verifier.py",
+       "title": "Check one reasoning step",
+       "tags": [],
+       "status": "TODO",
+       "action": "In verifier.py, write check_step(step): True or False, and ValueError unless there is exactly one '='.",
+       "why": "A step like '3 * (4 + 1) = 15' is checkable: both sides must evaluate to the same exact value.",
+       "predict": "Is '1 / 3 + 1 / 3 = 2 / 3' true with exact arithmetic?",
+       "example": "return evaluate(lhs) == evaluate(rhs)",
+       "target": "check_step",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 28,
+       "file": "verifier.py",
+       "title": "Accept a trace only if every step holds",
+       "tags": [],
+       "status": "TODO",
+       "action": "In verifier.py, write verify_trace(trace) returning (True, None) or (False, reason) with reasons no-steps, malformed, wrong-step, wrong-answer, checked in that order.",
+       "why": "A trace can reach the right answer through a wrong step. Training on it teaches the error, so every step must hold.",
+       "predict": "Should a trace with a wrong step but the right final answer be kept?",
+       "example": "return False, \"wrong-step\"",
+       "target": "verify_trace",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 29,
+       "file": "verifier.py",
+       "title": "Filter a batch of synthetic traces",
+       "tags": [],
+       "status": "TODO",
+       "action": "In verifier.py, write run_batch(traces, eval_questions): reject normalized eval questions as contaminated, verify the rest, and report the rejected fraction.",
+       "why": "The batch report is what you watch per generation run: what was accepted, why the rest was rejected, and the rejection rate. Contaminated questions go first.",
+       "predict": "Why check contamination before verifying the steps?",
+       "example": "rejected[trace[\"id\"]] = \"contaminated\"",
+       "target": "run_batch",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
     },
     {
      "id": "K8",
@@ -27679,6 +28153,174 @@
    "next_step": null
   },
   {
+   "name": "data-curation-from-scratch",
+   "title": "Data Curation From Scratch",
+   "dir": "/home/runner/work/forja/forja/data-curation-from-scratch",
+   "mode": "check",
+   "order": 31,
+   "repo": {
+    "baseline": 30,
+    "remaining": 30,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 29,
+    "passed": 0,
+    "failed": 0,
+    "todo": 29,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "normalize.py",
+      "title": "Normalize before you compare"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "normalize.py",
+      "title": "A fingerprint for exact copies"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "normalize.py",
+      "title": "Keep the first exact copy"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "shingles.py",
+      "title": "Word shingles"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "shingles.py",
+      "title": "Exact Jaccard similarity"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "shingles.py",
+      "title": "A hash that survives a restart"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "minhash.py",
+      "title": "One random permutation"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "minhash.py",
+      "title": "A MinHash signature"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "minhash.py",
+      "title": "Estimate Jaccard from two signatures"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "lsh.py",
+      "title": "Cut a signature into bands"
+     },
+     "11": {
+      "status": "TODO",
+      "file": "lsh.py",
+      "title": "Candidate pairs from matching bands"
+     },
+     "12": {
+      "status": "TODO",
+      "file": "lsh.py",
+      "title": "The S-curve"
+     },
+     "13": {
+      "status": "TODO",
+      "file": "lsh.py",
+      "title": "Choose bands for a threshold"
+     },
+     "14": {
+      "status": "TODO",
+      "file": "lsh.py",
+      "title": "Drop the false positives"
+     },
+     "15": {
+      "status": "TODO",
+      "file": "clusters.py",
+      "title": "Union-find"
+     },
+     "16": {
+      "status": "TODO",
+      "file": "clusters.py",
+      "title": "From pairs to clusters"
+     },
+     "17": {
+      "status": "TODO",
+      "file": "clusters.py",
+      "title": "Near-duplicate removal, end to end"
+     },
+     "18": {
+      "status": "TODO",
+      "file": "contamination.py",
+      "title": "Word n-grams"
+     },
+     "19": {
+      "status": "TODO",
+      "file": "contamination.py",
+      "title": "Flag training text that leaks the eval set"
+     },
+     "20": {
+      "status": "TODO",
+      "file": "quality.py",
+      "title": "Word statistics"
+     },
+     "21": {
+      "status": "TODO",
+      "file": "quality.py",
+      "title": "Repeated lines"
+     },
+     "22": {
+      "status": "TODO",
+      "file": "quality.py",
+      "title": "Name every rule a page breaks"
+     },
+     "23": {
+      "status": "TODO",
+      "file": "mixture.py",
+      "title": "Token share per domain"
+     },
+     "24": {
+      "status": "TODO",
+      "file": "mixture.py",
+      "title": "Allocate a token budget exactly"
+     },
+     "25": {
+      "status": "TODO",
+      "file": "mixture.py",
+      "title": "Cap how often a small domain repeats"
+     },
+     "26": {
+      "status": "TODO",
+      "file": "verifier.py",
+      "title": "Evaluate arithmetic without eval()"
+     },
+     "27": {
+      "status": "TODO",
+      "file": "verifier.py",
+      "title": "Check one reasoning step"
+     },
+     "28": {
+      "status": "TODO",
+      "file": "verifier.py",
+      "title": "Accept a trace only if every step holds"
+     },
+     "29": {
+      "status": "TODO",
+      "file": "verifier.py",
+      "title": "Filter a batch of synthetic traces"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
    "name": "distressed-debt-from-scratch",
    "title": "Distressed Debt Investing From Scratch",
    "dir": "/home/runner/work/forja/forja/distressed-debt-from-scratch",
@@ -27954,6 +28596,7 @@
   "cpu-from-scratch",
   "credit-lifecycle-from-scratch",
   "credit-origination-from-scratch",
+  "data-curation-from-scratch",
   "deploy-and-debug",
   "distressed-debt-from-scratch",
   "distributed-training-from-scratch",
@@ -27990,5 +28633,5 @@
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-12-06T02:07:08"
+ "generated": "2026-12-06T02:14:45"
 }
