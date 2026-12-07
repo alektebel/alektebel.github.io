@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T12:16:56",
+ "generated_at": "2026-12-07T12:31:34",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -7,16 +7,16 @@
   "loop": "Pick a challenge, open your editor, forja test. That's it."
  },
  "totals": {
-  "courses": 80,
+  "courses": 81,
   "complete": 0,
   "doing": 1,
-  "ready": 79,
+  "ready": 80,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 319,
-  "repo_remaining": 2663,
-  "repo_baseline": 2665,
-  "repo_fraction": 0.0008
+  "checks_total": 351,
+  "repo_remaining": 2695,
+  "repo_baseline": 2697,
+  "repo_fraction": 0.0007
  },
  "next": {
   "slug": "aws-from-scratch",
@@ -6797,6 +6797,548 @@
        "predict": "A node dies and nobody tells sync(). How does it find out?",
        "example": "for action, argument in reconcile_rs(rs, list(cluster.pods.values())):",
        "target": "sync",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
+    },
+    {
+     "id": "A12",
+     "title": "CI/CD From Scratch",
+     "kind": "ready",
+     "why": "Built: 32 one-behaviour stages. The pipeline as a graph (stuck jobs, waves, skip-on-failure, the critical path, a limited pool of runners), content-addressed caching where a README edit rebuilds nothing, a registry where tags move and digests do not, promotion of the digest staging verified, versions from conventional commits, feature flags on a stable hash, canary verdicts against a baseline with automatic rollback, blue-green cutover, error-budget burn alerts on two windows, migrations the running version survives, and one release() that leaves production alone when any link says no. Not yet: secrets, runners and isolation, GitOps sync.",
+     "prereq": [
+      "A7"
+     ],
+     "state": "ready",
+     "symbol": "○",
+     "course": "cicd-from-scratch",
+     "logo": "forge",
+     "logo_url": "logos/forge.svg",
+     "command": "cz run cicd-from-scratch",
+     "showcase": false,
+     "checks": {
+      "passed": 0,
+      "total": 32,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 32,
+      "remaining": 32,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "pipeline.py",
+       "title": "A need that does not exist",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write unknown_needs(jobs): the sorted list of (job, need) pairs where the need is not a job.",
+       "why": "A pipeline file is a graph written by hand. The first thing a CI system does is refuse a job that waits on a job nobody defined.",
+       "predict": "What happens to a job whose need is misspelled if nobody checks?",
+       "example": "for need in spec[\"needs\"] if need not in jobs",
+       "target": "unknown_needs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "pipeline.py",
+       "title": "Jobs that can never start",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write stuck_jobs(jobs): release every job whose needs are all released, repeat until nothing changes, and return the sorted names that were never released.",
+       "why": "A cycle of needs deadlocks a pipeline, and every job behind the cycle waits forever with it.",
+       "predict": "deploy needs a, and a and b need each other. Is deploy stuck?",
+       "example": "if name not in released and all(need in released for need in spec[\"needs\"]):",
+       "target": "stuck_jobs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "pipeline.py",
+       "title": "An order that respects every need",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write topo_order(jobs): repeatedly take the ready job whose name sorts first. Raise ValueError when jobs are stuck.",
+       "why": "A single runner needs one order in which every job comes after what it needs. Break ties by name so the order is the same every day.",
+       "predict": "lint, test and docs need nothing. Which runs first?",
+       "example": "order.append(ready[0])",
+       "target": "topo_order",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "pipeline.py",
+       "title": "What can run in parallel",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write waves(jobs): a list of sorted name lists. A job with no needs is in wave 0; any other is one wave after its latest need.",
+       "why": "Jobs that do not depend on each other can run at the same time. Grouping them into waves is what the stages column of a CI page shows.",
+       "predict": "A job needs one job in wave 0 and one in wave 2. Which wave is it in?",
+       "example": "level[name] = 1 + max((level[need] for need in jobs[name][\"needs\"]), default=-1)",
+       "target": "waves",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "pipeline.py",
+       "title": "Failure skips what is downstream",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write outcomes(jobs, passes): {job: \"success\" | \"failed\" | \"skipped\"}. A job runs only when every need succeeded.",
+       "why": "When tests fail, the build and the deploy must not run. They are skipped, which is a different thing from failed: nobody learns anything about them.",
+       "predict": "test fails and build would have failed too. What is build's status?",
+       "example": "if any(result[need] != \"success\" for need in jobs[name][\"needs\"]):\n    result[name] = \"skipped\"",
+       "target": "outcomes",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "pipeline.py",
+       "title": "The critical path",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write critical_path(jobs): (total seconds, [job names]) of the longest chain. Between equal chains take the list that sorts first.",
+       "why": "With unlimited runners a pipeline still cannot be faster than its slowest chain of needs. That chain is the only place where speeding up a job helps.",
+       "predict": "You halve the time of a job that is not on the critical path. How much faster is the pipeline?",
+       "example": "best[name] = (-before[0] + jobs[name][\"duration\"], before[1] + [name])",
+       "target": "critical_path",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "pipeline.py",
+       "title": "A limited pool of runners",
+       "tags": [],
+       "status": "TODO",
+       "action": "In pipeline.py, write schedule(jobs, runners): {job: (start, end)}. When a runner is free give it the ready job that sorts first, then jump to the next second at which a job ends.",
+       "why": "Real pipelines queue for runners. Simulating the queue tells you whether a slow pipeline needs faster jobs or just one more runner.",
+       "predict": "The critical path is 10s. Can two runners finish in 10s?",
+       "example": "now = min(end for _, end in times.values() if end > now)",
+       "target": "schedule",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "cache.py",
+       "title": "Content digests",
+       "tags": [],
+       "status": "TODO",
+       "action": "In cache.py, write digest(data): \"sha256:\" followed by the hex sha256 of the bytes.",
+       "why": "Everything in a build system is named by the hash of its content. Two things with the same digest are the same thing, on any machine.",
+       "predict": "Two runners build the same bytes at different times. Same digest?",
+       "example": "return \"sha256:\" + hashlib.sha256(data).hexdigest()",
+       "target": "digest",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "cache.py",
+       "title": "A digest for a set of files",
+       "tags": [],
+       "status": "TODO",
+       "action": "In cache.py, write tree_digest(files): digest of the lines path + NUL + digest(content) + newline, over the paths in sorted order.",
+       "why": "A job reads many files. One digest for the set has to change when any content or any path changes, and must not depend on the order the files were listed.",
+       "predict": "You rename a file without changing it. Does the tree digest change?",
+       "example": "\"%s\\0%s\\n\" % (path, digest(files[path]))",
+       "target": "tree_digest",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "cache.py",
+       "title": "Declare what a job reads",
+       "tags": [],
+       "status": "TODO",
+       "action": "In cache.py, write select_inputs(files, patterns): the {path: bytes} entries whose path matches any pattern with fnmatch.fnmatchcase.",
+       "why": "A cache is only as good as the list of inputs. Declare too few and a change is missed; declare everything and nothing is ever cached.",
+       "predict": "Does the pattern src/* match src/a/b.py?",
+       "example": "if any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)",
+       "target": "select_inputs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "cache.py",
+       "title": "The cache key",
+       "tags": [],
+       "status": "TODO",
+       "action": "In cache.py, write cache_key(job, files, dep_keys): the digest of the JSON body in the docstring, with sorted keys and compact separators.",
+       "why": "The key promises that the same key means the same output. It covers the command, the environment, the declared inputs and the keys of the jobs before it.",
+       "predict": "Someone edits README.md. Should the test job's key change?",
+       "example": "\"inputs\": tree_digest(select_inputs(files, job[\"inputs\"]))",
+       "target": "cache_key",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 12,
+       "file": "cache.py",
+       "title": "Run only what changed",
+       "tags": [],
+       "status": "TODO",
+       "action": "In cache.py, write plan(jobs, files, cache): {\"keys\": {job: key}, \"run\": sorted jobs whose key is not in cache}. Compute keys in dependency order.",
+       "why": "With keys for every job, a commit needs only the jobs whose key is new. A change flows downstream because each key includes the keys before it.",
+       "predict": "Only a test file changed. Does build run again?",
+       "example": "{need: keys[need] for need in jobs[name][\"needs\"]}",
+       "target": "plan",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 13,
+       "file": "artifact.py",
+       "title": "Read an image reference",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write parse_ref(ref): (repository, tag, digest). No tag and no digest means the tag latest. Only a colon after the last slash starts a tag. Empty repository: ValueError.",
+       "why": "app:1.2, app@sha256:..., localhost:5000/app. One string holds a repository, maybe a tag, maybe a digest, and a colon that is sometimes a port.",
+       "predict": "What is the tag in localhost:5000/app?",
+       "example": "last = name.rsplit(\"/\", 1)[-1]",
+       "target": "parse_ref",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "artifact.py",
+       "title": "Push: tags move, digests do not",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write push(registry, repo, tag, content): store the bytes under their digest, point (repo, tag) at it, return the digest.",
+       "why": "A registry stores content by digest and keeps tags as pointers. Pushing a tag again moves the pointer and leaves the old content where it was.",
+       "predict": "You push v1 twice with different content. What does the first digest point to now?",
+       "example": "registry[\"tags\"][(repo, tag)] = key",
+       "target": "push",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "artifact.py",
+       "title": "Resolve a reference",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write resolve(registry, ref): the digest. A written digest wins over the tag. Unknown tag or missing blob: LookupError.",
+       "why": "Resolving turns a name into the content it means at this moment. A reference that already carries a digest means the same thing forever.",
+       "predict": "app:latest@sha256:abc — which one decides, the tag or the digest?",
+       "example": "pinned = registry[\"tags\"][(repo, tag)]",
+       "target": "resolve",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 16,
+       "file": "artifact.py",
+       "title": "Deploy pins the digest",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write deploy(envs, registry, env, ref): resolve the ref, store {\"ref\", \"digest\", \"verified\": False} in envs[env], return the digest.",
+       "why": "An environment should record what is actually running. Resolve the tag once, at deploy time, and remember the digest.",
+       "predict": "The tag moves an hour after the deploy. What is staging running?",
+       "example": "envs[env] = {\"ref\": ref, \"digest\": pinned, \"verified\": False}",
+       "target": "deploy",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 17,
+       "file": "artifact.py",
+       "title": "Promote what was tested",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write promote(envs, source, target): a copy of envs where the target has the source's ref and digest, verified False. Source not deployed or not verified: ValueError.",
+       "why": "Production should run the bytes staging verified. Promotion copies the digest between environments and never looks the tag up again.",
+       "predict": "Staging tested a build, then someone pushed the tag again. What goes to prod?",
+       "example": "result[target] = {\"ref\": envs[source][\"ref\"], \"digest\": envs[source][\"digest\"],\n                  \"verified\": False}",
+       "target": "promote",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
+       "file": "artifact.py",
+       "title": "The next version from the commits",
+       "tags": [],
+       "status": "TODO",
+       "action": "In artifact.py, write next_version(version, commits): apply the largest bump once. feat is minor; fix and perf are patch; ! before the colon or a line starting BREAKING CHANGE: is major; anything else is no release.",
+       "why": "Conventional commits let the pipeline choose the version number: a fix is a patch, a feature is a minor, a breaking change is a major.",
+       "predict": "Commits: fix, feat, fix on 1.4.2. What is the next version?",
+       "example": "kind = head.partition(\"(\")[0]",
+       "target": "next_version",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 19,
+       "file": "flags.py",
+       "title": "A stable bucket per user",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flags.py, write bucket(key, salt): sha256 of salt + \":\" + key, first 8 hex digits as an integer, modulo 10000.",
+       "why": "A percentage rollout needs a number for each user that never changes. Hash the user id with a salt, and never use Python's hash(), which differs per process.",
+       "predict": "Why would hash(user_id) % 100 break a rollout?",
+       "example": "int(hashlib.sha256(text).hexdigest()[:8], 16) % 10000",
+       "target": "bucket",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 20,
+       "file": "flags.py",
+       "title": "Percentage rollout",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flags.py, write in_rollout(key, salt, percent): True when the key's bucket is below percent * 100.",
+       "why": "Turning a feature on for 10% and later 20% should keep the first 10% in. Comparing a fixed bucket with a growing threshold does that for free.",
+       "predict": "A user is in at 10%. Are they still in at 20%?",
+       "example": "return bucket(key, salt) < percent * 100",
+       "target": "in_rollout",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 21,
+       "file": "flags.py",
+       "title": "Kill switch, deny, allow, percent",
+       "tags": [],
+       "status": "TODO",
+       "action": "In flags.py, write enabled(flag, user): off when the flag is not on; off for denied users; on for allowed users; otherwise in_rollout salted with the flag's key.",
+       "why": "A flag has an order of rules. The kill switch has to win over everything, or it is not a kill switch.",
+       "predict": "A user is on the allow list and the flag is switched off. Do they see the feature?",
+       "example": "return in_rollout(user, flag[\"key\"], flag[\"percent\"])",
+       "target": "enabled",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 22,
+       "file": "rollout.py",
+       "title": "p99 by nearest rank",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write percentile(values, p): sort a copy and return the value at rank ceil(p / 100 * n), counting from 1, in integer arithmetic. No values: ValueError.",
+       "why": "Averages hide the slow requests users complain about. Canary analysis looks at the 99th percentile, and the simplest exact definition is nearest rank.",
+       "predict": "With three samples, which one is the p99?",
+       "example": "rank = -(-p * len(ordered) // 100)",
+       "target": "percentile",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 23,
+       "file": "rollout.py",
+       "title": "Judge a canary",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write canary_verdict(baseline, canary, policy): \"wait\" below min_requests; \"rollback\" when the error rate exceeds the baseline's by more than error_margin or the p99 exceeds latency_factor times the baseline's; else \"promote\".",
+       "why": "The canary and the baseline serve the same minutes of traffic. Compare them with each other, wait when there is too little data, and roll back when the canary is clearly worse.",
+       "predict": "The whole site is at 5% errors and the canary is at 5.5%. Roll back?",
+       "example": "if rate(canary) > rate(baseline) + policy[\"error_margin\"]:\n    return \"rollback\"",
+       "target": "canary_verdict",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 24,
+       "file": "rollout.py",
+       "title": "Step the traffic",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write next_weight(steps, weight, verdict): the next step above weight on promote (the last step stays), the same weight on wait, 0 on rollback.",
+       "why": "A canary climbs a ladder of traffic shares. It goes up one step on a good verdict, stays on no data, and drops to zero on a bad one.",
+       "predict": "A rollback at 50%: back to 25%, or to 0?",
+       "example": "later = [step for step in steps if step > weight]",
+       "target": "next_weight",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 25,
+       "file": "rollout.py",
+       "title": "Run the canary to an end",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write run_canary(steps, observe, policy, max_checks=20): {\"result\", \"history\"}. Each check observes at the current weight, records (weight, verdict) and moves the weight.",
+       "why": "Automation means the loop ends by itself: promoted at full traffic, rolled back at the first bad verdict, or timed out if the data never arrives.",
+       "predict": "A canary gets 10 requests an hour. What should end it?",
+       "example": "history.append((weight, verdict))",
+       "target": "run_canary",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 26,
+       "file": "rollout.py",
+       "title": "Blue-green cutover",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write cutover(state, action, healthy=True): on \"switch\" swap live and idle if the idle colour is healthy and remember the old live as previous; on \"rollback\" go back to previous. Return a new dict.",
+       "why": "Blue-green keeps two full copies and moves the router. The old copy keeps running, which makes rollback a pointer change.",
+       "predict": "Why is a blue-green rollback faster than a rolling one?",
+       "example": "return {\"live\": state[\"idle\"], \"idle\": state[\"live\"], \"previous\": state[\"live\"]}",
+       "target": "cutover",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 27,
+       "file": "rollout.py",
+       "title": "Error budget burn rate",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write burn_rate(slo, errors, total): Fraction(errors, total) / (1 - slo), and 0 when there were no requests.",
+       "why": "An SLO of 99.9% allows 0.1% errors. The burn rate says how many times faster than allowed you are spending that budget.",
+       "predict": "SLO 99.9% and 1.44% errors. What is the burn rate?",
+       "example": "return Fraction(errors, total) / (1 - slo)",
+       "target": "burn_rate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 28,
+       "file": "rollout.py",
+       "title": "Alert on two windows",
+       "tags": [],
+       "status": "TODO",
+       "action": "In rollout.py, write burn_alert(slo, long_window, short_window, threshold): True when the burn rate of both (errors, total) windows is above the threshold.",
+       "why": "One window is either too jumpy or too slow. Requiring a long window and a short one to both burn fast pages for real problems and stops when they stop.",
+       "predict": "The last hour was bad but the last five minutes are clean. Page someone?",
+       "example": "burn_rate(slo, *long_window) > threshold",
+       "target": "burn_alert",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 29,
+       "file": "migrate.py",
+       "title": "Which migrations are pending",
+       "tags": [],
+       "status": "TODO",
+       "action": "In migrate.py, write pending(migrations, applied): the ids not yet applied, in order. ValueError when an applied one is missing, has another checksum, or an unapplied id is below the highest applied id.",
+       "why": "A migration tool compares the files in the repository with the table of what already ran. An applied migration that was edited or deleted means the database no longer matches the code.",
+       "predict": "Someone fixes a typo inside a migration that already ran in production. What should the tool do?",
+       "example": "if known[item[\"id\"]] != item[\"checksum\"]:\n    raise ValueError(...)",
+       "target": "pending",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 30,
+       "file": "migrate.py",
+       "title": "Changes the old version cannot survive",
+       "tags": [],
+       "status": "TODO",
+       "action": "In migrate.py, write unsafe_ops(ops, in_use): the indexes of drop_column and rename_column on a (table, column) in use, and of add_column that is not nullable and has no default.",
+       "why": "During a rolling deploy the old code still runs against the new schema. Dropping or renaming a column it uses breaks it at once; so does a NOT NULL column it does not fill.",
+       "predict": "How do you rename a column without downtime?",
+       "example": "if item[\"op\"] in (\"drop_column\", \"rename_column\") and column in in_use:",
+       "target": "unsafe_ops",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 31,
+       "file": "release.py",
+       "title": "The gate before a merge or deploy",
+       "tags": [],
+       "status": "TODO",
+       "action": "In release.py, write gate(required, statuses): \"blocked\" when a required check failed, else \"pending\" when one is pending or absent, else \"ready\".",
+       "why": "Branch protection is a small rule with one trap: a required check that never reported is not a pass.",
+       "predict": "The required test job never started. Can the change merge?",
+       "example": "seen = [statuses.get(name, \"pending\") for name in required]",
+       "target": "gate",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 32,
+       "file": "release.py",
+       "title": "From commit to production",
+       "tags": [],
+       "status": "TODO",
+       "action": "In release.py, write release(...): follow the four numbered steps in the docstring and return {\"ran\", \"digest\", \"result\", \"prod\"}.",
+       "why": "Put the chain together: plan with the cache, push, deploy to staging, smoke-test, run the canary, promote the digest. Any no leaves production as it was.",
+       "predict": "The tag is moved while the canary runs. Which digest reaches production?",
+       "example": "envs.update(promote(envs, \"staging\", \"prod\"))",
+       "target": "release",
        "requirements": [],
        "out_of_scope": [],
        "hints": [],
@@ -30611,6 +31153,189 @@
    "next_step": null
   },
   {
+   "name": "cicd-from-scratch",
+   "title": "CI/CD From Scratch",
+   "dir": "/home/runner/work/forja/forja/cicd-from-scratch",
+   "mode": "check",
+   "order": 34,
+   "repo": {
+    "baseline": 32,
+    "remaining": 32,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 32,
+    "passed": 0,
+    "failed": 0,
+    "todo": 32,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "A need that does not exist"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "Jobs that can never start"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "An order that respects every need"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "What can run in parallel"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "Failure skips what is downstream"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "The critical path"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "pipeline.py",
+      "title": "A limited pool of runners"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "cache.py",
+      "title": "Content digests"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "cache.py",
+      "title": "A digest for a set of files"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "cache.py",
+      "title": "Declare what a job reads"
+     },
+     "11": {
+      "status": "TODO",
+      "file": "cache.py",
+      "title": "The cache key"
+     },
+     "12": {
+      "status": "TODO",
+      "file": "cache.py",
+      "title": "Run only what changed"
+     },
+     "13": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "Read an image reference"
+     },
+     "14": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "Push: tags move, digests do not"
+     },
+     "15": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "Resolve a reference"
+     },
+     "16": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "Deploy pins the digest"
+     },
+     "17": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "Promote what was tested"
+     },
+     "18": {
+      "status": "TODO",
+      "file": "artifact.py",
+      "title": "The next version from the commits"
+     },
+     "19": {
+      "status": "TODO",
+      "file": "flags.py",
+      "title": "A stable bucket per user"
+     },
+     "20": {
+      "status": "TODO",
+      "file": "flags.py",
+      "title": "Percentage rollout"
+     },
+     "21": {
+      "status": "TODO",
+      "file": "flags.py",
+      "title": "Kill switch, deny, allow, percent"
+     },
+     "22": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "p99 by nearest rank"
+     },
+     "23": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Judge a canary"
+     },
+     "24": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Step the traffic"
+     },
+     "25": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Run the canary to an end"
+     },
+     "26": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Blue-green cutover"
+     },
+     "27": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Error budget burn rate"
+     },
+     "28": {
+      "status": "TODO",
+      "file": "rollout.py",
+      "title": "Alert on two windows"
+     },
+     "29": {
+      "status": "TODO",
+      "file": "migrate.py",
+      "title": "Which migrations are pending"
+     },
+     "30": {
+      "status": "TODO",
+      "file": "migrate.py",
+      "title": "Changes the old version cannot survive"
+     },
+     "31": {
+      "status": "TODO",
+      "file": "release.py",
+      "title": "The gate before a merge or deploy"
+     },
+     "32": {
+      "status": "TODO",
+      "file": "release.py",
+      "title": "From commit to production"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
    "name": "query-engine-from-scratch",
    "title": "Query Engine From Scratch",
    "dir": "/home/runner/work/forja/forja/query-engine-from-scratch",
@@ -31190,6 +31915,7 @@
   "aws-from-scratch",
   "benchmark-from-scratch",
   "blockchain-from-scratch",
+  "cicd-from-scratch",
   "clocks-from-scratch",
   "collections-workout-from-scratch",
   "compiler-and-vgpu",
@@ -31242,5 +31968,5 @@
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-12-07T12:16:56"
+ "generated": "2026-12-07T12:31:34"
 }
