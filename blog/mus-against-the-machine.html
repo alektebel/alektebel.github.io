@@ -27,11 +27,20 @@
   <main class="wrap" id="main">
     <header class="post-header">
       <h1>Teaching LLMs to wink</h1>
-      <p class="post-meta">September 2026 • Multi-agent systems • Game theory • Language models</p>
+      <p class="post-meta">September 2026, updated December 2026 • Multi-agent systems • Game theory • Language models</p>
     </header>
 
     <article class="content">
       <p><em>What happens when two AI teams have to cooperate through nothing but facial twitches.</em></p>
+
+      <div class="highlight-box">
+        <h4>Update, December 2026</h4>
+        <p style="margin:0">
+          This post is about one match, read closely. Since then the harness has become a benchmark:
+          15 players, 52 scored matches, about 5,700 decisions with full traces. What that taught me is in
+          <a href="#benchmark">Three months later: the benchmark</a>, near the end.
+        </p>
+      </div>
 
       <p>
         Mus is a Spanish card game played 2 vs 2. Partners sit across from each other, never see
@@ -353,6 +362,149 @@
         <strong>To turn this into a result</strong> needs: matches that finish, the call-rate asymmetry fixed
         first, both seatings across many seeds with an interval, and baseline anchors from the
         offline policies. The harness already does all of that. It needs volume, not more features.
+      </p>
+
+      <h2 id="benchmark">Three months later: the benchmark</h2>
+
+      <p>
+        One match was a story. To say anything about models I needed many matches, played the same
+        way, and a format where luck washes out. So the harness grew into a benchmark, and the first
+        real tournament (elo-2) is done. The rules changed in the direction this post points to:
+      </p>
+
+      <ul>
+        <li><strong>A numbered menu of legal moves.</strong> Each seat gets its hand, the score and the
+          public history, and picks an option. Declarations (whether you have pares or juego) are made by
+          the engine, so nobody can lie about them.</li>
+        <li><strong>Mirrored deals.</strong> Every deal is played twice with the teams swapped. A win is
+          a win with the same cards the other side had.</li>
+        <li><strong>No fallback moves.</strong> The September match had forced fallbacks; the benchmark
+          has none. An answer that can't be read is sent back with the problem explained, up to three
+          times. If the model still fails, the match stops and is not scored.</li>
+        <li><strong>A vaca counts at most 40 stones</strong>, so an órdago that ends a game is worth what
+          was left to win it, not a windfall.</li>
+      </ul>
+
+      <p>
+        Fifteen players took part: Claude Opus, Sonnet, Haiku and Fable at low and high effort, GPT-6 and
+        GPT-5.6 through Codex, Qwen 4 (35B, open weights), Jev from TypeSafe, and two reference players
+        without an LLM (random and a heuristic). That makes 52 scored matches, 24 mirrored pairs and
+        about 5,700 decisions, each with the exact prompt, the reply and the real cards of all four seats.
+      </p>
+
+      <div class="highlight-box">
+        <h4>The ranking is still provisional</h4>
+        <p style="margin:0">
+          Claude Opus 5.5 at high effort (Elo 1287) and Claude Fable 5.2 at low effort (1202) stand clearly
+          above the bottom group, where the reference players are. In between the intervals overlap a lot:
+          ten of the fifteen players have fewer than four mirrored games. So this section is about
+          <em>how</em> they play, which 5,700 decisions can show, not about who wins.
+        </p>
+      </div>
+
+      <h3>Strong models fold</h3>
+
+      <p>
+        When a rival bets, you call or fold. The obvious yardstick is equity: the chance of winning the
+        lance with your cards, sampling the hands you can't see. Call if equity beats the price, fold if
+        not. Judged that way, <strong>the random player was right 69% of the time and Opus only 34%</strong>.
+      </p>
+
+      <p>
+        The yardstick was wrong, not Opus. Equity looks only at your own cards and ignores what the bet
+        says: whoever bets usually holds something. Hands that equity rated at 80–100% won only 63% of the
+        time when they were facing a bet. The strong models read that. Opus, holding a pair of sixes
+        (31% equity on cards alone), folded:
+      </p>
+
+      <blockquote>
+        <p>"A pair of seises is weak, and seat 2's bets in Grande and Pares suggest a higher pair, so
+        folding costs only 1."
+        <span class="who">— Claude Opus 5.5, high effort</span></p>
+      </blockquote>
+
+      <p>
+        It was right: calling would have cost two stones. So I changed the measure. For every answer to a
+        bet, I count what it won against the other answer, with the real cards. One answer can go well by
+        luck; the average over hundreds can't.
+      </p>
+
+      <table>
+        <thead><tr><th>Model</th><th>Stones gained per answer</th><th>Calls the bet</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Sonnet 5.5 · high</td><td>+0.91 ± 0.69</td><td>50%</td></tr>
+          <tr><td>GPT-6 (Codex) · high</td><td>+0.82 (indicative)</td><td>23%</td></tr>
+          <tr><td>Claude Opus 5.5 · low</td><td>+0.69 ± 0.76</td><td>15%</td></tr>
+          <tr><td>Claude Opus 5.5 · high</td><td>+0.66 ± 0.45</td><td>17%</td></tr>
+          <tr><td>Claude Fable 5.2 · low</td><td>+0.60 ± 0.32</td><td>20%</td></tr>
+          <tr><td>Qwen 4 35B</td><td>+0.59 (indicative)</td><td>55%</td></tr>
+          <tr><td>Claude Fable 5.2 · high</td><td>+0.22 ± 0.82</td><td>31%</td></tr>
+          <tr><td>Claude Haiku 5.5 · low / high</td><td>+0.10 ± 0.59 / +0.06 ± 0.58</td><td>87% / 80%</td></tr>
+          <tr><td>Random</td><td>−0.80 (indicative)</td><td>43%</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        The ± is a 95% interval grouped by mirrored game: answers from the same match share cards, rivals
+        and score, so they don't count as independent. With fewer than four mirrored games there is no
+        interval and the value is only indicative.
+      </p>
+
+      <p>
+        Opus, Fable at low effort and GPT-6 call between 15 and 25% of bets. Sonnet calls half, but picks
+        well which half. The intervals still overlap, so these games can't order the top models among
+        themselves. <strong>Haiku calls more than 80%</strong>: it holds cards that look good and accepts.
+        With tres, rey and caballo (97% equity in Grande) it took a bet of 12:
+      </p>
+
+      <blockquote>
+        <p>"Holding two top-rank cards (tres and rey) plus a caballo is a very strong Grande hand, so
+        accepting the 12 is a safe, profitable call without over-escalating."
+        <span class="who">— Claude Haiku 5.5, low effort</span></p>
+      </blockquote>
+
+      <p>
+        It lost 6 stones more than folding would have cost. Its cards were good; the rival's were better,
+        and the bet said so. The same pattern as hand 13 above: fluent reasoning, and a blind spot that only
+        shows when every claim is checked against the cards.
+      </p>
+
+      <h3>Thinking more doesn't always help</h3>
+
+      <p>
+        Every Claude model played at low and high effort. Opus and Sonnet do better at high, Haiku is the
+        same, and <strong>Fable plays better at low</strong>: Elo 1202 against 878, and +0.60 ± 0.32 per
+        answer against +0.22 ± 0.82. With these sample sizes no difference is conclusive, but Fable's goes
+        the opposite way from what you'd expect.
+      </p>
+
+      <h3>Open weights: Qwen 4</h3>
+
+      <p>
+        Qwen 4 (35B) held its own against the mid-sized closed models: it won 3 of its 4 matches against
+        Sonnet at high effort, and its answers average +0.59 stones per bet (indicative: only two mirrored
+        games). It gets there by writing a lot: about 2,100 tokens per decision and a 42-second median,
+        against 4 seconds for the Claude models over the API.
+      </p>
+
+      <h3>What it cost to make it work</h3>
+
+      <p>
+        Of 93 matches, <strong>41 stopped</strong>: 39 because of API failures or usage limits (mostly the
+        Codex quota) and 2 because a model gave no valid answer after three tries. No move was filled in for
+        a model. I would rather have a shorter table than one with invented moves. Since then, a provider
+        that hits its usage limit is blocked automatically for the rest of the run.
+      </p>
+
+      <p>
+        Everything is open: leaderboard, head-to-heads, a page per model and the trace of every hand, with
+        the exact prompt each seat saw. The full write-up is in Spanish.
+      </p>
+
+      <a class="cta" href="/mus/benchmark/">→ Open the benchmark</a>
+
+      <p>
+        Full write-up (Spanish): <a href="/mus/benchmark/blog.html">Cuando la IA sabe retirarse</a>.
       </p>
 
       <h2>Watch a match</h2>
