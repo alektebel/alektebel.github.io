@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T11:56:44",
+ "generated_at": "2026-12-07T12:16:56",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -7,15 +7,15 @@
   "loop": "Pick a challenge, open your editor, forja test. That's it."
  },
  "totals": {
-  "courses": 79,
+  "courses": 80,
   "complete": 0,
   "doing": 1,
-  "ready": 78,
+  "ready": 79,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 274,
-  "repo_remaining": 2618,
-  "repo_baseline": 2620,
+  "checks_total": 319,
+  "repo_remaining": 2663,
+  "repo_baseline": 2665,
   "repo_fraction": 0.0008
  },
  "next": {
@@ -6053,6 +6053,756 @@
      "repo": null,
      "next_step": null,
      "stages": []
+    },
+    {
+     "id": "A11",
+     "title": "Kubernetes From Scratch",
+     "kind": "ready",
+     "why": "Built: 45 one-behaviour stages on a provided cluster with an integer clock. Quantities (Mi against M, and the m that means milli), label selectors, the scheduler's filter and score, probe thresholds and CrashLoopBackOff, Service endpoints, the ReplicaSet reconcile loop with owner references, rolling updates inside maxSurge and maxUnavailable, rollback and history, the autoscaler formula with its tolerance and stabilization window, disruption budgets and drain, and one level-triggered pass that survives a dead node and a bad image. Not yet: StatefulSets, Jobs, networking, RBAC, and GPU scheduling (I10 builds on this).",
+     "prereq": [
+      "A7"
+     ],
+     "state": "ready",
+     "symbol": "○",
+     "course": "kubernetes-from-scratch",
+     "logo": "forge",
+     "logo_url": "logos/forge.svg",
+     "command": "cz run kubernetes-from-scratch",
+     "showcase": false,
+     "checks": {
+      "passed": 0,
+      "total": 45,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 45,
+      "remaining": 45,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "quantity.py",
+       "title": "CPU is counted in millicores",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quantity.py, write parse_cpu(text): millicores as an int. \"500m\" is 500, \"2\" is 2000, \"0.5\" is 500. Round up to a whole millicore. Raise ValueError for anything else. _number() and _ceil() are provided.",
+       "why": "Every scheduling decision starts from a string like \"500m\". CPU is counted in thousandths of a core, and the API server keeps it exact.",
+       "predict": "Is \"0.1\" exactly 100 millicores if you multiply a float by 1000?",
+       "example": "return _ceil(_number(text) * 1000)",
+       "target": "parse_cpu",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "quantity.py",
+       "title": "Mi is not M",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quantity.py, write parse_memory(text): bytes as an int, rounded up. Handle Ki, Mi, Gi, Ti (powers of 1024), k, M, G, T (powers of 1000), a bare number (bytes) and m (thousandths of a byte).",
+       "why": "Memory suffixes come in two families. Mi is 2**20 bytes, M is 10**6, and a lowercase m means milli. Writing 128m gives a container one byte.",
+       "predict": "How many bytes is \"128m\"?",
+       "example": "return _ceil(_number(text[:-len(suffix)]) * _MEMORY[suffix])",
+       "target": "parse_memory",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "quantity.py",
+       "title": "A limit with no request",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quantity.py, write container_requests(container): (millicores, bytes). Use the request; if it is missing use the limit; if both are missing use 0.",
+       "why": "The scheduler reserves what a container requests. When only a limit is written, Kubernetes sets the request equal to the limit.",
+       "predict": "A container with a 1-core limit and no request: how much does the scheduler reserve?",
+       "example": "cpu = requests.get(\"cpu\", limits.get(\"cpu\"))",
+       "target": "container_requests",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "quantity.py",
+       "title": "What a whole pod asks for",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quantity.py, write pod_requests(pod): (millicores, bytes). Sum the containers, then take the larger of that sum and each init container, for cpu and memory separately.",
+       "why": "Containers in a pod run at the same time, so their requests add up. Init containers run one after another before them, so only the biggest one matters.",
+       "predict": "Two 250m containers and one 2-core init container: what does the pod request?",
+       "example": "cpu, memory = max(cpu, c), max(memory, m)",
+       "target": "pod_requests",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "quantity.py",
+       "title": "QoS class",
+       "tags": [],
+       "status": "TODO",
+       "action": "In quantity.py, write qos_class(pod): \"BestEffort\" when nothing is set anywhere, \"Guaranteed\" when every container has cpu and memory limits and its requests equal them, otherwise \"Burstable\".",
+       "why": "When a node runs out of memory the kubelet evicts BestEffort pods first, then Burstable, and Guaranteed last. The class is derived from requests and limits; you never set it.",
+       "predict": "A pod with limits and no requests: Burstable or Guaranteed?",
+       "example": "if all(not c[\"requests\"] and not c[\"limits\"] for c in items):\n    return \"BestEffort\"",
+       "target": "qos_class",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "labels.py",
+       "title": "Match labels",
+       "tags": [],
+       "status": "TODO",
+       "action": "In labels.py, write match_labels(want, labels): True when every key in want is present in labels with the same value. An empty want matches everything.",
+       "why": "Nothing in Kubernetes refers to a pod by name. A Service or a ReplicaSet carries a set of labels, and the pods that have them are its pods.",
+       "predict": "Does {\"app\": \"web\"} match a pod labelled app=web, env=prod?",
+       "example": "return all(key in labels and labels[key] == value for key, value in want.items())",
+       "target": "match_labels",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "labels.py",
+       "title": "Set-based expressions",
+       "tags": [],
+       "status": "TODO",
+       "action": "In labels.py, write match_expression(expr, labels) for the operators In, NotIn, Exists and DoesNotExist. Raise ValueError for any other operator.",
+       "why": "matchExpressions adds four operators. The one that surprises people is NotIn: it matches an object that does not have the key at all.",
+       "predict": "Does env NotIn [prod] match a pod with no env label?",
+       "example": "if operator == \"NotIn\":\n    return key not in labels or labels[key] not in values",
+       "target": "match_expression",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "labels.py",
+       "title": "A full selector",
+       "tags": [],
+       "status": "TODO",
+       "action": "In labels.py, write selects(selector, labels). Both keys are optional. {} matches everything and None matches nothing.",
+       "why": "A selector is the AND of its matchLabels and every matchExpressions term. An empty selector matches every object; no selector matches none.",
+       "predict": "What does an empty selector {} select?",
+       "example": "if selector is None:\n    return False",
+       "target": "selects",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "scheduler.py",
+       "title": "What a node has left",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write node_free(node, pods): (millicores, bytes). Subtract pod_requests of each pod bound to this node, skipping pods whose phase is Succeeded or Failed.",
+       "why": "The scheduler never measures usage. A node's free capacity is its allocatable minus what the pods bound to it requested.",
+       "predict": "A node runs idle pods that requested all of its CPU. How much is free?",
+       "example": "if item[\"node\"] == node[\"name\"] and item[\"phase\"] not in (\"Succeeded\", \"Failed\"):",
+       "target": "node_free",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "scheduler.py",
+       "title": "Does the pod fit?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write fits(pod, node, pods): True when both cpu and memory requests are at most what node_free reports. Exactly filling the node fits.",
+       "why": "The first filter: the pod's requests must fit in what is free. Limits are not checked, which is how a node gets overcommitted.",
+       "predict": "Does a pod with a 64-core limit and a 1-core request fit on a 4-core node?",
+       "example": "return cpu <= free_cpu and memory <= free_memory",
+       "target": "fits",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "scheduler.py",
+       "title": "Taints and tolerations",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write tolerates(tolerations, taint). Equal (the default) needs key and value; Exists needs only the key, and with no key matches every taint. A toleration with no effect matches every effect.",
+       "why": "A taint keeps pods off a node. A toleration is a pod's permission to ignore one taint. It lets the pod in; it does not send it there.",
+       "predict": "Which taints does {\"operator\": \"Exists\"} with no key tolerate?",
+       "example": "if item.get(\"effect\") and item[\"effect\"] != taint[\"effect\"]:\n    continue",
+       "target": "tolerates",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 12,
+       "file": "scheduler.py",
+       "title": "Filter the nodes",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write feasible(pod, nodes, pods): the names of nodes that are schedulable, satisfy node_selector, have no untolerated NoSchedule or NoExecute taint, and fit the pod. Keep the input order.",
+       "why": "Filtering is every hard rule at once: cordoned nodes, node selectors, taints, and capacity. What is left is where the pod could run.",
+       "predict": "Does a PreferNoSchedule taint remove a node from the list?",
+       "example": "if not match_labels(pod[\"node_selector\"], node[\"labels\"]):\n    continue",
+       "target": "feasible",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 13,
+       "file": "scheduler.py",
+       "title": "Score a node",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write score(pod, node, pods): for cpu and memory compute (free after placing the pod) * 100 // allocatable, then add the two and floor-divide by 2.",
+       "why": "Among feasible nodes the default plugin prefers the emptiest one, which spreads pods out. The score is the free share after placing the pod.",
+       "predict": "A pod asking for a quarter of an empty node: what is the score?",
+       "example": "return (cpu_score + memory_score) // 2",
+       "target": "score",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 14,
+       "file": "scheduler.py",
+       "title": "Pick the node",
+       "tags": [],
+       "status": "TODO",
+       "action": "In scheduler.py, write schedule(pod, nodes, pods): the feasible node with the highest score, ties to the name that sorts first, or None when no node is feasible.",
+       "why": "Scheduling ends with one decision. It has to be the same decision every time, or two schedulers would fight.",
+       "predict": "Three empty identical nodes listed as n3, n1, n2: which one gets the pod?",
+       "example": "for node in sorted(nodes, key=lambda item: item[\"name\"]):",
+       "target": "schedule",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 15,
+       "file": "probes.py",
+       "title": "Probe thresholds",
+       "tags": [],
+       "status": "TODO",
+       "action": "In probes.py, write probe_state(results, initial, success_threshold=1, failure_threshold=3): fold the results into the final True/False state. A result of the other kind resets the run.",
+       "why": "One failed health check is noise. The kubelet changes its mind only after failureThreshold failures in a row, or successThreshold successes in a row.",
+       "predict": "Results fail, fail, pass, fail, fail with threshold 3: is the container still healthy?",
+       "example": "failures, successes = failures + 1, 0",
+       "target": "probe_state",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 16,
+       "file": "probes.py",
+       "title": "CrashLoopBackOff",
+       "tags": [],
+       "status": "TODO",
+       "action": "In probes.py, write backoff(crashes, last_run_seconds): 10 seconds for the first crash, doubling each consecutive crash, capped at 300. A container that ran 600 seconds or more is back to 10.",
+       "why": "A container that keeps crashing is restarted with a growing delay, so a broken pod does not burn a node. That delay is what CrashLoopBackOff means.",
+       "predict": "How long is the wait after the sixth crash in a row?",
+       "example": "return min(10 * 2 ** (crashes - 1), 300)",
+       "target": "backoff",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 17,
+       "file": "probes.py",
+       "title": "Three probes, three questions",
+       "tags": [],
+       "status": "TODO",
+       "action": "In probes.py, write probe_plan(started, live, ready): (restart, serve). While a startup probe has not passed, nothing else runs. Failed liveness restarts. Failed readiness only stops traffic.",
+       "why": "Startup asks whether the container has booted, liveness whether it needs a restart, readiness whether it should get traffic. Confusing liveness with readiness restarts healthy pods.",
+       "predict": "The database is down and readiness fails. Should the pod restart?",
+       "example": "if started is False:\n    return (False, False)",
+       "target": "probe_plan",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 18,
+       "file": "probes.py",
+       "title": "When is a pod ready?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In probes.py, write pod_ready(pod): True when the phase is Running, every container is ready, and the pod is not deleting.",
+       "why": "Ready is the one bit that load balancers and rollouts read. A pod that is shutting down stops being ready before its process stops.",
+       "predict": "A terminating pod still answers requests. Is it ready?",
+       "example": "return (pod[\"phase\"] == \"Running\" and not pod[\"deleting\"]\n        and all(item[\"ready\"] for item in pod[\"containers\"]))",
+       "target": "pod_ready",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 19,
+       "file": "probes.py",
+       "title": "Available is ready for long enough",
+       "tags": [],
+       "status": "TODO",
+       "action": "In probes.py, write available(pod, now, min_ready_seconds=0): True when the pod is ready and has been since at least min_ready_seconds ago.",
+       "why": "A rollout moves on when new pods are available, not merely ready. minReadySeconds makes a pod prove itself before an old one is removed.",
+       "predict": "A pod became ready 9 seconds ago and minReadySeconds is 10. Is it available?",
+       "example": "return now - pod[\"ready_since\"] >= min_ready_seconds",
+       "target": "available",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 20,
+       "file": "service.py",
+       "title": "Endpoints of a Service",
+       "tags": [],
+       "status": "TODO",
+       "action": "In service.py, write endpoints(service, pods): the sorted IPs of pods in the Service's namespace that match its selector, are ready and have an IP. A Service with no selector, or an empty one, has none.",
+       "why": "A Service is a stable address with a selector behind it. The endpoints list is recomputed from the pods, and it is where readiness turns into routing.",
+       "predict": "A pod matches the selector but is still starting. Does it get traffic?",
+       "example": "if not service[\"selector\"]:\n    return []",
+       "target": "endpoints",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 21,
+       "file": "replicaset.py",
+       "title": "Which pods are mine?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In replicaset.py, write claim(rs, pods): pods owned by this ReplicaSet that still match its selector, plus matching pods with no owner that are in its namespace and not deleting. Sorted by name.",
+       "why": "Labels say which pods a controller may take. The owner reference says which it has taken. Without the second, two controllers would delete each other's pods.",
+       "predict": "You relabel one pod to debug it. What does the ReplicaSet do?",
+       "example": "if item[\"owner\"] == rs[\"uid\"]:\n    mine.append(item)\nelif item[\"owner\"] is None and not item[\"deleting\"]:\n    mine.append(item)",
+       "target": "claim",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 22,
+       "file": "replicaset.py",
+       "title": "Which pods count?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In replicaset.py, write active(pods): the pods whose phase is not Succeeded or Failed and that are not deleting, in the order given.",
+       "why": "A pod that has finished or is being deleted will not serve again. Counting it would leave the application one short.",
+       "predict": "Does a Pending pod count toward the replica total?",
+       "example": "if item[\"phase\"] not in (\"Succeeded\", \"Failed\") and not item[\"deleting\"]",
+       "target": "active",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 23,
+       "file": "replicaset.py",
+       "title": "Status is counted, never remembered",
+       "tags": [],
+       "status": "TODO",
+       "action": "In replicaset.py, write rs_status(rs, pods, now, min_ready_seconds=0): {\"replicas\", \"ready\", \"available\"} over the active claimed pods.",
+       "why": "A controller that adds one to a counter each time it creates a pod is wrong after the first crash. Status is recounted from what exists.",
+       "predict": "Four pods exist, two are ready, one has been ready for 10 seconds. With minReadySeconds 10, what is available?",
+       "example": "mine = active(claim(rs, pods))",
+       "target": "rs_status",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 24,
+       "file": "replicaset.py",
+       "title": "Which pod dies first?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In replicaset.py, write deletion_order(pods): names sorted so that no-node comes before bound, Pending before Running, not ready before ready, newer before older, then by name.",
+       "why": "Scaling down should remove the pods that cost least: the one not yet scheduled before the one serving traffic, the newest before the oldest.",
+       "predict": "One pod is Pending and one has served for a week. Which goes?",
+       "example": "key=lambda item: (item[\"node\"] is not None, item[\"phase\"] == \"Running\",\n                  pod_ready(item), -item[\"created\"], item[\"name\"])",
+       "target": "deletion_order",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 25,
+       "file": "replicaset.py",
+       "title": "The reconcile loop",
+       "tags": [],
+       "status": "TODO",
+       "action": "In replicaset.py, write reconcile_rs(rs, pods): [(\"create\", n)] when pods are missing, one (\"delete\", name) per extra pod in deletion_order, and [] when the count is right.",
+       "why": "This is the pattern every controller follows: observe, compare with the desired state, act on the difference. It keeps no memory, so it heals anything.",
+       "predict": "You delete a pod by hand. What does the next pass return?",
+       "example": "diff = rs[\"replicas\"] - len(mine)",
+       "target": "reconcile_rs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 26,
+       "file": "deployment.py",
+       "title": "Name a pod template",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write template_hash(template): the first 10 hex digits of sha256 over json.dumps(template, sort_keys=True, separators=(\",\", \":\")).",
+       "why": "A Deployment makes one ReplicaSet per version of its pod template. The version is a hash of the template, so the same template always finds the same ReplicaSet.",
+       "predict": "You change only the replica count. Is that a new template?",
+       "example": "text = json.dumps(template, sort_keys=True, separators=(\",\", \":\"))",
+       "target": "template_hash",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 27,
+       "file": "deployment.py",
+       "title": "Find the new ReplicaSet",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write find_new_rs(deploy, rss): the ReplicaSet whose template equals the Deployment's once the pod-template-hash label is ignored, the oldest if several match, else None. Do not modify the ReplicaSets.",
+       "why": "Before creating anything the controller looks for a ReplicaSet that already runs the current template. That is what makes a rollback reuse the old one.",
+       "predict": "Why can't you compare the two templates with == directly?",
+       "example": "tmpl = copy.deepcopy(rs[\"template\"])\ntmpl[\"labels\"].pop(HASH_LABEL, None)",
+       "target": "find_new_rs",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 28,
+       "file": "deployment.py",
+       "title": "maxSurge and maxUnavailable",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write surge_and_unavailable(deploy): (surge, unavailable) as counts. Surge rounds up, unavailable rounds down, and if both are 0 unavailable becomes 1. _resolve() is provided.",
+       "why": "Two numbers bound a rolling update: how many extra pods may exist, and how many may be missing. Percentages round in opposite directions.",
+       "predict": "With 3 replicas and both set to 25%, how many pods may be unavailable?",
+       "example": "if surge == 0 and unavailable == 0:\n    unavailable = 1",
+       "target": "surge_and_unavailable",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 29,
+       "file": "deployment.py",
+       "title": "Scale up the new ReplicaSet",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write new_rs_replicas(deploy, new_rs, old_rss): grow by min(room under the surge limit, what is still missing). Never exceed deploy[\"replicas\"]; if already above, return it.",
+       "why": "The new ReplicaSet grows as far as the surge limit allows: the total number of pods may reach replicas + maxSurge and no more.",
+       "predict": "10 replicas, surge 3, 10 old pods running. How many new pods are created first?",
+       "example": "room = desired + surge - total",
+       "target": "new_rs_replicas",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 30,
+       "file": "deployment.py",
+       "title": "Remove unhealthy old pods first",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write cleanup_unhealthy(deploy, new_rs, old_rss): {name: replicas} after removing unavailable old pods, oldest ReplicaSet first, within the budget in the docstring.",
+       "why": "An old pod that is not available serves nobody. Removing it costs no availability, so the controller does that before touching healthy ones.",
+       "predict": "Why are the new pods that are not available yet subtracted from the budget?",
+       "example": "cut = min(budget, rs[\"replicas\"] - rs[\"available\"])",
+       "target": "cleanup_unhealthy",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 31,
+       "file": "deployment.py",
+       "title": "Scale down the old ReplicaSets",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write scale_down_old(deploy, new_rs, old_rss): {name: replicas}. The spare is total available minus (replicas - max_unavailable); take it from the oldest ReplicaSet first.",
+       "why": "Old pods leave only as fast as availability allows. This one subtraction is why a broken image does not cause an outage.",
+       "predict": "The new pods never become ready. How many old pods are ever removed?",
+       "example": "spare = (new_rs[\"available\"] + sum(rs[\"available\"] for rs in old_rss)\n         - (deploy[\"replicas\"] - unavailable))",
+       "target": "scale_down_old",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 32,
+       "file": "deployment.py",
+       "title": "One step of a rolling update",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write rollout_step(deploy, new_rs, old_rss): {name: replicas} for every ReplicaSet. If the new one can grow, only grow it. Otherwise clean up unhealthy old pods, then scale down what can be spared.",
+       "why": "Each pass of the controller makes one kind of change and then looks again. Small steps keep both limits true at every moment.",
+       "predict": "Does one pass ever grow the new ReplicaSet and shrink an old one together?",
+       "example": "if grown != new_rs[\"replicas\"]:\n    return result",
+       "target": "rollout_step",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 33,
+       "file": "deployment.py",
+       "title": "Run a rollout to rest",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write run_rollout(deploy, new_rs, old_rss, kubelet, max_rounds=50): apply each step, set each ReplicaSet's available to kubelet(rs), record (total replicas, total available), and stop when a step changes nothing.",
+       "why": "A rollout is the step repeated while the kubelet reports which pods became available. Run it and you can check both limits on every round.",
+       "predict": "With a new version that never gets ready, where does the rollout stop?",
+       "example": "if all(target[rs[\"name\"]] == rs[\"replicas\"] for rs in everyone):\n    break",
+       "target": "run_rollout",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 34,
+       "file": "deployment.py",
+       "title": "Is the rollout done?",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write rollout_status(deploy, new_rs, old_rss, now): \"complete\", \"stalled\" (more than progress_deadline since last_progress) or \"progressing\".",
+       "why": "kubectl rollout status has to tell finished from stuck. A rollout that makes no progress for progressDeadlineSeconds is reported as failed, and nothing is rolled back for you.",
+       "predict": "All new pods are available but one old pod is still running. Complete?",
+       "example": "if now - deploy[\"last_progress\"] > deploy[\"progress_deadline\"]:\n    return \"stalled\"",
+       "target": "rollout_status",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 35,
+       "file": "deployment.py",
+       "title": "Rollback is a roll forward",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write rollback(deploy, rss, to_revision=None): (a copy of the Deployment with that revision's template minus the hash label, highest revision + 1). None means the revision before the highest. Unknown revision: ValueError.",
+       "why": "kubectl rollout undo copies an old ReplicaSet's template back into the Deployment. The controller then rolls forward to it, and that ReplicaSet gets a new revision number.",
+       "predict": "Revisions are 1, 2, 3 and you undo. What revision is running afterwards?",
+       "example": "return result, max(by_revision) + 1",
+       "target": "rollback",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 36,
+       "file": "deployment.py",
+       "title": "Prune old ReplicaSets",
+       "tags": [],
+       "status": "TODO",
+       "action": "In deployment.py, write prune_history(new_rs, old_rss, limit): names of the old ReplicaSets at 0 replicas to delete, oldest revision first, keeping the `limit` newest. Never one with replicas, never the new one.",
+       "why": "Old ReplicaSets at 0 replicas are the history that makes rollback possible. revisionHistoryLimit says how many to keep.",
+       "predict": "With revisionHistoryLimit 0, can you still roll back?",
+       "example": "extra = len(history) - limit",
+       "target": "prune_history",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 37,
+       "file": "hpa.py",
+       "title": "Utilization is measured against requests",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write utilization(pods): sum of usage * 100 // sum of request, as an int. Raise ValueError for an empty list or a pod whose request is 0.",
+       "why": "The autoscaler's 70% means 70% of what the pods requested. It is the total used over the total requested, which is not the average of each pod's percentage.",
+       "predict": "One pod uses 900m of 1000m and another 10m of 100m. What is the utilization?",
+       "example": "return sum(item[\"usage\"] for item in pods) * 100 // sum(item[\"request\"] for item in pods)",
+       "target": "utilization",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 38,
+       "file": "hpa.py",
+       "title": "The autoscaler formula",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write desired_replicas(current, util, target): ceil(current * util / target) using integer arithmetic only.",
+       "why": "The whole algorithm is one proportion: if pods are twice as busy as the target, run twice as many. It always rounds up.",
+       "predict": "3 replicas at 61% against a 60% target: how many does the formula ask for?",
+       "example": "return -((-current * util) // target)",
+       "target": "desired_replicas",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 39,
+       "file": "hpa.py",
+       "title": "The tolerance band",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write recommend(current, util, target, tolerance=Fraction(1, 10)): return current when abs(util/target - 1) <= tolerance, else desired_replicas.",
+       "why": "The bare formula adds a pod for one percent over target and removes it a minute later. A 10% tolerance around the target stops that.",
+       "predict": "Utilization 55% against a target of 50%: does the autoscaler act?",
+       "example": "if abs(Fraction(util, target) - 1) <= tolerance:\n    return current",
+       "target": "recommend",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 40,
+       "file": "hpa.py",
+       "title": "Pods that are still starting",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write recommend_with_unready(current, ready, unready, target, tolerance): follow the docstring. On a scale-up, recompute the ratio with the unready pods at 0 usage, and keep current if the need has gone.",
+       "why": "During a scale-up the new pods are not ready and report nothing. Ignoring them makes the autoscaler ask for more on every pass, so it counts them as idle.",
+       "predict": "3 ready pods at 90%, 2 pods starting, target 50%. Scale up further?",
+       "example": "request += sum(item[\"request\"] for item in unready)",
+       "target": "recommend_with_unready",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 41,
+       "file": "hpa.py",
+       "title": "Scale down slowly",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write stabilize(history, now, window=300): the highest recommendation among the (second, value) entries with now - window <= second <= now.",
+       "why": "Load dips for a minute and comes back. The autoscaler remembers its recent recommendations and uses the highest, so it scales up at once and down only after a quiet window.",
+       "predict": "The recommendation dropped from 8 to 2 one minute ago. How many replicas run?",
+       "example": "return max(value for second, value in history if now - window <= second <= now)",
+       "target": "stabilize",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 42,
+       "file": "hpa.py",
+       "title": "One autoscaler pass",
+       "tags": [],
+       "status": "TODO",
+       "action": "In hpa.py, write autoscale(hpa, current, ready, unready, history, now): recommend_with_unready, append (now, value) to history, stabilize over hpa[\"window\"], clamp to hpa[\"min\"]..hpa[\"max\"].",
+       "why": "Put the pieces in order: recommend, remember, stabilize, clamp. The order matters, because the history must hold the raw recommendation.",
+       "predict": "Why store the recommendation before clamping it to max?",
+       "example": "history.append((now, value))",
+       "target": "autoscale",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 43,
+       "file": "disruption.py",
+       "title": "A disruption budget",
+       "tags": [],
+       "status": "TODO",
+       "action": "In disruption.py, write disruptions_allowed(pdb, pods): healthy covered pods minus the number that must stay, never below 0. Handle min_available and max_unavailable, as ints or percentages that round up.",
+       "why": "A PodDisruptionBudget is how an application says how many of its pods may be taken away on purpose, for a node upgrade for example.",
+       "predict": "minAvailable 2, three pods, one of them not ready. How many evictions are allowed?",
+       "example": "return max(0, healthy - needed)",
+       "target": "disruptions_allowed",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 44,
+       "file": "disruption.py",
+       "title": "Drain a node",
+       "tags": [],
+       "status": "TODO",
+       "action": "In disruption.py, write drain(node_name, pods, pdbs): {\"evicted\", \"blocked\", \"skipped\"}. Go in name order, skip daemon pods, and recount every covering budget over the pods left before each eviction.",
+       "why": "kubectl drain evicts a node's pods one by one and asks the budget before each. Checking the budget once and evicting everything is how a maintenance window becomes an outage.",
+       "predict": "Three of four web pods are on the node and two must stay. How many get evicted?",
+       "example": "remaining = [p for p in remaining if p is not item]",
+       "target": "drain",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 45,
+       "file": "controller.py",
+       "title": "The whole control plane in one pass",
+       "tags": [],
+       "status": "TODO",
+       "action": "In controller.py, write sync(cluster): run the Deployment controller, then every ReplicaSet, then the scheduler, through the Cluster's methods. Return the number of writes. A converged cluster costs 0 writes.",
+       "why": "Everything so far is one loop: Deployments set ReplicaSet sizes, ReplicaSets create and delete pods, the scheduler binds them. Nobody sends it events; it compares and acts.",
+       "predict": "A node dies and nobody tells sync(). How does it find out?",
+       "example": "for action, argument in reconcile_rs(rs, list(cluster.pods.values())):",
+       "target": "sync",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
     }
    ]
   },
@@ -29598,6 +30348,254 @@
    "next_step": null
   },
   {
+   "name": "kubernetes-from-scratch",
+   "title": "Kubernetes From Scratch",
+   "dir": "/home/runner/work/forja/forja/kubernetes-from-scratch",
+   "mode": "check",
+   "order": 33,
+   "repo": {
+    "baseline": 45,
+    "remaining": 45,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 45,
+    "passed": 0,
+    "failed": 0,
+    "todo": 45,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "quantity.py",
+      "title": "CPU is counted in millicores"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "quantity.py",
+      "title": "Mi is not M"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "quantity.py",
+      "title": "A limit with no request"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "quantity.py",
+      "title": "What a whole pod asks for"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "quantity.py",
+      "title": "QoS class"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "labels.py",
+      "title": "Match labels"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "labels.py",
+      "title": "Set-based expressions"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "labels.py",
+      "title": "A full selector"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "What a node has left"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "Does the pod fit?"
+     },
+     "11": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "Taints and tolerations"
+     },
+     "12": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "Filter the nodes"
+     },
+     "13": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "Score a node"
+     },
+     "14": {
+      "status": "TODO",
+      "file": "scheduler.py",
+      "title": "Pick the node"
+     },
+     "15": {
+      "status": "TODO",
+      "file": "probes.py",
+      "title": "Probe thresholds"
+     },
+     "16": {
+      "status": "TODO",
+      "file": "probes.py",
+      "title": "CrashLoopBackOff"
+     },
+     "17": {
+      "status": "TODO",
+      "file": "probes.py",
+      "title": "Three probes, three questions"
+     },
+     "18": {
+      "status": "TODO",
+      "file": "probes.py",
+      "title": "When is a pod ready?"
+     },
+     "19": {
+      "status": "TODO",
+      "file": "probes.py",
+      "title": "Available is ready for long enough"
+     },
+     "20": {
+      "status": "TODO",
+      "file": "service.py",
+      "title": "Endpoints of a Service"
+     },
+     "21": {
+      "status": "TODO",
+      "file": "replicaset.py",
+      "title": "Which pods are mine?"
+     },
+     "22": {
+      "status": "TODO",
+      "file": "replicaset.py",
+      "title": "Which pods count?"
+     },
+     "23": {
+      "status": "TODO",
+      "file": "replicaset.py",
+      "title": "Status is counted, never remembered"
+     },
+     "24": {
+      "status": "TODO",
+      "file": "replicaset.py",
+      "title": "Which pod dies first?"
+     },
+     "25": {
+      "status": "TODO",
+      "file": "replicaset.py",
+      "title": "The reconcile loop"
+     },
+     "26": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Name a pod template"
+     },
+     "27": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Find the new ReplicaSet"
+     },
+     "28": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "maxSurge and maxUnavailable"
+     },
+     "29": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Scale up the new ReplicaSet"
+     },
+     "30": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Remove unhealthy old pods first"
+     },
+     "31": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Scale down the old ReplicaSets"
+     },
+     "32": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "One step of a rolling update"
+     },
+     "33": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Run a rollout to rest"
+     },
+     "34": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Is the rollout done?"
+     },
+     "35": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Rollback is a roll forward"
+     },
+     "36": {
+      "status": "TODO",
+      "file": "deployment.py",
+      "title": "Prune old ReplicaSets"
+     },
+     "37": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "Utilization is measured against requests"
+     },
+     "38": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "The autoscaler formula"
+     },
+     "39": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "The tolerance band"
+     },
+     "40": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "Pods that are still starting"
+     },
+     "41": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "Scale down slowly"
+     },
+     "42": {
+      "status": "TODO",
+      "file": "hpa.py",
+      "title": "One autoscaler pass"
+     },
+     "43": {
+      "status": "TODO",
+      "file": "disruption.py",
+      "title": "A disruption budget"
+     },
+     "44": {
+      "status": "TODO",
+      "file": "disruption.py",
+      "title": "Drain a node"
+     },
+     "45": {
+      "status": "TODO",
+      "file": "controller.py",
+      "title": "The whole control plane in one pass"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
    "name": "runtime-from-scratch",
    "title": "Runtime From Scratch",
    "dir": "/home/runner/work/forja/forja/runtime-from-scratch",
@@ -30218,6 +31216,7 @@
   "infrastructure-from-scratch",
   "interconnects-from-scratch",
   "irb-capital-from-scratch",
+  "kubernetes-from-scratch",
   "lbo-model-from-scratch",
   "linux-device-driver-from-scratch",
   "llm-from-scratch",
@@ -30243,5 +31242,5 @@
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-12-07T11:56:44"
+ "generated": "2026-12-07T12:16:56"
 }
