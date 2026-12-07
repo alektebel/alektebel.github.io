@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T12:44:46",
+ "generated_at": "2026-12-07T11:56:44",
  "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
@@ -7,15 +7,15 @@
   "loop": "Pick a challenge, open your editor, forja test. That's it."
  },
  "totals": {
-  "courses": 77,
+  "courses": 79,
   "complete": 0,
   "doing": 1,
-  "ready": 76,
+  "ready": 78,
   "missing": 8,
   "checks_passed": 0,
-  "checks_total": 253,
-  "repo_remaining": 2562,
-  "repo_baseline": 2564,
+  "checks_total": 274,
+  "repo_remaining": 2618,
+  "repo_baseline": 2620,
   "repo_fraction": 0.0008
  },
  "next": {
@@ -6530,6 +6530,241 @@
        "learning": null
       }
      ]
+    },
+    {
+     "id": "B3",
+     "title": "DYLAN From Scratch",
+     "kind": "ready",
+     "why": "Label-filtered ANNS (arXiv:2611.12539): containment/overlap predicates, exact gold, pre/post/in-filter foils on a planted sparse graph, a frequency-ordered label trie, selective log_size graph materialization (2-approx), disjoint cover, key-ancestor bridges, threshold rebuilds, and an end-to-end query that matches exact recall. 11 checks; HNSW layers stay in B2 — this course owns the filter×graph composite.",
+     "prereq": [
+      "B2"
+     ],
+     "state": "ready",
+     "symbol": "○",
+     "course": "dylan-from-scratch",
+     "logo": "forge",
+     "logo_url": "logos/forge.svg",
+     "command": "cz run dylan-from-scratch",
+     "showcase": false,
+     "checks": {
+      "passed": 0,
+      "total": 11,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 45,
+      "remaining": 45,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "predicates.py",
+       "title": "containment vs overlap atoms",
+       "tags": [
+        "data-structure"
+       ],
+       "status": "TODO",
+       "action": "Containment is subset (f_q ⊆ f_o); overlap is nonempty intersection — never implement one as the other.",
+       "why": "",
+       "predict": "cont({1,2,5}) on labels {1,2,4}.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "predicates.py",
+       "title": "complex filters on the fixture",
+       "tags": [
+        "data-structure"
+       ],
+       "status": "TODO",
+       "action": "Compose AND/OR over atoms; filter_ids returns the sorted fixture objects that satisfy Φ.",
+       "why": "",
+       "predict": "cont{1,2} on the fixture corpus.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "exact.py",
+       "title": "exact filtered top-k + work",
+       "tags": [
+        "exactness",
+        "cost-model"
+       ],
+       "status": "TODO",
+       "action": "Exact filtered top-k: filter first, then rank; work equals |O_Φ|, not n.",
+       "why": "",
+       "predict": "work for cont{1,2} (five distance evals).",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "foils.py",
+       "title": "in-filter trap on FOIL_GRAPH",
+       "tags": [
+        "routing",
+        "invariants"
+       ],
+       "status": "TODO",
+       "action": "On FOIL_GRAPH, in-filter from o1 cannot cross o11 under cont{1,2}; pre-filter is correct; post-filter scores all n.",
+       "why": "",
+       "predict": "in-filter recall from o1 (< 1.0).",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "label_trie.py",
+       "title": "frequency order + region(u)",
+       "tags": [
+        "tree-structure",
+        "ordering"
+       ],
+       "status": "TODO",
+       "action": "Frequency-ordered trie: sort labels by (-freq, id), append #; region(u) is the subtree.",
+       "why": "",
+       "predict": "ordered_labels for o4 → [1,4,3,#].",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "materialize.py",
+       "title": "log_size share rule + 2-approx",
+       "tags": [
+        "tree-structure",
+        "cost-model"
+       ],
+       "status": "TODO",
+       "action": "Materialize when root or log_size drops vs parent; else share. Every region gets a 2-approximate index.",
+       "why": "",
+       "predict": "whether every node gets its own graph (it must not).",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "cover.py",
+       "title": "disjoint cover == O_Φ",
+       "tags": [
+        "tree-structure",
+        "partitioning"
+       ],
+       "status": "TODO",
+       "action": "Disjoint cover via cont/over/complex search; strip nested nodes so regions partition O_Φ.",
+       "why": "",
+       "predict": "strip_nested([root, child]) → [root] only.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "search.py",
+       "title": "key ancestors + bridge fixture",
+       "tags": [
+        "routing",
+        "tree-structure"
+       ],
+       "status": "TODO",
+       "action": "A key ancestor has cover hits under ≥2 children; the bridge fixture needs the ancestor edge to reach region B.",
+       "why": "",
+       "predict": "whether a walk from a1 reaches b1 without the bridge.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "search.py",
+       "title": "dylan_query recall on QUERIES",
+       "tags": [
+        "exactness"
+       ],
+       "status": "TODO",
+       "action": "dylan_query: cover → graph_set (with key ancestors) → multi-graph search; recall 1.0 on QUERIES.",
+       "why": "",
+       "predict": "recall for q_cont_12.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "maintenance.py",
+       "title": "threshold vs eager rebuild ledger",
+       "tags": [
+        "cost-model",
+        "lifecycle"
+       ],
+       "status": "TODO",
+       "action": "Rebuild iff |O_G|/|O_u| > τ; threshold ledger cheaper than eager rebuild-every-insert.",
+       "why": "",
+       "predict": "needs_rebuild(16, 4, tau=4) — False; (16, 3) — True.",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 11,
+       "file": "capstone.py",
+       "title": "end-to-end prove()",
+       "tags": [
+        "plumbing"
+       ],
+       "status": "TODO",
+       "action": "Capstone: build_trie → materialize → dylan_query; every fixture query hits recall 1.0 vs exact gold.",
+       "why": "",
+       "predict": "all_recall_one on prove().",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
     }
    ]
   },
@@ -11953,23 +12188,193 @@
     {
      "id": "I3",
      "title": "Modern Serving Engines & Batching",
-     "kind": "author",
-     "why": "vLLM, SGLang, PagedAttention, continuous batching, chunked prefill. vllm-engine/ and sgl-lang/ are README-only on main; A3 already builds paged KV with copy-on-write, so this course authors the scheduler: admission, prefill/decode mixing, chunk sizing, and the starvation curve a throughput number hides.",
+     "kind": "ready",
+     "why": "The scheduler under vLLM and SGLang on an integer token-budget simulator: static, dynamic and continuous batching, chunked prefill, and the starvation curve a throughput number hides (prefill-first against decode-first). 10 checks. PagedAttention stays in A3; vllm-engine/ and sgl-lang/ are still README-only.",
      "prereq": [
       "I2",
       "A3"
      ],
-     "state": "author",
-     "symbol": "✎",
-     "course": null,
+     "state": "ready",
+     "symbol": "○",
+     "course": "serving-scheduler-from-scratch",
      "logo": "forge",
      "logo_url": "logos/forge.svg",
-     "command": null,
+     "command": "cz run serving-scheduler-from-scratch",
      "showcase": false,
-     "checks": null,
-     "repo": null,
-     "next_step": null,
-     "stages": []
+     "checks": {
+      "passed": 0,
+      "total": 10,
+      "fraction": 0.0
+     },
+     "repo": {
+      "baseline": 11,
+      "remaining": 11,
+      "written": 0,
+      "fraction": 0.0
+     },
+     "next_step": 1,
+     "stages": [
+      {
+       "id": 1,
+       "file": "static.py",
+       "title": "padding and finished slots are waste",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 2,
+       "file": "static.py",
+       "title": "batch waits for the last arrival",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 3,
+       "file": "dynamic.py",
+       "title": "window splits admission batches",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 4,
+       "file": "dynamic.py",
+       "title": "sealed batch still waits for slowest",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 5,
+       "file": "continuous.py",
+       "title": "ragged: no pad; short finishes early",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 6,
+       "file": "continuous.py",
+       "title": "prompt > budget refused",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 7,
+       "file": "chunked.py",
+       "title": "TTFT only after last prompt chunk",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 8,
+       "file": "chunked.py",
+       "title": "decode-first keeps stream ITLs small",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 9,
+       "file": "fairness.py",
+       "title": "prefill-first raises max ITL (starvation)",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      },
+      {
+       "id": 10,
+       "file": "metrics.py",
+       "title": "integer summary of TTFT/ITL/waste",
+       "tags": [],
+       "status": "TODO",
+       "action": "",
+       "why": "",
+       "predict": "",
+       "example": "",
+       "target": "",
+       "requirements": [],
+       "out_of_scope": [],
+       "hints": [],
+       "learning": null
+      }
+     ]
     },
     {
      "id": "I4",
@@ -28527,6 +28932,84 @@
    "next_step": null
   },
   {
+   "name": "dylan-from-scratch",
+   "title": "DYLAN From Scratch",
+   "dir": "/home/runner/work/forja/forja/dylan-from-scratch",
+   "mode": "check",
+   "order": 12,
+   "repo": {
+    "baseline": 45,
+    "remaining": 45,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 11,
+    "passed": 0,
+    "failed": 0,
+    "todo": 11,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "predicates.py",
+      "title": "containment vs overlap atoms"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "predicates.py",
+      "title": "complex filters on the fixture"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "exact.py",
+      "title": "exact filtered top-k + work"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "foils.py",
+      "title": "in-filter trap on FOIL_GRAPH"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "label_trie.py",
+      "title": "frequency order + region(u)"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "materialize.py",
+      "title": "log_size share rule + 2-approx"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "cover.py",
+      "title": "disjoint cover == O_Φ"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "search.py",
+      "title": "key ancestors + bridge fixture"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "search.py",
+      "title": "dylan_query recall on QUERIES"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "maintenance.py",
+      "title": "threshold vs eager rebuild ledger"
+     },
+     "11": {
+      "status": "TODO",
+      "file": "capstone.py",
+      "title": "end-to-end prove()"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
    "name": "mcp-from-scratch",
    "title": "MCP From Scratch",
    "dir": "/home/runner/work/forja/forja/mcp-from-scratch",
@@ -29310,6 +29793,152 @@
    "next_step": null
   },
   {
+   "name": "clocks-from-scratch",
+   "title": "Clocks From Scratch",
+   "dir": "/home/runner/work/forja/forja/clocks-from-scratch",
+   "mode": "check",
+   "order": 99,
+   "repo": {
+    "baseline": 26,
+    "remaining": 26,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 10,
+    "passed": 0,
+    "failed": 0,
+    "todo": 10,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "wall_order.py",
+      "title": "sort events by wall"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "wall_order.py",
+      "title": "wall order violates send→recv under skew"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "lamport.py",
+      "title": "tick / on_receive rules"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "lamport.py",
+      "title": "stamp scenario; edges rise"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "vector_clock.py",
+      "title": "increment / merge / compare"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "vector_clock.py",
+      "title": "stamp scenario; Lb ∥ Lc"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "happen_before.py",
+      "title": "graph happens-before + concurrent pairs"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "happen_before.py",
+      "title": "VC agrees with the graph"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "total_order.py",
+      "title": "extends HB; ranks concurrent events"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "capstone.py",
+      "title": "stamp_all + refuse wall winners"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
+   "name": "serving-scheduler-from-scratch",
+   "title": "Serving Scheduler From Scratch",
+   "dir": "/home/runner/work/forja/forja/serving-scheduler-from-scratch",
+   "mode": "check",
+   "order": 99,
+   "repo": {
+    "baseline": 11,
+    "remaining": 11,
+    "written": 0,
+    "fraction": 0.0
+   },
+   "checks": {
+    "total": 10,
+    "passed": 0,
+    "failed": 0,
+    "todo": 10,
+    "next_step": 1,
+    "stages": {
+     "1": {
+      "status": "TODO",
+      "file": "static.py",
+      "title": "padding and finished slots are waste"
+     },
+     "2": {
+      "status": "TODO",
+      "file": "static.py",
+      "title": "batch waits for the last arrival"
+     },
+     "3": {
+      "status": "TODO",
+      "file": "dynamic.py",
+      "title": "window splits admission batches"
+     },
+     "4": {
+      "status": "TODO",
+      "file": "dynamic.py",
+      "title": "sealed batch still waits for slowest"
+     },
+     "5": {
+      "status": "TODO",
+      "file": "continuous.py",
+      "title": "ragged: no pad; short finishes early"
+     },
+     "6": {
+      "status": "TODO",
+      "file": "continuous.py",
+      "title": "prompt > budget refused"
+     },
+     "7": {
+      "status": "TODO",
+      "file": "chunked.py",
+      "title": "TTFT only after last prompt chunk"
+     },
+     "8": {
+      "status": "TODO",
+      "file": "chunked.py",
+      "title": "decode-first keeps stream ITLs small"
+     },
+     "9": {
+      "status": "TODO",
+      "file": "fairness.py",
+      "title": "prefill-first raises max ITL (starvation)"
+     },
+     "10": {
+      "status": "TODO",
+      "file": "metrics.py",
+      "title": "integer summary of TTFT/ITL/waste"
+     }
+    }
+   },
+   "next_step": 1
+  },
+  {
    "name": "video-world-model-from-scratch",
    "title": "Video World Model From Scratch",
    "dir": "/home/runner/work/forja/forja/video-world-model-from-scratch",
@@ -29563,6 +30192,7 @@
   "aws-from-scratch",
   "benchmark-from-scratch",
   "blockchain-from-scratch",
+  "clocks-from-scratch",
   "collections-workout-from-scratch",
   "compiler-and-vgpu",
   "compression-from-scratch",
@@ -29578,6 +30208,7 @@
   "distressed-debt-from-scratch",
   "distributed-training-from-scratch",
   "durable-execution-from-scratch",
+  "dylan-from-scratch",
   "dynamo-paper",
   "eval-framework-from-scratch",
   "evals-from-scratch",
@@ -29602,6 +30233,7 @@
   "runtime-from-scratch",
   "sandbox-capabilities-from-scratch",
   "sas-lgd-from-scratch",
+  "serving-scheduler-from-scratch",
   "shell-from-scratch",
   "tcp-ip-from-scratch",
   "transformer-inference-physics",
@@ -29611,5 +30243,5 @@
  ],
  "repo": "alektebel/forja",
  "ref": "main",
- "generated": "2026-12-06T12:44:46"
+ "generated": "2026-12-07T11:56:44"
 }
