@@ -34,6 +34,9 @@
 <p>La pregunta de fondo es esta: cuando un modelo decide si quiere un órdago, ¿usa lo que sabe de <strong>ese</strong> rival, o solo mira sus cartas?</p>
 <p><strong>Resumiendo:</strong> ninguno de los 10 modelos que he medido juega mejor que una regla que solo mira sus propias cartas. Los grandes leen bien al rival, pero ante la duda no quieren, y eso les cuesta más de lo que ganan leyendo. Y contra un rival que aprende de ellos, los que mejor calculan son los que más se dejan explotar.</p>
 <p><a href="https://diegoatencia.dev/mus/benchmark/ordago.html">Resultados</a> · <a href="https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset">Dataset</a> · <a href="https://github.com/alektebel/mus-benchmark">Código</a> · <a href="https://raw.githubusercontent.com/alektebel/mus-benchmark/master/paper/ordago/main.pdf">Preprint (borrador)</a></p>
+<h2>De dónde viene esto</h2>
+<p>Al principio lo hice a lo bruto: sentaba a los modelos a jugar partidas enteras de mus unos contra otros, veía quién ganaba y con eso sacaba un Elo. Esos resultados siguen <a href="https://diegoatencia.dev/mus/benchmark/">aquí</a>. Funcionaba, pero una partida entera tiene muchísimo ruido, y al final no sabes muy bien qué estás midiendo.</p>
+<p>Así que lo he simplificado bastante. Ahora el benchmark son &quot;escenarios&quot;: una situación concreta, una decisión, y una respuesta que se puede calcular. Mucho más limpio.</p>
 <h2>Cómo funciona</h2>
 <p>Al modelo le doy su mano, el marcador y el historial de doce manos de los mismos rivales: cuándo echaron órdago y con qué llevaban. Los rivales son bots con personalidad fija. Está el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que se acobarda a mitad de partida... El modelo no sabe cuál le ha tocado, lo tiene que deducir del historial.</p>
 <p>Hay dos partes:</p>
@@ -201,10 +204,13 @@
 <li><strong>Si no quieres</strong>, los rivales se ponen a 38 y les faltan 2 piedras, que sacan con cualquier par, juego o la Chica. Tú necesitas 4 y no tienes con qué. <strong>Ganas el 16 %.</strong></li>
 <li><strong>Si quieres</strong>, la Grande la decide la mejor mano de tu pareja. <strong>Ganas el 33 %.</strong></li>
 </ul>
+<p>Lo correcto es querer, 33 % frente a 16 %, aunque tu mano sea mala. No querer aquí es perder despacio.</p>
+<p>Y la trampa: si das la mano por terminada al no querer, te sale un 36-38 en una mano nueva y ganarías el 39 %. Con esa cuenta no querer parecería lo correcto. Esa es justo la referencia miope, la que pica.</p>
 <p>Fable, Opus y Sonnet quieren. Haiku no quiere, con una frase que lo resume todo: &quot;no querer solo cuesta 2 piedras&quot;.</p>
 <p>En la v2, en las decisiones donde el resto de la mano cambia la respuesta, Fable acierta el 91 %, Opus el 83 %, GPT-6 Sol el 80 %, Sonnet el 65 % y Haiku el 30 %. Aquí sí escala con el tamaño del modelo. Los abiertos rondan la mitad.</p>
 <h2>El giro: el más listo es el más explotable</h2>
-<p>Esto es lo que más me gusta del experimento. Fable y Opus, los que mejor calculan cada mano, son los que más se dejan explotar en la v2. <strong>Aceptan demasiado.</strong> El rival lo nota, deja de farolear y solo les echa con buenas manos. Cada mano por separado la razonan bien, lo que no hacen es preguntarse por qué el rival ha cambiado.</p>
+<p>Esto es lo que más me gusta del experimento. Un amigo me preguntó si los modelos grandes no acabarían &quot;saturando&quot; el benchmark, y creo que esto responde bastante.</p>
+<p>Me explico. En la v2 hay bots que intentan explotar la estrategia del modelo, y por lo que veo ninguno se defiende bien del todo: casi no cambian su estrategia cuando el rival cambia la suya. Y lo curioso es que los mejores modelos cuentan mejor pero son <strong>más explotables</strong>. Fable y Opus, los que mejor calculan cada mano, <strong>aceptan demasiado</strong>. El rival lo nota, deja de farolear y solo les echa con buenas manos. Cada mano por separado la razonan bien, lo que no hacen es preguntarse por qué el rival ha cambiado.</p>
 <p>Opus es el ejemplo perfecto. Casi todo su −0,78 sale de la Chica a 36-36, donde acepta el 84 % de los órdagos cuando lo correcto era el 49 %. Siempre dice lo mismo, &quot;si no quiero, llegan a 40 igual&quot;, y razona con lo que ya ha pasado (&quot;hemos ganado 7 de los 8 que aceptamos&quot;) en vez de preguntarse qué le dice eso del rival. Y no es por falta de pensar: Opus sin razonamiento extendido saca algo parecido (−0,93).</p>
 <p>Sonnet y Haiku, más &quot;normales&quot;, son los que mejor aguantan.</p>
 <h2>Entonces, ¿qué?</h2>

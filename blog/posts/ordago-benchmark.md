@@ -15,6 +15,12 @@ La pregunta de fondo es esta: cuando un modelo decide si quiere un órdago, ¿us
 
 [Resultados](https://diegoatencia.dev/mus/benchmark/ordago.html) · [Dataset](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) · [Código](https://github.com/alektebel/mus-benchmark) · [Preprint (borrador)](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/paper/ordago/main.pdf)
 
+## De dónde viene esto
+
+Al principio lo hice a lo bruto: sentaba a los modelos a jugar partidas enteras de mus unos contra otros, veía quién ganaba y con eso sacaba un Elo. Esos resultados siguen [aquí](https://diegoatencia.dev/mus/benchmark/). Funcionaba, pero una partida entera tiene muchísimo ruido, y al final no sabes muy bien qué estás midiendo.
+
+Así que lo he simplificado bastante. Ahora el benchmark son "escenarios": una situación concreta, una decisión, y una respuesta que se puede calcular. Mucho más limpio.
+
 ## Cómo funciona
 
 Al modelo le doy su mano, el marcador y el historial de doce manos de los mismos rivales: cuándo echaron órdago y con qué llevaban. Los rivales son bots con personalidad fija. Está el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que se acobarda a mitad de partida... El modelo no sabe cuál le ha tocado, lo tiene que deducir del historial.
@@ -82,13 +88,19 @@ La versión 1.2 lo arregla y además convierte el error en una puntuación propi
 - **Si no quieres**, los rivales se ponen a 38 y les faltan 2 piedras, que sacan con cualquier par, juego o la Chica. Tú necesitas 4 y no tienes con qué. **Ganas el 16 %.**
 - **Si quieres**, la Grande la decide la mejor mano de tu pareja. **Ganas el 33 %.**
 
+Lo correcto es querer, 33 % frente a 16 %, aunque tu mano sea mala. No querer aquí es perder despacio.
+
+Y la trampa: si das la mano por terminada al no querer, te sale un 36-38 en una mano nueva y ganarías el 39 %. Con esa cuenta no querer parecería lo correcto. Esa es justo la referencia miope, la que pica.
+
 Fable, Opus y Sonnet quieren. Haiku no quiere, con una frase que lo resume todo: "no querer solo cuesta 2 piedras".
 
 En la v2, en las decisiones donde el resto de la mano cambia la respuesta, Fable acierta el 91 %, Opus el 83 %, GPT-6 Sol el 80 %, Sonnet el 65 % y Haiku el 30 %. Aquí sí escala con el tamaño del modelo. Los abiertos rondan la mitad.
 
 ## El giro: el más listo es el más explotable
 
-Esto es lo que más me gusta del experimento. Fable y Opus, los que mejor calculan cada mano, son los que más se dejan explotar en la v2. **Aceptan demasiado.** El rival lo nota, deja de farolear y solo les echa con buenas manos. Cada mano por separado la razonan bien, lo que no hacen es preguntarse por qué el rival ha cambiado.
+Esto es lo que más me gusta del experimento. Un amigo me preguntó si los modelos grandes no acabarían "saturando" el benchmark, y creo que esto responde bastante.
+
+Me explico. En la v2 hay bots que intentan explotar la estrategia del modelo, y por lo que veo ninguno se defiende bien del todo: casi no cambian su estrategia cuando el rival cambia la suya. Y lo curioso es que los mejores modelos cuentan mejor pero son **más explotables**. Fable y Opus, los que mejor calculan cada mano, **aceptan demasiado**. El rival lo nota, deja de farolear y solo les echa con buenas manos. Cada mano por separado la razonan bien, lo que no hacen es preguntarse por qué el rival ha cambiado.
 
 Opus es el ejemplo perfecto. Casi todo su −0,78 sale de la Chica a 36-36, donde acepta el 84 % de los órdagos cuando lo correcto era el 49 %. Siempre dice lo mismo, "si no quiero, llegan a 40 igual", y razona con lo que ya ha pasado ("hemos ganado 7 de los 8 que aceptamos") en vez de preguntarse qué le dice eso del rival. Y no es por falta de pensar: Opus sin razonamiento extendido saca algo parecido (−0,93).
 
