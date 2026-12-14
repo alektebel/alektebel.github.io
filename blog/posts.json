@@ -2,7 +2,7 @@
   "posts": [
     {
       "slug": "ordago-benchmark",
-      "title": "He puesto a 10 IAs a decidir órdagos, y ninguna juega mejor que una regla tonta",
+      "title": "Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo",
       "date": "2026-12-15",
       "dateLabel": "dec 2026",
       "tags": [
@@ -11,7 +11,7 @@
         "mus",
         "bayes"
       ],
-      "excerpt": "Un benchmark de órdagos con respuesta exacta para ver si los modelos leen al rival o solo miran sus cartas. Spoiler, leen bastante bien, pero ante la duda no quieren."
+      "excerpt": "Empecé enfrentando modelos al mus con un Elo y acabé en un benchmark de órdagos con respuesta exacta. Los fallos por el camino, por qué lo hice así, y los primeros resultados."
     },
     {
       "slug": "transparency-gdpr-art-17",

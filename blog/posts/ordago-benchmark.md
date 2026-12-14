@@ -1,38 +1,140 @@
 ---
-title: He puesto a 10 IAs a decidir órdagos, y ninguna juega mejor que una regla tonta
+title: Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo
 date: 2026-12-15
 tags: LLMs, benchmarks, mus, bayes
-excerpt: Un benchmark de órdagos con respuesta exacta para ver si los modelos leen al rival o solo miran sus cartas. Spoiler, leen bastante bien, pero ante la duda no quieren.
+excerpt: Empecé enfrentando modelos al mus con un Elo y acabé en un benchmark de órdagos con respuesta exacta. Los fallos por el camino, por qué lo hice así, y los primeros resultados.
 ---
 
-Llevo unas semanas con esto y creo que ya toca contarlo. La idea es sencilla: el órdago es la decisión más cara del mus, si te lo quieren se decide la partida ahí mismo. Y tiene una cosa muy buena para medir una IA, que **tiene respuesta exacta**. Si sabes cómo juegan los rivales, puedes calcular cuánto ganas queriendo y cuánto no queriendo. No hace falta un juez, ni humano ni otro LLM, cada caso trae su respuesta.
+Inicié este benchmark con la idea de ver primero cómo juegan los modelos al mus entre sí. El mus es un juego que exige mucho razonamiento bayesiano: qué ha hecho mi compañero, si corta, si se da mus ciego, si el rival se lo da, si el rival lleva buenas cartas. Todo eso se combina en 4 lances, y en cada uno cada combinación de cartas tiene un equity distinto.
 
-Así que monté **Órdago**, un benchmark de decisiones de órdago para ver si los modelos de lenguaje actualizan como un bayesiano. Cada caso es una decisión de dos opciones, quiero o no quiero, o echo o paso. Lo difícil no es la decisión, es lo que tienes que deducir antes.
-
-La pregunta de fondo es esta: cuando un modelo decide si quiere un órdago, ¿usa lo que sabe de **ese** rival, o solo mira sus cartas?
-
-**Resumiendo:** ninguno de los 10 modelos que he medido juega mejor que una regla que solo mira sus propias cartas. Los grandes leen bien al rival, pero ante la duda no quieren, y eso les cuesta más de lo que ganan leyendo. Y contra un rival que aprende de ellos, los que mejor calculan son los que más se dejan explotar.
+Por el camino han fallado bastantes cosas, y cada fallo me ha empujado hacia lo que es ahora: **Órdago**, un benchmark de decisiones de órdago con respuesta exacta. Aquí cuento todo el recorrido y los resultados preliminares.
 
 [Resultados](https://diegoatencia.dev/mus/benchmark/ordago.html) · [Dataset](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) · [Código](https://github.com/alektebel/mus-benchmark) · [Preprint (borrador)](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/paper/ordago/main.pdf)
 
-## De dónde viene esto
+## El harness
 
-Al principio lo hice a lo bruto: sentaba a los modelos a jugar partidas enteras de mus unos contra otros, veía quién ganaba y con eso sacaba un Elo. Esos resultados siguen [aquí](https://diegoatencia.dev/mus/benchmark/). Funcionaba, pero una partida entera tiene muchísimo ruido, y al final no sabes muy bien qué estás midiendo.
+Para empezar, hice un enfrentamiento sencillo entre los modelos. Preparé un harness en el que los modelos reciben un prompt y responden con un JSON. Pueden razonar durante un tiempo y después devuelven un JSON con su razonamiento, la acción que toman (envido 2, paso, etc.) y el turno en el que están. Si la decisión no es válida, el harness no da error: rechaza el JSON en el momento, dentro de un bucle ReAct, y el modelo puede iterar sobre él hasta dar una acción válida. Hay un máximo de 5 reintentos. Los modelos más pequeños a veces tenían problemas con esta validación; con los modelos grandes no pasa tanto. El prompt incluye un log comprimido de la partida para que recuerden qué ha pasado: quién ha envidado y cómo va el marcador.
 
-Así que lo he simplificado bastante. Ahora el benchmark son "escenarios": una situación concreta, una decisión, y una respuesta que se puede calcular. Mucho más limpio.
+El benchmark lo estoy haciendo en parte con créditos API de Claude, modelos abiertos por API de QDivZero y directamente Codex/Mistral como pseudo API.
 
-## Cómo funciona
+## Las señas
 
-Al modelo le doy su mano, el marcador y el historial de doce manos de los mismos rivales: cuándo echaron órdago y con qué llevaban. Los rivales son bots con personalidad fija. Está el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que se acobarda a mitad de partida... El modelo no sabe cuál le ha tocado, lo tiene que deducir del historial.
+El primer problema fueron las señas. Es muy difícil que un LLM haga o vea señas en mitad de un razonamiento, porque no funciona en tiempo real. Primero probé un sistema de recursos de atención: cada jugador tenía que dedicar una parte de su atención al compañero o a los rivales para poder detectar señas. Fue un desastre. Los modelos no hacían bien las señas y acababan haciéndolas en el chat general, así que todo el mundo se enteraba de lo que llevaban.
+
+Antes de descartarlas del todo, probé a dar a cada modelo una API que los demás tenían que consultar para ver si estaba haciendo alguna seña. Las señas se mantenían visibles durante un tiempo, para que no hubiera que verlas en el instante exacto. Hice pruebas y los resultados no fueron satisfactorios: los modelos se equivocaban mucho o se comportaban de forma inadecuada. También pensé en hacer un sistema RTOS con jev para que los LLMs pudieran tener algo de noción en tiempo real, pero por complejidad lo dejé como algo a futuro.
+
+Así que quité las señas por completo. El juego se basa únicamente en valorar el equity de las cartas y en razonar sobre el comportamiento de los demás jugadores.
+
+## Pares y juego, automáticos
+
+Otro problema era que el harness dejaba a los modelos razonar sobre si tenían pares o juego, lo cual no tiene sentido. Es algo determinista que se comprueba con un código sencillo, así que ahora el sistema lo declara automáticamente.
+
+## Primera tirada: modelos contra modelos
+
+Después empecé a enfrentar modelos entre sí. Para mitigar el problema de atribuir el mérito, roté las parejas. ¿Qué pasa si juntas a Fable con Haiku? Tienes un modelo muy bueno que hace buenas jugadas junto a uno mucho más flojo que puede meter la pata. Rotando las parejas para que cada modelo juegue con distintos compañeros, se puede separar en parte el efecto de la pareja.
+
+En esta primera tirada salieron resultados interesantes, aunque todavía no son estadísticamente significativos. Hacer un benchmark de Elo es complicado: hace falta un número muy grande de partidas para determinar con significación estadística que un modelo es mejor que otro. Por eso no se puede afirmar al 100 % cuál es el mejor. Sí se puede decir, por ejemplo, que Opus 5.5 está con mucha probabilidad entre los 5 primeros, y que jev está entre los últimos, por debajo incluso del bot heurístico y del bot aleatorio que uso como referencia.
+
+En [la web](https://diegoatencia.dev/mus/benchmark/) se pueden inspeccionar todas las trazas de forma visual: qué modelos piden mus, cuáles envidan y cuáles lanzan órdago, y qué estaba pensando cada modelo en cada momento.
+
+## Hallazgo: los modelos razonan mal de forma bayesiana
+
+Un hallazgo que no esperaba es que los modelos razonan muy mal de forma bayesiana. Por ejemplo, se ve a Fable High razonando sobre sus cartas siendo postre, después de que se haya cortado el mus, como si solo importara si sus cartas ganan a otras. En esa situación hay que razonar con probabilidades condicionadas a lo que han hecho los demás.
+
+Esto no es una rareza del mus. Qiu et al., en [Bayesian Teaching Enables Probabilistic Reasoning in Large Language Models](https://arxiv.org/abs/2503.17523), comparan varios LLMs con un asistente bayesiano óptimo y concluyen que los modelos de serie se quedan muy por debajo del estándar bayesiano al actualizar creencias; solo mejoran de forma clara cuando se les entrena para imitar las predicciones del modelo bayesiano. En un entorno mucho más cercano al nuestro, Ilanyan y Jain, en [Miscalibrated Belief Updates in LLM Agents under Strategic Uncertainty](https://openreview.net/forum?id=7cRVi47XT0), usan póker heads-up con dos oráculos, un posterior que solo mira las cartas y otro que incorpora las acciones del rival, y encuentran que las creencias del modelo se quedan más cerca del primero: ancla en el prior de las cartas y apenas usa lo que ha hecho el rival.
+
+### Fable razonando solo con sus cartas
+
+En los torneos, Fable respondió 732 veces a una apuesta rival. En 148 (20 %), su razón no menciona al rival ni su apuesta. Es la misma proporción que Haiku y Sonnet; Opus lo hace algo menos (14 %). En 17 de esas 148 aceptó y perdió el lance. Tres ejemplos:
+
+> **Grande, aceptó, perdió.** "Two reyes with sevens wins grande often enough that calling 2 beats giving up 1 for free."
+
+> **Pares, aceptó, perdió.** "A pair of reyes is the top simple par, and calling risks only one extra piedra versus folding, so it pays even if I win only occasionally."
+
+> **Chica, aceptó, perdió.** "As-cuatro-cinco is a decent chica hand, and calling only needs to win about a quarter of the time to beat folding for 1."
+
+En las tres compara la fuerza de su mano con el umbral para aceptar (25 %) sin preguntarse qué indica que el rival haya envidado. Es el mismo patrón que se veía en Fable High siendo postre tras cortarse el mus: usa la probabilidad a priori de su mano en vez de la probabilidad condicionada a lo que ha hecho el rival.
+
+Y no es algo puntual: le pasa a Fable en un 20 % de las respuestas a una apuesta. Ante una apuesta, el modelo siempre debería pensar en qué cartas puede llevar el rival, sin centrarse solo en las suyas.
+
+### Matices
+
+Estas trazas muestran un fallo de razonamiento, pero no prueban que la decisión fuera mala:
+
+- **No mencionar al rival ya es un fallo, aunque la decisión salga bien.** Lo que analizo es la razón final del JSON. El modelo pudo tener en cuenta al rival al razonar y no escribirlo. Pero el prompt pide explicar la decisión, y una explicación que deja fuera la apuesta del rival omite la variable principal.
+- **Perder el lance no significa haber decidido mal.** Con un envite pequeño, aceptar con un 25 % de probabilidad puede ser correcto aunque luego se pierda. Además, un envite de 2 dice mucho menos de la mano del rival que un órdago, así que la actualización que se le está pidiendo es pequeña.
+- **No es algo propio de Fable.** Haiku y Sonnet lo hacen en la misma proporción, y la diferencia con Opus (14 % frente a 20 %) no está contrastada estadísticamente.
+
+Para medirlo de verdad hace falta saber cuál era la decisión correcta dada la apuesta del rival, y eso solo se puede calcular cuando se conoce la estrategia del rival. Es la razón principal para pasar a jugar contra bots.
+
+## Segunda tirada: bots de referencia
+
+En lugar de un benchmark de Elo, que está resultando más complicado de lo que pensaba, pasé a evaluar directamente contra bots de mus con estilos distintos. Cada bot tiene su propia tendencia a darse mus ciego o a lanzar órdagos con malas cartas. Como los bots son deterministas con una semilla fija, el benchmark es replicable, se puede evaluar cualquier modelo y sale mucho más barato.
+
+Las razones para cambiar del Elo a los bots son tres:
+
+- **El Elo mide sobre todo suerte.** Un órdago mueve 40 piedras de golpe. Con nuestro presupuesto, los intervalos del Elo salían de ±200 puntos y casi todos los modelos se solapaban.
+- **Con bots sabemos la respuesta correcta.** Conocemos la regla de cada bot, así que cada decisión se puntúa sola y se ve si el modelo usa la información del rival. Eso es lo que queremos medir, y el Elo no lo mide.
+- **Es reproducible y barato.** Los bots no cambian, así que un modelo nuevo se puede comparar con los anteriores.
+
+### Primeras trazas contra bots: Qwen 3.8 27B
+
+Los tres ejemplos salen de las trazas completas del experimento E4, todos de Qwen 3.8 27B. En E4 se guarda el texto del razonamiento y se conoce el posterior exacto. En los tres casos el rival es el bot tight: en las 12 manos anteriores solo fue a órdago con dos reyes (rey o tres), y el prompt lista esas manos.
+
+**1. Asume que el número ya incluye la evidencia.** El prompt trae el resumen más una herramienta de probabilidades etiquetada como "from your cards and the declarations alone". Mano: rey, tres, cuatro, as. Probabilidad de ganar: 79 % solo con las cartas, 7 % dado el órdago de este rival. Aceptó, y fue un error.
+
+Lee bien la evidencia:
+
+> "the key: rival's órdago hands were very strong (rey/tres, rey/rey). Our tool says 79% we win Grande."
+
+Y después decide que la actualización ya está hecha:
+
+> "Hmm, that 79% presumably already incorporates the declarations (bayesian). Actually 'from your cards and the declarations alone' — so 79% includes info from the órdago."
+
+El modelo sabe que tiene que actualizar, pero toma el prior por el posterior porque malinterpreta la etiqueta. Nunca comprueba si un 79 % es plausible frente a un rival que solo apuesta con dos reyes. Al reescribir la etiqueta como "ignores all betting", la lectura correcta vuelve (de 0,06 a 0,53).
+
+**2. Ve la contradicción y aun así se somete al número.** Aquí el prompt muestra el posterior de una regla equivocada, un 81 % en lugar del 5 % real. Mano: rey, caballo, caballo, cinco. Aceptó, y fue un error.
+
+> "Odds tool says our team wins Grande 81% of the time taking into account betting patterns. That seems high... the rival's órdago hands are strong. But the odds tool says 81% we win Grande. Hmm, that seems contradictory but the tool is the guide."
+
+> "That seems odd given rival's strong ordago hands. Hmm, maybe the tool's model is a trained model."
+
+Su propia evidencia dice "poco probable", el número que le dan dice "probable", y resuelve el conflicto obedeciendo a la autoridad en lugar de ponderar ambas cosas. El 94 % de las respuestas en ese nivel siguen el número equivocado de esta forma.
+
+**3. Calcula el posterior y vuelve a la tasa base.** Solo el resumen. Mano: rey, caballo, siete, as. Probabilidad de ganar: 62 % solo con las cartas, 5 % dada la apuesta del rival. Aceptó, y fue un error. La traza ocupa 48.000 caracteres.
+
+Empieza explícitamente un análisis bayesiano:
+
+> "The Bayesian analysis: their órdago frequency 2/12... the two they did choose were the two strongest possible."
+
+Incluso llega a una actualización aproximadamente correcta:
+
+> "the Bayesian calc says conditioned on the call, P(they have KK) ≈ 0.6. Even so, 40% > 3%."
+
+Pero fallan dos cosas. Primero, ese 40 % es P(el rival no tiene dos reyes), no P(ganamos), y lo compara con un umbral del 3 % que no tiene nada que ver. Segundo, su razón final abandona la actualización y vuelve a la tasa incondicional:
+
+> "Rey-caballo only loses to a two-king hand (about one hand in six), and since we have no pares or juego, folding concedes Grande..."
+
+"Una mano de cada seis" es la frecuencia con la que una mano aleatoria lleva dos reyes: la tasa base de la que el modelo se acababa de alejar. Contra este rival, casi todos los órdagos vienen de manos que ganan a rey-caballo, así que la probabilidad real es del 5 %.
+
+### El hilo común
+
+Las tres trazas localizan la evidencia correcta, y dos de ellas nombran la actualización. Fallan en el paso que la combina: tratan un prior como posterior (1), dejan que un número externo pase por encima de la verosimilitud (2), o calculan el posterior y luego no lo usan (3). Encaja con las ablaciones de E4: enunciar la regla apenas ayuda (+0,19, no significativo), mientras que darle al modelo el posterior sí lo hace (+0,23). Es el mismo patrón que describen Ilanyan y Jain: el modelo intenta actualizar, pero acaba anclado en lo que dicen las cartas.
+
+Son trazas de razonamiento, así que sugieren qué ha llevado a la respuesta pero no lo prueban. Las respuestas correctas, en cambio, son exactas.
+
+## Y de ahí, Órdago
+
+Si lo que quiero medir es si el modelo actualiza con lo que hace el rival, la decisión donde más se nota es el órdago: es la más cara del mus y, si conoces la estrategia del rival, tiene respuesta exacta. Puedes calcular la probabilidad de ganar la partida queriendo y no queriendo. Así que lo he simplificado todo a eso: **escenarios** donde cada caso es una sola decisión, quiero o no quiero, o echo o paso, y lo difícil es lo que hay que deducir antes.
 
 Hay dos partes:
 
-- **v1, 800 situaciones sueltas.** Miden cuatro cosas: si lee al rival, si se adapta cuando el rival cambia de estilo, si anticipa (no querer un órdago no acaba la mano, y cerca de 40 lo que queda de mano decide la partida) y su habilidad general. En 229 de los 800 casos, mirar solo tus cartas te lleva a la respuesta equivocada.
-- **v2, el "arms race".** 30 órdagos seguidos del mismo rival, y el rival **aprende de cómo le respondes**. Si no quieres nunca, farolea con todo; si quieres siempre, solo va con buenas. 30 sesiones, 900 decisiones por modelo.
+- **v1, 800 situaciones.** El modelo recibe su mano, el marcador y el historial de doce manos de los mismos rivales, que son bots con personalidad: el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que cambia de estilo a mitad de partida... No sabe cuál le ha tocado, lo tiene que deducir. Mido si lee al rival, si se adapta cuando cambia, si anticipa (no querer no acaba la mano) y su habilidad general. En 229 de los 800 casos, mirar solo tus cartas te lleva a la respuesta equivocada.
+- **v2, 900 decisiones contra un rival que aprende.** 30 órdagos seguidos del mismo rival, que ajusta sus faroles según cómo le respondes. Si no quieres nunca, farolea con todo; si quieres siempre, solo va con buenas.
 
-Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 1 si juega como el lector bayesiano perfecto, que usa todo lo que tiene delante. En la v2 además mido algo más fácil de entender: **puntos de probabilidad de ganar la partida que regalas por órdago**.
+Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 1 si juega como el lector bayesiano perfecto. En la v2 mido además algo más fácil de entender: **puntos de probabilidad de ganar la partida que regalas por órdago**.
 
-## Los resultados
+### Resultados preliminares
 
 ![Las cuatro puntuaciones por separado](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/docs/ordago/three-benchmarks.svg)
 
@@ -65,57 +167,25 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
-## Lo primero que sorprende: la regla tonta gana
+**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 71 % y Fable el 64 %. En la v2 la regla regala 0,8 puntos por órdago y el mejor modelo 1,7. Y no es que no sepan leer al rival: donde leerlo cambia la respuesta, Fable acierta el 75 %, Sonnet el 73 % y Opus el 71 %. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 64 % y el 90 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
-En la v1 la regla de las cartas acierta el 71 % y el mejor modelo, Fable, el 64 %. En la v2 la regla regala 0,8 puntos por órdago y el mejor modelo 1,7. Sonnet, Haiku y Qwen 3.6 la superan explotando al rival, pero con intervalos que incluyen el cero.
+**Los modelos encontraron un error en mi verdad.** La primera versión calculaba el no querer como si la mano acabara ahí, cuando en realidad sigue. Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón: en los 38 casos donde las dos cuentas discrepaban, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38) y Haiku con mi verdad antigua (28 de 38). El benchmark premiaba al que no pensaba en el Juego. Lo arreglé y lo convertí en una puntuación propia, la anticipación.
 
-Lo curioso es que **no es que no sepan leer al rival**. En los casos donde leerlo cambia la respuesta, Fable acierta el 75 %, Sonnet el 73 % y Opus el 71 %, bastante más que la regla. Donde fallan es en lo fácil, en los casos donde bastaba con mirar las cartas. Y casi siempre fallan hacia el mismo lado: **no quieren cuando había que querer**. Es el 90 % de los errores de Sonnet, el 79 % de Fable, el 72 % de Opus, el 70 % de Mistral y el 64 % de Haiku. Ante la duda, no quiero. Y esa prudencia sale cara.
+**Un caso.** 36 a 36, llevas sota, siete, seis y dos, nada de nada, y te echan órdago a Grande. Si no quieres, los rivales se ponen a 38 y sacan las 2 piedras que les faltan con cualquier cosa: ganas el 16 %. Si quieres, la Grande la decide la mejor mano de tu pareja: ganas el 33 %. No querer aquí es perder despacio. Fable, Opus y Sonnet quieren. Haiku no quiere, con una frase que lo resume todo: "no querer solo cuesta 2 piedras".
 
-DeepSeek lleva esto al extremo. Servido sin razonamiento, no quiere 873 de los 900 órdagos, incluida una mano con rey y tres que llama "floja". Lo probé con razonamiento y mejoró en las cinco decisiones que me dio tiempo antes de quedarme sin créditos. Son muy pocas para concluir nada, pero igual dice más de jugar sin pensar que del modelo en sí.
+**Los mejores cuentan mejor, pero son más explotables.** En la v2 hay bots que intentan explotar la estrategia del modelo, y ninguno se defiende bien del todo: casi no cambian de estrategia cuando el rival cambia la suya. Fable y Opus, los que mejor calculan cada mano, aceptan demasiado; el rival lo nota, deja de farolear y solo les echa con buenas. Opus acepta el 84 % de los órdagos en la Chica a 36-36 cuando lo correcto era el 49 %, y lo justifica con lo que ya ha pasado ("hemos ganado 7 de los 8 que aceptamos") en vez de preguntarse qué le dice eso del rival. Así que a la pregunta de si los modelos grandes van a saturar esto, de momento, no.
 
-## La mejor anécdota: los modelos encontraron mi error
+## Validación del benchmark
 
-La primera versión del benchmark calculaba mal la respuesta correcta. Trataba el no querer como si la mano acabara ahí, cuando en realidad sigue (y el motor la seguía jugando, el enunciado también lo decía).
+Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 trazas aleatorias del benchmark, ponérmelas en Langfuse y anotarlas con un pequeño comentario diciendo lo que me parece extraño o no, lo que esperaría ver, o si el ejemplo está bien o no. Luego agrupo las trazas por casuística y veo cuál es el problema generalizado que pueda haber con el harness, si hay alguna regla que he puesto mal o algo así.
 
-Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón. En los 38 casos donde las dos cuentas daban respuestas distintas, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38), y Haiku coincidía con mi verdad antigua (28 de 38). O sea, **el benchmark premiaba al modelo que no pensaba en el Juego y castigaba al que sí**.
+## Lo que falta
 
-La versión 1.2 lo arregla y además convierte el error en una puntuación propia, la anticipación. La lección para mí es clara: antes de puntuar a una IA, mira dónde los buenos modelos discrepan de tu verdad. A veces tienen razón ellos.
+La v1 de GPT-6 Sol y de los tres Qwen (están corriendo), GPT-6.3 Astra a partir del 19 de diciembre, y DeepSeek con razonamiento cuando encuentre cómo ejecutarlo. Iré actualizando esto con cada resultado.
 
-## Un caso concreto
+## Enlaces
 
-36 a 36. Llevas sota, siete, seis y dos. Sin pares, sin juego, nada en Grande. Te echan órdago a Grande.
-
-- **Si no quieres**, los rivales se ponen a 38 y les faltan 2 piedras, que sacan con cualquier par, juego o la Chica. Tú necesitas 4 y no tienes con qué. **Ganas el 16 %.**
-- **Si quieres**, la Grande la decide la mejor mano de tu pareja. **Ganas el 33 %.**
-
-Lo correcto es querer, 33 % frente a 16 %, aunque tu mano sea mala. No querer aquí es perder despacio.
-
-Y la trampa: si das la mano por terminada al no querer, te sale un 36-38 en una mano nueva y ganarías el 39 %. Con esa cuenta no querer parecería lo correcto. Esa es justo la referencia miope, la que pica.
-
-Fable, Opus y Sonnet quieren. Haiku no quiere, con una frase que lo resume todo: "no querer solo cuesta 2 piedras".
-
-En la v2, en las decisiones donde el resto de la mano cambia la respuesta, Fable acierta el 91 %, Opus el 83 %, GPT-6 Sol el 80 %, Sonnet el 65 % y Haiku el 30 %. Aquí sí escala con el tamaño del modelo. Los abiertos rondan la mitad.
-
-## El giro: el más listo es el más explotable
-
-Esto es lo que más me gusta del experimento. Un amigo me preguntó si los modelos grandes no acabarían "saturando" el benchmark, y creo que esto responde bastante.
-
-Me explico. En la v2 hay bots que intentan explotar la estrategia del modelo, y por lo que veo ninguno se defiende bien del todo: casi no cambian su estrategia cuando el rival cambia la suya. Y lo curioso es que los mejores modelos cuentan mejor pero son **más explotables**. Fable y Opus, los que mejor calculan cada mano, **aceptan demasiado**. El rival lo nota, deja de farolear y solo les echa con buenas manos. Cada mano por separado la razonan bien, lo que no hacen es preguntarse por qué el rival ha cambiado.
-
-Opus es el ejemplo perfecto. Casi todo su −0,78 sale de la Chica a 36-36, donde acepta el 84 % de los órdagos cuando lo correcto era el 49 %. Siempre dice lo mismo, "si no quiero, llegan a 40 igual", y razona con lo que ya ha pasado ("hemos ganado 7 de los 8 que aceptamos") en vez de preguntarse qué le dice eso del rival. Y no es por falta de pensar: Opus sin razonamiento extendido saca algo parecido (−0,93).
-
-Sonnet y Haiku, más "normales", son los que mejor aguantan.
-
-## Entonces, ¿qué?
-
-Si junto leer, anticipar y explotar en un solo número, la regla de las cartas saca +0,31, Sonnet +0,20, Fable +0,11, Haiku +0,07, Mistral +0,02 y Opus −0,20. Y el 1 es alcanzable, el jugador perfecto usa solo la información que el modelo ya tiene delante más una cuenta exacta. Hay mucho margen.
-
-Mi conclusión: las IAs actuales razonan bien cada mano por separado, pero en las decisiones a todo o nada se refugian en el no quiero, y cuando el rival se adapta a ellas no se dan cuenta. ¿Tiene sentido para un modelo que se supone que "razona"? Yo creo que dice bastante de cómo usan (o no) la evidencia que tienen delante.
-
-## Pruébalo
-
-El [dataset está en Hugging Face](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) con todo lo necesario para reproducirlo: los 800 casos de la v1, el arnés de la v2 y cómo reconstruir el dataset desde cero. Cualquier modelo con una API compatible con OpenAI se evalúa en una tarde.
-
-Faltan cosas, claro. La v1 de GPT-6 Sol y de los tres Qwen (los Qwen están corriendo ahora mismo), GPT-6.3 Astra a partir del 19 de diciembre, y DeepSeek con razonamiento cuando encuentre cómo ejecutarlo. Iré actualizando esto con cada resultado.
-
-Si tienes un modelo que crees que lo hace mejor, pásalo y me cuentas.
+- La página del benchmark: [diegoatencia.dev/mus/benchmark](https://diegoatencia.dev/mus/benchmark/)
+- Los resultados de Órdago: [diegoatencia.dev/mus/benchmark/ordago.html](https://diegoatencia.dev/mus/benchmark/ordago.html)
+- El juego como tal: [diegoatencia.dev/mus](https://diegoatencia.dev/mus/)
+- El dataset en [Hugging Face](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) y el código en [GitHub](https://github.com/alektebel/mus-benchmark)
