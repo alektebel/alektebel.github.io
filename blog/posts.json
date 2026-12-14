@@ -1,6 +1,19 @@
 {
   "posts": [
     {
+      "slug": "ordago-benchmark",
+      "title": "He puesto a 10 IAs a decidir órdagos, y ninguna juega mejor que una regla tonta",
+      "date": "2026-12-15",
+      "dateLabel": "dec 2026",
+      "tags": [
+        "LLMs",
+        "benchmarks",
+        "mus",
+        "bayes"
+      ],
+      "excerpt": "Un benchmark de órdagos con respuesta exacta para ver si los modelos leen al rival o solo miran sus cartas. Spoiler, leen bastante bien, pero ante la duda no quieren."
+    },
+    {
       "slug": "transparency-gdpr-art-17",
       "title": "How to reconcile transparency with Article 17 of the GDPR",
       "date": "2026-11-09",
