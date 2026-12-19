@@ -9,6 +9,8 @@ Inicié este benchmark con la idea de ver primero cómo juegan los modelos al mu
 
 Por el camino han fallado bastantes cosas, y cada fallo me ha empujado hacia lo que es ahora: **Órdago**, un benchmark de decisiones de órdago con respuesta exacta. Aquí cuento todo el recorrido y los resultados preliminares.
 
+> **Actualización, 19 de diciembre.** Una revisión externa encontró cinco fallos en cómo puntuaba. Los he corregido y he vuelto a puntuar todas las respuestas guardadas. Las tablas de abajo ya van con la puntuación nueva, y lo que ha cambiado lo cuento al final, en «Lo que cambió tras la revisión».
+
 [Resultados](https://diegoatencia.dev/mus/benchmark/ordago.html) · [Dataset](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) · [Código](https://github.com/alektebel/mus-benchmark) · [Preprint (borrador)](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/paper/ordago/main.pdf)
 
 ## El harness
@@ -142,32 +144,34 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 | Modelo | Habilidad | Leer al rival | Adaptarse | Anticipar | Aciertos |
 |---|---|---|---|---|---|
+| GPT-6.3 Astra | −0,10 | +0,03 | +0,46 | +0,61 | 68 % |
 | Claude Fable 5.2 | −0,15 | −0,02 | +0,44 | +0,55 | 64 % |
 | Claude Sonnet 5.5 | −0,32 | −0,17 | +0,34 | +0,55 | 60 % |
 | Claude Opus 5.5 | −0,33 | −0,17 | +0,33 | +0,36 | 59 % |
 | Mistral Large 4 | −0,54 | −0,36 | +0,22 | +0,45 | 52 % |
 | Claude Haiku 5.5 | −0,60 | −0,41 | +0,14 | +0,40 | 51 % |
+| Qwen 3.8 27B | −0,36 | −0,20 | +0,27 | +0,54 | 58 % |
 | *solo sus cartas* | *0* | *+0,12* | *+0,49* | *+0,80* | *71 %* |
 
 **v2** (900 decisiones contra un rival que aprende):
 
 | Modelo | Explotar al rival | Puntos perdidos por órdago | Acepta |
 |---|---|---|---|
-| Claude Sonnet 5.5 | +0,23 | 1,7 | 48 % |
-| Claude Haiku 5.5 | +0,21 | 2,9 | 47 % |
-| Qwen 3.6 35B | +0,04 | 2,6 | 49 % |
-| Mistral Large 4 | −0,04 | 3,2 | 45 % |
-| Qwen 3.8 27B | −0,12 | 2,5 | 48 % |
-| Qwen 4 35B | −0,18 | 2,7 | 52 % |
-| Claude Fable 5.2 | −0,20 | 1,7 | 61 % |
-| GPT-6 Sol | −0,25 | 2,4 | 57 % |
-| Claude Opus 5.5 | −0,78 | 3,4 | 65 % |
-| DeepSeek V4.1 Flash (sin razonamiento) | −3,45 | 16,1 | 3 % |
-| *solo sus cartas* | *0* | *0,8* | *64 %* |
+| Claude Sonnet 5.5 | −0,08 | 2,0 | 48 % |
+| Claude Fable 5.2 | −0,28 | 1,5 | 61 % |
+| Qwen 3.6 35B | −0,39 | 2,9 | 49 % |
+| Claude Haiku 5.5 | −0,44 | 3,6 | 47 % |
+| GPT-6 Sol | −0,46 | 2,2 | 57 % |
+| Mistral Large 4 | −0,56 | 3,6 | 45 % |
+| Qwen 4 35B | −0,61 | 3,0 | 52 % |
+| Qwen 3.8 27B | −0,63 | 2,9 | 48 % |
+| Claude Opus 5.5 | −0,94 | 2,9 | 65 % |
+| DeepSeek V4.1 Flash (sin razonamiento) | −4,80 | 14,9 | 3 % |
+| *solo sus cartas* | *0* | *0,6* | *63 %* |
 
-Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
+Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento aún está corriendo: lleva 25 de 30 sesiones y regala 1,3 puntos por órdago, de los que menos, pero le faltan casi todas las sesiones contra el rival de equilibrio. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
-**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 71 % y Fable el 64 %. En la v2 la regla regala 0,8 puntos por órdago y el mejor modelo 1,7. Y no es que no sepan leer al rival: donde leerlo cambia la respuesta, Fable acierta el 74 %, Sonnet el 73 % y Opus el 70 %. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 64 % y el 90 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
+**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 71 % y el mejor modelo, GPT-6.3 Astra, el 68 %. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y no es que no sepan leer al rival: donde leerlo cambia la respuesta, Astra acierta el 83 %, Fable el 74 %, Sonnet el 73 % y Opus el 70 %. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 64 % y el 90 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
 **Los modelos encontraron un error en mi verdad.** La primera versión calculaba el no querer como si la mano acabara ahí, cuando en realidad sigue. Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón: en los 38 casos donde las dos cuentas discrepaban, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38) y Haiku con mi verdad antigua (28 de 38). El benchmark premiaba al que no pensaba en el Juego. Lo arreglé y lo convertí en una puntuación propia, la anticipación.
 
@@ -175,13 +179,25 @@ Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que 
 
 **Los mejores cuentan mejor, pero son más explotables.** En la v2 hay bots que intentan explotar la estrategia del modelo, y ninguno se defiende bien del todo: casi no cambian de estrategia cuando el rival cambia la suya. Fable y Opus, los que mejor calculan cada mano, aceptan demasiado; el rival lo nota, deja de farolear y solo les echa con buenas. Opus acepta el 84 % de los órdagos en la Chica a 36-36 cuando lo correcto era el 49 %, y lo justifica con lo que ya ha pasado ("hemos ganado 7 de los 8 que aceptamos") en vez de preguntarse qué le dice eso del rival. Así que a la pregunta de si los modelos grandes van a saturar esto, de momento, no.
 
+## Lo que cambió tras la revisión
+
+Le pasé el código a alguien para que lo revisara a fondo y me devolvió una "revisión mayor". Tenía razón en cinco cosas:
+
+- **En la v2 no descontaba tus propias cartas.** Para calcular qué podía llevar el rival usaba las probabilidades de la baraja entera, aunque tus cuatro cartas ya las sabes. Si llevas cuatro reyes, la probabilidad de que el rival no tenga ninguno es del 61 %, no del 39 %. Los valores se movían alrededor de un punto y la respuesta correcta solo cambiaba en 27 de 4.127 decisiones.
+- **Perdonaba los fallos de anticipación.** Cuando el resto de la mano le daba la vuelta a la respuesta, la puntuación de la v2 le daba al modelo el mejor valor eligiera lo que eligiera, y esas decisiones no contaban en los puntos perdidos. Eran una de cada cuatro. Ahora cuentan todas, y esto es lo que ha movido la clasificación: antes Sonnet, Haiku y Qwen 3.6 salían por encima de la regla de las cartas, y ahora no lo está ninguno.
+- **No decía cuánto error tiene la simulación.** Ahora cada respuesta lleva su error. Con otra semilla, en la v1 no cambia ninguna respuesta y en la v2 cambia el 1,3 %, todas en casos donde las dos opciones valen casi lo mismo.
+- **El lector bayesiano de referencia hacía trampa.** Miraba una propiedad de la regla oculta del bot para elegir cómo estimar. Ahora no la mira y sigue acertando 781 de los 800 casos.
+- **La selección de casos.** Solo me quedo con los casos en los que ese lector llega a la respuesta correcta. En casi todos los bloques eso descarta un 2–4 %, pero en el de cambios de estilo descarta dos de cada tres parejas, así que ese bloque está muy filtrado. Ahora lo digo.
+
+No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los rivales no dependen de nada de esto, así que he vuelto a puntuar las respuestas que ya tenía. Lo que sigue pendiente: probar a quitarles o barajarles el historial, para ver si de verdad lo están usando.
+
 ## Validación del benchmark
 
 Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 trazas aleatorias del benchmark, ponérmelas en Langfuse y anotarlas con un pequeño comentario diciendo lo que me parece extraño o no, lo que esperaría ver, o si el ejemplo está bien o no. Luego agrupo las trazas por casuística y veo cuál es el problema generalizado que pueda haber con el harness, si hay alguna regla que he puesto mal o algo así.
 
 ## Lo que falta
 
-La v1 de GPT-6 Sol y de los tres Qwen (están corriendo), GPT-6.3 Astra a partir del 19 de diciembre, y DeepSeek con razonamiento cuando encuentre cómo ejecutarlo. Iré actualizando esto con cada resultado.
+La v1 de GPT-6 Sol, Qwen 4 y Qwen 3.6, la v2 de GPT-6.3 Astra, DeepSeek con razonamiento (v2 casi acabada, luego v1) y Kimi K3.1 Pro. Están todos corriendo. Iré actualizando esto con cada resultado.
 
 ## Enlaces
 
