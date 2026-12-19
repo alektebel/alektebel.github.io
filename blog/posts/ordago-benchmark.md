@@ -193,6 +193,14 @@ Le pasé el código a alguien para que lo revisara a fondo y me devolvió una "r
 
 No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los rivales no dependen de nada de esto, así que he vuelto a puntuar las respuestas que ya tenía. Lo que sigue pendiente: probar a quitarles o barajarles el historial, para ver si de verdad lo están usando.
 
+## El resto de la mano, con apuestas
+
+Una pega que salió mirando un caso: en el benchmark, si no quieres un órdago, el resto de la mano se juega en paso. El prompt lo dice, pero en una mesa de verdad se sigue apostando. Si no quieres el órdago a la Grande y llevas buena Chica, puedes echar tú el órdago a la Chica y ver si tu compañero tiene pares o juego.
+
+Así que he vuelto a corregir las respuestas con un modelo en el que cada lance que queda se puede apostar a órdago. Cada jugador echa o quiere si su probabilidad de ganar el lance pasa de un umbral, y los umbrales se ajustan hasta que cada equipo responde lo mejor posible al otro. No sale un equilibrio exacto, así que doy los dos extremos. En la v1 cambia la respuesta correcta en 60 de 800 casos, casi todos a 36-36, donde pasa a convenir no querer y apostar luego. Ningún modelo llega a la regla de las cartas en ninguno de los dos extremos, pero en la v2 los que quieren mucho regalan bastantes más puntos (Opus pasa de 2,9 a 5–6 por órdago).
+
+Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres veces cada uno, con un prompt que dice que se sigue apostando. Aciertan 9 de 30, frente a 7 de 30 con el prompt de siempre. Siguen razonando «si no quiero, se quedan en 38», sin contar con que tú también puedes apostar luego. Lo dejo como limitación: corregir con apuestas obligaría a cambiar el prompt y volver a pasar todos los modelos.
+
 ## Validación del benchmark
 
 Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 trazas aleatorias del benchmark, ponérmelas en Langfuse y anotarlas con un pequeño comentario diciendo lo que me parece extraño o no, lo que esperaría ver, o si el ejemplo está bien o no. Luego agrupo las trazas por casuística y veo cuál es el problema generalizado que pueda haber con el harness, si hay alguna regla que he puesto mal o algo así.
