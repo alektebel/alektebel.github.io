@@ -157,6 +157,7 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 | Modelo | Explotar al rival | Puntos perdidos por órdago | Acepta |
 |---|---|---|---|
+| DeepSeek V4.1 Flash (con razonamiento) | −0,02 | 1,3 | 57 % |
 | Claude Sonnet 5.5 | −0,08 | 2,0 | 48 % |
 | Claude Fable 5.2 | −0,28 | 1,5 | 61 % |
 | Qwen 3.6 35B | −0,39 | 2,9 | 49 % |
@@ -169,7 +170,7 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 | DeepSeek V4.1 Flash (sin razonamiento) | −4,80 | 14,9 | 3 % |
 | *solo sus cartas* | *0* | *0,6* | *63 %* |
 
-Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento aún está corriendo: lleva 25 de 30 sesiones y regala 1,3 puntos por órdago, de los que menos, pero le faltan casi todas las sesiones contra el rival de equilibrio. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
+Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento, pensando unos 17.000 tokens por respuesta, es el que mejor sale y el que menos regala, pero tampoco llega a la regla de las cartas. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
 **Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 71 % y el mejor modelo, GPT-6.3 Astra, el 68 %. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 76 %, Fable un 66 % y Opus un 65 %. Sonnet se queda en un 56 %: su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 64 % y el 90 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
