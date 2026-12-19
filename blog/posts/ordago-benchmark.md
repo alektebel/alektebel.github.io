@@ -146,6 +146,7 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 |---|---|---|---|---|---|
 | GPT-6.3 Astra | −0,10 | +0,03 | +0,46 | +0,61 | 68 % |
 | Claude Fable 5.2 | −0,15 | −0,02 | +0,44 | +0,55 | 64 % |
+| DeepSeek V4.1 Flash (con razonamiento) | −0,16 | −0,03 | +0,42 | +0,49 | 61 % |
 | Claude Sonnet 5.5 | −0,32 | −0,17 | +0,34 | +0,55 | 60 % |
 | Claude Opus 5.5 | −0,33 | −0,17 | +0,33 | +0,36 | 59 % |
 | Mistral Large 4 | −0,54 | −0,36 | +0,22 | +0,45 | 52 % |
@@ -198,7 +199,7 @@ Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 
 
 ## Lo que falta
 
-La v1 de GPT-6 Sol, Qwen 4 y Qwen 3.6, la v2 de GPT-6.3 Astra, DeepSeek con razonamiento (v2 casi acabada, luego v1) y Kimi K3.1 Pro. Están todos corriendo. Iré actualizando esto con cada resultado.
+La v1 de GPT-6 Sol, Qwen 4 y Qwen 3.6, la v2 de GPT-6.3 Astra y Kimi K3.1 Pro. Están todos corriendo. Iré actualizando esto con cada resultado.
 
 ## Enlaces
 
