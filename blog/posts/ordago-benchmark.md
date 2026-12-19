@@ -193,6 +193,14 @@ Le pasé el código a alguien para que lo revisara a fondo y me devolvió una "r
 
 No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los rivales no dependen de nada de esto, así que he vuelto a puntuar las respuestas que ya tenía. Lo que sigue pendiente: probar a quitarles o barajarles el historial, para ver si de verdad lo están usando.
 
+## Perdiendo, no quieren
+
+Revisando casos con dudas salió el error más claro de todos. Vas perdiendo 25-35 y te echan un órdago. Si no quieres, los rivales se ponen en 37 y con el resto de la mano casi siempre llegan a 40: desde ahí ganas la vaca un 10 % de las veces. Si quieres, aunque lleves la peor mano posible, juega la mejor de tu pareja, y ganas un 32 % de mediana. Cualquier jugador lo sabe: perdiendo así, quieres siempre, no tienes nada que perder. La única excepción es que tu mano, mala para ese lance, te dé mucho en pares y juego (duples, medias, 31), porque entonces sí te puedes plantar cerca de 40 sin jugártela.
+
+Lo correcto es querer en el 92 % de esos casos. Los modelos quieren entre el 5 % (Sonnet) y el 34 % (Qwen 3.8). Opus el 18 %, Fable el 23 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
+
+Es verdad que no es una situación muy real: un rival que va ganando 35-25 no tiene por qué echarte un órdago, y los bots echan igual a cualquier marcador. Pero no cambia lo que se mide: si el modelo sabe lo que le cuesta no querer. Y ahí suspenden todos.
+
 ## El resto de la mano, con apuestas
 
 Una pega que salió mirando un caso: en el benchmark, si no quieres un órdago, el resto de la mano se juega en paso. El prompt lo dice, pero en una mesa de verdad se sigue apostando. Si no quieres el órdago a la Grande y llevas buena Chica, puedes echar tú el órdago a la Chica y ver si tu compañero tiene pares o juego.
