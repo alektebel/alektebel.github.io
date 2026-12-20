@@ -215,7 +215,7 @@ Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 
 
 ## Lo que falta
 
-La v1 de GPT-6 Sol, Qwen 4 y Qwen 3.6, la v2 de GPT-6.3 Astra y Kimi K3.1 Pro. Están todos corriendo. Iré actualizando esto con cada resultado.
+Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,52 de habilidad y quedan por debajo de no querer nunca leyendo al rival (45 % y 40 %). Faltan la v1 de GPT-6 Sol, la v2 de GPT-6.3 Astra y Kimi K3.1 Pro. Iré actualizando esto con cada resultado.
 
 ## Enlaces
 
