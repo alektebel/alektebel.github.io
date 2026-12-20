@@ -131,7 +131,7 @@ Si lo que quiero medir es si el modelo actualiza con lo que hace el rival, la de
 
 Hay dos partes:
 
-- **v1, 800 situaciones.** El modelo recibe su mano, el marcador y el historial de doce manos de los mismos rivales, que son bots con personalidad: el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que cambia de estilo a mitad de partida... No sabe cuál le ha tocado, lo tiene que deducir. Mido si lee al rival, si se adapta cuando cambia, si anticipa (no querer no acaba la mano) y su habilidad general. En 229 de los 800 casos, mirar solo tus cartas te lleva a la respuesta equivocada.
+- **v1, 645 situaciones** (eran 800; más abajo cuento por qué he quitado 155). El modelo recibe su mano, el marcador y el historial de doce manos de los mismos rivales, que son bots con personalidad: el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que cambia de estilo a mitad de partida... No sabe cuál le ha tocado, lo tiene que deducir. Mido si lee al rival, si se adapta cuando cambia, si anticipa (no querer no acaba la mano) y su habilidad general. En 193 de los 645 casos, mirar solo tus cartas te lleva a la respuesta equivocada.
 - **v2, 900 decisiones contra un rival que aprende.** 30 órdagos seguidos del mismo rival, que ajusta sus faroles según cómo le respondes. Si no quieres nunca, farolea con todo; si quieres siempre, solo va con buenas.
 
 Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 1 si juega como el lector bayesiano perfecto. En la v2 mido además algo más fácil de entender: **puntos de probabilidad de ganar la partida que regalas por órdago**.
@@ -140,19 +140,21 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 ![Las cuatro puntuaciones por separado](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/docs/ordago/three-benchmarks.svg)
 
-**v1** (800 situaciones):
+**v1** (645 situaciones, versión 1.3):
 
 | Modelo | Habilidad | Leer al rival | Adaptarse | Anticipar | Aciertos |
 |---|---|---|---|---|---|
-| GPT-6.3 Astra | −0,10 | +0,03 | +0,46 | +0,61 | 68 % |
-| Claude Fable 5.2 | −0,15 | −0,02 | +0,44 | +0,55 | 64 % |
-| DeepSeek V4.1 Flash (con razonamiento) | −0,16 | −0,03 | +0,42 | +0,49 | 61 % |
-| Claude Sonnet 5.5 | −0,32 | −0,17 | +0,34 | +0,55 | 60 % |
-| Claude Opus 5.5 | −0,33 | −0,17 | +0,33 | +0,36 | 59 % |
-| Mistral Large 4 | −0,54 | −0,36 | +0,22 | +0,45 | 52 % |
-| Claude Haiku 5.5 | −0,60 | −0,41 | +0,14 | +0,40 | 51 % |
-| Qwen 3.8 27B | −0,36 | −0,20 | +0,27 | +0,54 | 58 % |
-| *solo sus cartas* | *0* | *+0,12* | *+0,49* | *+0,80* | *71 %* |
+| GPT-6.3 Astra | −0,04 | +0,04 | +0,46 | +0,74 | 71 % |
+| Claude Fable 5.2 | −0,07 | +0,01 | +0,45 | +0,56 | 67 % |
+| DeepSeek V4.1 Flash (con razonamiento) | −0,07 | +0,00 | +0,43 | +0,54 | 64 % |
+| Claude Sonnet 5.5 | −0,21 | −0,12 | +0,35 | +0,74 | 65 % |
+| Qwen 3.8 27B | −0,25 | −0,16 | +0,28 | +0,65 | 62 % |
+| Claude Opus 5.5 | −0,26 | −0,18 | +0,32 | +0,35 | 61 % |
+| Qwen 4 35B | −0,40 | −0,30 | +0,19 | +0,56 | 60 % |
+| Qwen 3.6 35B | −0,40 | −0,30 | +0,20 | +0,62 | 59 % |
+| Mistral Large 4 | −0,43 | −0,33 | +0,23 | +0,57 | 56 % |
+| Claude Haiku 5.5 | −0,45 | −0,35 | +0,16 | +0,56 | 58 % |
+| *solo sus cartas* | *0* | *+0,07* | *+0,45* | *+0,69* | *70 %* |
 
 **v2** (900 decisiones contra un rival que aprende):
 
@@ -173,7 +175,7 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento, pensando unos 17.000 tokens por respuesta, es el que mejor sale y el que menos regala, pero tampoco llega a la regla de las cartas. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
-**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 71 % y el mejor modelo, GPT-6.3 Astra, el 68 %. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 76 %, Fable un 66 % y Opus un 65 %. Sonnet se queda en un 56 %: su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 64 % y el 90 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
+**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 70 % y el mejor modelo, GPT-6.3 Astra, el 71 %, pero cuando falla la regla pierde menos: ningún modelo le saca habilidad positiva. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 78 %, Fable un 66 % y Opus un 59 %. Sonnet se queda en un 53 %: su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 54 % y el 91 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
 **Los modelos encontraron un error en mi verdad.** La primera versión calculaba el no querer como si la mano acabara ahí, cuando en realidad sigue. Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón: en los 38 casos donde las dos cuentas discrepaban, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38) y Haiku con mi verdad antigua (28 de 38). El benchmark premiaba al que no pensaba en el Juego. Lo arreglé y lo convertí en una puntuación propia, la anticipación.
 
@@ -195,9 +197,9 @@ No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los 
 
 ## Perdiendo, no quieren
 
-Revisando casos con dudas salió el error más claro de todos. Vas perdiendo 25-35 y te echan un órdago. Si no quieres, los rivales se ponen en 37 y con el resto de la mano casi siempre llegan a 40: desde ahí ganas la vaca un 10 % de las veces. Si quieres, aunque lleves la peor mano posible, juega la mejor de tu pareja, y ganas un 32 % de mediana. Cualquier jugador lo sabe: perdiendo así, quieres siempre, no tienes nada que perder. La única excepción es que tu mano, mala para ese lance, te dé mucho en pares y juego (duples, medias, 31), porque entonces sí te puedes plantar cerca de 40 sin jugártela.
+Revisando casos con dudas salió el error más claro de todos. Vas perdiendo 25-35 y te echan un órdago. Si no quieres, los rivales se ponen en 37 y con el resto de la mano casi siempre llegan a 40: desde ahí ganas la vaca un 9 % de las veces. Si quieres, aunque lleves la peor mano posible, juega la mejor de tu pareja, y ganas un 33 % de mediana. Cualquier jugador lo sabe: perdiendo así, quieres siempre, no tienes nada que perder. La única excepción es que tu mano, mala para ese lance, te dé mucho en pares y juego (duples, medias, 31), porque entonces sí te puedes plantar cerca de 40 sin jugártela.
 
-Lo correcto es querer en el 92 % de esos casos. Los modelos quieren entre el 5 % (Sonnet) y el 34 % (Qwen 3.8). Opus el 18 %, Fable el 23 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
+Lo correcto es querer en el 91 % de esos casos. Los modelos quieren entre el 5 % (Sonnet) y el 45 % (Qwen 3.6). Opus el 19 %, Fable el 24 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
 
 Es verdad que no es una situación muy real: un rival que va ganando 35-25 no tiene por qué echarte un órdago, y los bots echan igual a cualquier marcador. Pero no cambia lo que se mide: si el modelo sabe lo que le cuesta no querer. Y ahí suspenden todos.
 
@@ -207,7 +209,13 @@ Una pega que salió mirando un caso: en el benchmark, si no quieres un órdago, 
 
 Así que he vuelto a corregir las respuestas con un modelo en el que cada lance que queda se puede apostar a órdago. Cada jugador echa o quiere si su probabilidad de ganar el lance pasa de un umbral, y los umbrales se ajustan hasta que cada equipo responde lo mejor posible al otro. No sale un equilibrio exacto, así que doy los dos extremos. En la v1 cambia la respuesta correcta en 60 de 800 casos, casi todos a 36-36, donde pasa a convenir no querer y apostar luego. Ningún modelo llega a la regla de las cartas en ninguno de los dos extremos, pero en la v2 los que quieren mucho regalan bastantes más puntos (Opus pasa de 2,9 a 5–6 por órdago).
 
-Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres veces cada uno, con un prompt que dice que se sigue apostando. Aciertan 9 de 30, frente a 7 de 30 con el prompt de siempre. Siguen razonando «si no quiero, se quedan en 38», sin contar con que tú también puedes apostar luego. Lo dejo como limitación: corregir con apuestas obligaría a cambiar el prompt y volver a pasar todos los modelos.
+Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres veces cada uno, con un prompt que dice que se sigue apostando. Aciertan 9 de 30, frente a 7 de 30 con el prompt de siempre. Siguen razonando «si no quiero, se quedan en 38», sin contar con que tú también puedes apostar luego. Corregir con apuestas obligaría a cambiar el prompt y volver a pasar todos los modelos, así que he hecho otra cosa: quitar los casos que dependen de eso.
+
+## La versión 1.3: fuera los casos dudosos
+
+He vuelto a comprobar las 800 respuestas de la v1 con Monte Carlo cambiando los supuestos: otro muestreo independiente, el resto de la mano con apuestas (los dos extremos) y manos que pagan 0,6 o 1,4 veces las piedras. En 645 la respuesta aguanta en todos los escenarios. En las otras 155 cambia, casi siempre por las apuestas, y sobre todo a 36-36 y 35-25: dependen de cómo se juegue el resto de la mano, que es justo lo que el benchmark fija por convención. Así que la 1.3 las quita.
+
+No he vuelto a pasar ningún modelo: son las mismas respuestas puntuadas sobre los 645 casos. Todos suben alrededor de una décima de habilidad (Astra de −0,10 a −0,04, Haiku de −0,60 a −0,45) y el orden casi no se mueve. Ninguno llega a la regla de las cartas. Las 800 de la 1.2 siguen publicadas para comparar.
 
 ## Validación del benchmark
 
@@ -215,7 +223,7 @@ Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 
 
 ## Lo que falta
 
-Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,52 de habilidad y quedan por debajo de no querer nunca leyendo al rival (45 % y 40 %). Faltan la v1 de GPT-6 Sol, la v2 de GPT-6.3 Astra y Kimi K3.1 Pro. Iré actualizando esto con cada resultado.
+Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,40 de habilidad en la 1.3 y quedan por debajo de no querer nunca leyendo al rival (47 % y 44 %). Faltan la v1 de GPT-6 Sol, la v2 de GPT-6.3 Astra y Kimi K3.1 Pro. Iré actualizando esto con cada resultado.
 
 ## Enlaces
 
