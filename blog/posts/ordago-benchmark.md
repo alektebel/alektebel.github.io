@@ -173,7 +173,7 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 | DeepSeek V4.1 Flash (sin razonamiento) | −4,80 | 14,9 | 3 % |
 | *solo sus cartas* | *0* | *0,6* | *63 %* |
 
-Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento, pensando unos 17.000 tokens por respuesta, es el que mejor sale y el que menos regala, pero tampoco llega a la regla de las cartas. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
+Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento, pensando unos 13.000 tokens de media por respuesta, es el que mejor sale y el que menos regala, pero tampoco llega a la regla de las cartas. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
 **Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 70 % y el mejor modelo, GPT-6.3 Astra, el 71 %, pero cuando falla la regla pierde menos: ningún modelo le saca habilidad positiva. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 78 %, Fable un 66 % y Opus un 59 %. Sonnet se queda en un 53 %: su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 54 % y el 91 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
@@ -210,6 +210,14 @@ Una pega que salió mirando un caso: en el benchmark, si no quieres un órdago, 
 Así que he vuelto a corregir las respuestas con un modelo en el que cada lance que queda se puede apostar a órdago. Cada jugador echa o quiere si su probabilidad de ganar el lance pasa de un umbral, y los umbrales se ajustan hasta que cada equipo responde lo mejor posible al otro. No sale un equilibrio exacto, así que doy los dos extremos. En la v1 cambia la respuesta correcta en 60 de 800 casos, casi todos a 36-36, donde pasa a convenir no querer y apostar luego. Ningún modelo llega a la regla de las cartas en ninguno de los dos extremos, pero en la v2 los que quieren mucho regalan bastantes más puntos (Opus pasa de 2,9 a 5–6 por órdago).
 
 Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres veces cada uno, con un prompt que dice que se sigue apostando. Aciertan 9 de 30, frente a 7 de 30 con el prompt de siempre. Siguen razonando «si no quiero, se quedan en 38», sin contar con que tú también puedes apostar luego. Corregir con apuestas obligaría a cambiar el prompt y volver a pasar todos los modelos, así que he hecho otra cosa: quitar los casos que dependen de eso.
+
+## ¿Aprenden del rival?
+
+En la v2 el rival aprende de ti, así que la pregunta natural es si tú aprendes de él. He mirado cuánto regala cada modelo en los diez primeros órdagos de cada sesión y en los diez últimos. La regla de las cartas, que no aprende, regala lo mismo al principio que al final, así que si un modelo mejora es mérito suyo y no porque el rival se lo ponga más fácil.
+
+Solo aprenden de verdad dos. Sonnet empieza no queriendo nada y regala 3,7 puntos por órdago; el rival se pone a farolearle, Sonnet lo pilla y baja a 1,3. DeepSeek con razonamiento pasa de 1,8 a 0,7, casi la regla de las cartas. Los demás no se mueven: Opus, Mistral y Qwen 3.8 regalan al final lo mismo que al principio.
+
+¿Y por qué DeepSeek sale tan bien? Razona mucho: unos 10.000 tokens por decisión de mediana, frente a 700–1.400 de los Claude. Cada modelo corre con lo que le da su vía, así que no es una comparación con el mismo presupuesto. Pero tampoco es solo eso: los Qwen razonan casi lo mismo (unos 6.000) y quedan muy abajo.
 
 ## La versión 1.3: fuera los casos dudosos
 
