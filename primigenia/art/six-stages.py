@@ -222,15 +222,105 @@ def strand(p, col, amp=11, turn=74, cls='line', w=1.8):
     return (f'<g class="{cls}" fill="none" stroke-linecap="round"><path d="{smooth(a, False)}{smooth(b, False)}" stroke="{NIGHT}" stroke-opacity=".45" stroke-width="{w*3:.1f}"/><path d="{rungs}" stroke="{col}" stroke-width="{w*.8:.1f}" stroke-opacity=".6" class="rungs"/>'
             f'<path d="{smooth(a, False)}" stroke="{BONE}" stroke-width="{w}"/><path d="{smooth(b, False)}" stroke="{col}" stroke-width="{w}"/></g>')
 
+# ---------------------------------------------------------------- the same animal, posable
+# Facing right, ground at y = 0. A pose is a list of (x, y, radius) stations from tail tip to skull.
+FACE = HEAD
+FACE34 = [(-30, 18), (-31, -24), (-8, -47), (26, -58), (54, -52), (74, -35), (94, -40), (112, -34), (121, -10), (114, 16), (92, 37), (62, 53), (30, 56), (0, 47)]
+class Rig:
+    def __init__(s, uid, light=(.6, -.8), lit='#f2b878', shade='#6a3526', deep='#2a1512', rim='#ffe2b0', spots='#2a1512', eye=DAWN, soft=13, rw=5, far=.5, flat=None):
+        l = math.hypot(*light); s.L = (light[0] / l, light[1] / l); s.__dict__.update(uid=uid, lit=lit, shade=shade, deep=deep, rim=rim, spots=spots, eye=eye, soft=soft, rw=rw, far=far, flat=flat); s.defs = ''; s.out = ''; s.k = 0; s.rnd = random.Random(uid)
+    def add(s, x): s.out += '' if s.flat else x
+    def part(s, P, extra='', lit=None, shade=None, soft=None, rw=None, far=False, rim=None, fade=None):
+        d = smooth(P); s.k += 1
+        if s.flat: s.out += f'<path d="{d}" fill="{s.flat}"/>'; return
+        lit, shade = lit or s.lit, shade or s.shade; soft = s.soft if soft is None else soft; rw = s.rw if rw is None else rw
+        if far: lit, shade = mix(lit, s.deep, s.far), mix(shade, s.deep, s.far); rw *= .7
+        i = f'{s.uid}{s.k}'; s.defs += f'<clipPath id="{i}"><path d="{d}"/></clipPath>'; lx, ly = s.L
+        mk = ''
+        if fade:
+            x0, y0, x1, y1 = fade; s.defs += f'<linearGradient id="{i}f" gradientUnits="userSpaceOnUse" x1="{n(x0)}" y1="{n(y0)}" x2="{n(x1)}" y2="{n(y1)}"><stop offset=".25" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="{i}m" maskUnits="userSpaceOnUse" x="-700" y="-900" width="1400" height="1000"><path d="M-700 -900H700V100H-700Z" fill="url(#{i}f)"/></mask>'; mk = f' mask="url(#{i}m)"'
+        s.out += (f'<g{mk}><g clip-path="url(#{i})"><path d="{d}" fill="{shade}"/><path d="{d}" fill="{lit}" transform="translate({n(lx*soft)} {n(ly*soft)})"/>{extra}'
+                  f'<path d="{d}{smooth([(x-lx*rw, y-ly*rw) for x, y in P])}" fill="{rim or s.rim}" fill-rule="evenodd"/></g></g>')
+    # ---- along the body
+    def at(s, body, t, v=0):
+        """Point at t (0 tail .. 1 skull) and v (-1 belly edge .. 1 back edge), with the direction of travel."""
+        d = dense(body, 12); q = t * (len(d) - 2); i = int(q); f = q - i; a, b = d[i], d[i + 1]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
+        x, y, r = (a[j] + (b[j] - a[j]) * f for j in (0, 1, 2)); return x + dy / l * r * v, y - dx / l * r * v, math.atan2(dy, dx), r
+    def spot(s, x, y, a, l): return f'M{n(x)} {n(y)}l{n(math.cos(a)*l)} {n(math.sin(a)*l)}'
+    def coat(s, body, t0=.1, t1=.98, rows=(.72, .36, 0, -.3), step=.032, hold=None, w=12):
+        o = ['', '']
+        for j, v in enumerate(rows):
+            t = t0 + j * step / 2
+            while t < t1:
+                x, y, a, r = s.at(body, t, v + s.rnd.uniform(-.09, .09))
+                if not (hold and hold[0] < t < hold[1] and hold[2] < v < hold[3]) and not (j == len(rows) - 1 and s.rnd.random() < .4): o[j % 2] += s.spot(x, y, a + s.rnd.uniform(-.5, .5), s.rnd.uniform(2, 9) * min(1, r / 34))
+                t += step * s.rnd.uniform(.85, 1.25)
+        return ''.join(f'<path d="{p}" stroke="{s.spots}" stroke-width="{w - 3*i}" stroke-linecap="round" fill="none"/>' for i, p in enumerate(o))
+    def rings(s, body, t, v, size, ring=None, core=None):
+        x, y, a, r = s.at(body, t, v); return signature(x, y, size, 1, a, ring or s.spots, core or s.eye)
+    def belly(s, body, t0, t1, v=-.8, w=34, op=.4, col=BONE): return f'<path d="{smooth([s.at(body, t0 + (t1 - t0) * i / 9, v)[:2] for i in range(10)], False)}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{w}" stroke-linecap="round"/>'
+    def spike(s, x, y, a, h, w=12, tip=None):
+        """A banded spine growing from (x, y) towards angle a."""
+        ux, uy = math.cos(a), math.sin(a); P = lambda t, q: (x + ux * h * t - uy * w * (1 - t) * q, y + uy * h * t + ux * w * (1 - t) * q)
+        if s.flat: s.out += f'<path d="{pts([P(0,1), P(1,0), P(0,-1)])}" fill="{s.flat}"/>'; return
+        s.out += f'<path d="{pts([P(-.1,1), P(1,0), P(-.1,-1)])}" fill="{BONE}"/><path d="{pts([P(-.1,1), P(.26,1), P(.26,-1), P(-.1,-1)])}{pts([P(.5,1), P(.74,1), P(.74,-1), P(.5,-1)])}" fill="{INK}"/>' + (f'<path d="{pts([P(.7,1), P(1,0), P(.7,-1)])}" fill="{tip}"/>' if tip else '')
+    def spines(s, body, ts, hs, lean=.35, v=.9, w=12, tip=None):
+        for t, h in zip(ts, hs): x, y, a, _ = s.at(body, t, v); s.spike(x, y, a - math.pi / 2 - lean, h, w, tip)
+    # ---- limbs
+    def limb(s, st, far=False, marks=True, skip=.3, w=10):
+        ex = ''
+        if marks:
+            d = dense(st, 4)
+            for i in range(int(len(d) * skip), len(d) - 3, 2):
+                a, b = d[i], d[i + 1]; an = math.atan2(b[1] - a[1], b[0] - a[0]); q = s.rnd.uniform(-.5, .5) * a[2]; ex += s.spot(a[0] - math.sin(an) * q, a[1] + math.cos(an) * q, an + .5, a[2] * .22)
+            ex = f'<path d="{ex}" stroke="{mix(s.spots, s.deep, .4) if far else s.spots}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
+        a, b = st[0], st[1]; l = math.hypot(b[0] - a[0], b[1] - a[1]) or 1; q = max(l, b[2]) * 1.25
+        s.part(tube(st), ex, soft=s.soft * .7, far=far, fade=None if far else (a[0], a[1], a[0] + (b[0] - a[0]) / l * q, a[1] + (b[1] - a[1]) / l * q))
+    def claw(s, x, y, a, l, w=5): ux, uy = math.cos(a), math.sin(a); s.out += f'<path d="M{n(x-uy*w)} {n(y+ux*w)}Q{n(x+ux*l*.7-uy*w)} {n(y+uy*l*.7+ux*w*.2)} {n(x+ux*l-uy*-l*.25)} {n(y+uy*l+ux*l*.25)}Q{n(x+ux*l*.4+uy*w)} {n(y+uy*l*.4-ux*w)} {n(x+uy*w)} {n(y-ux*w)}Z" fill="{s.flat or s.deep}"/>'
+    def foot(s, x, y=0, far=False, k=1.0, face=1):
+        P = [(x - face * u * k, y + (v - 29) * k) for u, v in ((18, 4), (20, 18), (10, 29), (-40, 30), (-80, 29), (-88, 18), (-64, 5), (-30, -6), (-6, -14))]
+        s.part(P, soft=5, rw=3, far=far)
+        for q in (0, 1, 2): s.claw(x + face * (84 - q * 22) * k, y - (12 - q * 2) * k, 0 if face > 0 else math.pi, 24 * k, 5.5 * k)
+    def grip(s, x, y, a, far=False, k=1.0):
+        """Three clawed toes closed round a shaft that crosses the palm at angle a."""
+        ux, uy = math.cos(a), math.sin(a)
+        for q in (-1, 0, 1):
+            cx, cy = x + ux * q * 13 * k, y + uy * q * 13 * k
+            s.part(tube([(cx + uy * 14 * k, cy - ux * 14 * k, 7 * k), (cx, cy, 8 * k), (cx - uy * 13 * k, cy + ux * 13 * k, 6 * k)]), soft=3, rw=2.4, far=far)
+            s.claw(cx - uy * 17 * k, cy + ux * 17 * k, a + math.pi * .62, 15 * k, 4 * k)
+    # ---- heads
+    def head(s, x, y, a=0, k=1.0, squash=1.0, blink=True):
+        ca, sa = math.cos(a) * k, math.sin(a) * k; hp = lambda u, v: (x + u * squash * ca - v * sa, y + u * squash * sa + v * ca); s.hp = hp
+        st = ''.join(s.spot(*hp(u, v), a + .9, 13 * k) for u, v in ((-2, -24), (14, -34), (4, 0), (20, 14), (-14, 12), (31, -38))); m = [hp(130, -14), hp(98, -2), hp(58, 21)]
+        s.part([hp(u, v) for u, v in FACE], f'<path d="{st}" stroke="{s.spots}" stroke-width="{n(8*k)}" stroke-linecap="round"/><path d="M{n(m[0][0])} {n(m[0][1])}Q{n(m[1][0])} {n(m[1][1])} {n(m[2][0])} {n(m[2][1])}" fill="none" stroke="{s.deep}" stroke-width="{n(4.5*k)}" stroke-linecap="round"/>', soft=11 * k)
+        nx, ny = hp(116, -38); s.add(f'<ellipse cx="{n(nx)}" cy="{n(ny)}" rx="{n(9*k)}" ry="{n(6.5*k)}" fill="{INK}"/>'); s.eyeball(*hp(56, -20), k, 1, blink)
+    def eyeball(s, x, y, k, w=1.0, blink=True): s.add(f'<g{" class=" + chr(34) + "blink" + chr(34) if blink else ""}><ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(18*k*w)}" ry="{n(16*k)}" fill="{INK}"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(12.5*k*w)}" ry="{n(12.5*k)}" fill="{s.eye}"/><ellipse cx="{n(x+k)}" cy="{n(y)}" rx="{n(3.4*k*w)}" ry="{n(10.6*k)}" fill="{INK}"/><circle cx="{n(x+4*k*w)}" cy="{n(y-4*k)}" r="{n(3.2*k)}" fill="#fff"/></g>')
+    def head34(s, x, y, k=1.0, a=0):
+        """Three quarters from the front: the muzzle comes towards us, the far eye shows at the edge."""
+        ca, sa = math.cos(a) * k, math.sin(a) * k; hp = lambda u, v: (x + u * ca - v * sa, y + u * sa + v * ca); s.hp = hp
+        st = ''.join(s.spot(*hp(u, v), a + 1.0, 13 * k) for u, v in ((-18, -20), (0, -36), (-10, 0), (4, 12), (-20, 16), (18, -48), (12, 30)))
+        q = hp(70, -44); s.part([(q[0] + 19 * k * math.cos(i), q[1] + 17 * k * math.sin(i)) for i in [j * .785 for j in range(8)]], soft=4, rw=4); s.eyeball(*hp(76, -45), k * .72, .7)
+        s.part([hp(u, v) for u, v in FACE34], f'<path d="{st}" stroke="{s.spots}" stroke-width="{n(9*k)}" stroke-linecap="round"/><path d="{smooth([hp(u, v) for u, v in ((40, 60), (60, 30), (90, 10), (126, -2), (126, 40), (80, 66))])}" fill="{mix(s.lit, BONE, .35)}"/><path d="M{n(hp(122,2)[0])} {n(hp(122,2)[1])}Q{n(hp(92,12)[0])} {n(hp(92,12)[1])} {n(hp(50,27)[0])} {n(hp(50,27)[1])}" fill="none" stroke="{s.deep}" stroke-width="{n(5*k)}" stroke-linecap="round"/>', soft=10 * k)
+        q = hp(102, -33); s.add(f'<ellipse cx="{n(q[0])}" cy="{n(q[1])}" rx="{n(14*k)}" ry="{n(9*k)}" fill="{INK}"/>'); s.eyeball(*hp(40, -20), k * 1.05)
+    def put(s, x, y, k, more=''): return f'<g transform="translate({n(x)} {n(y)}) scale({k})"{more}>{s.out}</g>'
+
+# half risen on the haunches, one forelimb still on the ground
+RISING = [(-400, -40, 6), (-330, -34, 13), (-255, -60, 24), (-175, -118, 42), (-100, -176, 60), (-20, -232, 66), (60, -300, 62), (122, -366, 52), (164, -430, 40), (190, -494, 31), (222, -548, 27), (262, -584, 27)]
+# reared up: hips over the feet, tail as the third leg
+UPRIGHT = [(-336, -14, 7), (-272, -17, 15), (-205, -44, 25), (-140, -100, 39), (-75, -172, 57), (-20, -246, 71), (28, -322, 70), (62, -398, 59), (84, -462, 45), (96, -522, 33), (112, -580, 28), (142, -628, 27)]
+HAUNCH = [(-34, -270, 26), (-20, -228, 60), (22, -170, 54), (54, -122, 36), (44, -86, 23), (2, -58, 17), (-14, -42, 15), (2, -18, 14)]
+def shift(st, dx, dy=0): return [(x + dx, y + dy, r) for x, y, r in st]
+
 OUT = {}
-def panel(name, defs, body, motion=''):
+def panel(name, defs, body, motion='', m=False):
+    vw, vh = (800, 860) if m else (W, H); name += '-m' if m else ''
     css = ('.blink{animation:b 7s infinite;transform-box:fill-box;transform-origin:center}@keyframes b{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}'
            '.twinkle{animation:t 6s ease-in-out infinite alternate}@keyframes t{from{opacity:.95}to{opacity:.35}}' + motion + '@media (prefers-reduced-motion:reduce){*{animation:none!important}}')
-    OUT[name] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"><style>{css}</style><defs>{defs}</defs>{body}</svg>\n'
+    OUT[name] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw} {vh}" width="{vw}" height="{vh}" preserveAspectRatio="xMidYMid slice"><style>{css}</style><defs>{defs}</defs>{body}</svg>\n'
 def rect(fill, y=0, h=H, op=1): return f'<rect y="{y}" width="{W}" height="{h}" fill="{fill}"' + (f' fill-opacity="{op}"' if op != 1 else '') + '/>'
 
 # ================================================================ 1 cell
-def cell():
+def cell(m=False):
     r = random.Random(4); ac = '#63c9b4'
     d = grad('s', [(0, '#2c7f7d'), (.45, '#14494d'), (1, '#071517')]) + glow('g', '#bff3df', .55) + grad('ray', [(0, '#d8fff0', .3), (1, '#d8fff0', 0)])
     b = rect('url(#s)') + '<ellipse cx="1330" cy="-20" rx="760" ry="460" fill="url(#g)"/>'
@@ -278,10 +368,10 @@ def cell():
     for x, h in ((40, 330), (92, 250), (150, 170), (1470, 220), (1524, 320), (1580, 390)):
         p = [(x + 16 * math.sin(i * 1.1 + x), 720 - h * i / 6, 15 - i * 2) for i in range(7)]; w += smooth(tube(p))
     b += f'<path d="{w}" fill="#041012"/><path d="{smooth([(-40,560),(120,600),(330,640),(600,676),(900,690),(1200,676),(1440,630),(1660,560),(1700,820),(-60,820)])}" fill="#050f10"/>'
-    panel('cell', d, b, '.swim{animation:s 9s ease-in-out infinite alternate}@keyframes s{from{transform:translateY(-5px)}to{transform:translateY(6px)}}.rise{animation:r 11s ease-in-out infinite alternate}@keyframes r{to{transform:translateY(-26px)}}')
+    panel('cell', d, zoom(m, 448, b), '.swim{animation:s 9s ease-in-out infinite alternate}@keyframes s{from{transform:translateY(-5px)}to{transform:translateY(6px)}}.rise{animation:r 11s ease-in-out infinite alternate}@keyframes r{to{transform:translateY(-26px)}}', m)
 
 # ================================================================ 2 creature
-def creature():
+def creature(m=False):
     d = grad('s', [(0, '#6ea6bf'), (.45, '#bcd6cf'), (.7, '#f1e7c4')]) + glow('g', '#fff3cf', .95) + grad('v1c', [(0, '#a79a80'), (1, '#7d8468')])
     pd, p = place('v1', '#e6d6ac', '#6d6f63', '#4b4f42', '#9fa990'); d += pd
     f = lambda x: 520 + 40 * math.sin(x / 330 + 2.2) + x * .012 + 74 * (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (x - 900) / 260)))
@@ -293,59 +383,15 @@ def creature():
     b += blades(0, '#a8dc68', 11, 150, (12, 30), slope=lambda x: f(x) + 6) + blades(0, '#4d8a2e', 12, 170, (14, 38), slope=lambda x: f(x) + 44)
     # river from the pass
     b += '<path d="M1092 520C1150 540 1170 552 1150 572S1030 620 1120 720L1400 720C1240 650 1290 610 1290 584S1200 548 1112 520Z" fill="#cfe5dc"/><path d="M1190 560q30 8 40 22M1200 596q-50 16 -60 36M1220 620q-20 20 4 40" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" class="twinkle"/>'
+    if m: b = f'<g transform="translate(-175 0)">{b}</g>' + ''
     g = 604
     b += f'<path d="{smooth([(250,g-6),(420,g-20),(640,g-18),(800,g-8),(860,g+2),(700,g+14),(420,g+20),(240,g+12)])}" fill="#1f4417" fill-opacity=".75"/>'
     # the shell it came from
-    b += f'<g transform="translate(1000 {g-6})"><path d="M-46 0C-50 -34 -36 -48 -30 -52L-22 -38L-10 -56L2 -36L16 -52L24 -34L38 -42C46 -22 44 -8 38 0Q0 12 -46 0Z" fill="{BONE}"/><path d="M-46 0C-50 -34 -36 -48 -30 -52L-26 -45C-32 -20 -20 0 6 6Q-20 8 -46 0Z" fill="#b7a884"/><path d="M-14 -22l6 5M8 -14l7 -3M22 -24l3 6" stroke="#3a2618" stroke-width="6" stroke-linecap="round"/></g>'
+    b += f'<g transform="translate({404 if m else 1000} {g-6})"><path d="M-46 0C-50 -34 -36 -48 -30 -52L-22 -38L-10 -56L2 -36L16 -52L24 -34L38 -42C46 -22 44 -8 38 0Q0 12 -46 0Z" fill="{BONE}"/><path d="M-46 0C-50 -34 -36 -48 -30 -52L-26 -45C-32 -20 -20 0 6 6Q-20 8 -46 0Z" fill="#b7a884"/><path d="M-14 -22l6 5M8 -14l7 -3M22 -24l3 6" stroke="#3a2618" stroke-width="6" stroke-linecap="round"/></g>'
     q = beast('b', 636, g, 330, -.32, .12, 34, light='#f6dfae', dark='#b98a55', far=.35); d += q[0]; b += q[1]
     b += blades(0, '#2c5a1c', 13, 60, (20, 44), 330, 900, slope=lambda x: g + 18)
     b += f'<path d="{hill(lambda x: 664 + 14*math.sin(x/150+.6))}" fill="#12250d"/>' + blades(0, '#12250d', 14, 260, (26, 92), slope=lambda x: 676 + 14*math.sin(x/150+.6))
-    panel('creature', d, b)
-
-# ================================================================ 3 band
-def band():
-    d = grad('s', [(0, '#0b1020'), (.5, '#231b30'), (.8, '#4a2530')]) + glow('g', '#ff8a4a', .95) + glow('m', '#cfd8ff', .4) + grad('v1c', [(0, '#2b2536'), (1, '#40232a')])
-    pd, p = place('v1', '#6f5a6e', '#1a1624', '#0e0c16', '#241d2e'); d += pd
-    b = rect('url(#s)') + stars(8, 130, 330) + '<circle cx="1390" cy="84" r="190" fill="url(#m)"/><circle cx="1390" cy="84" r="33" fill="#efe8d8"/><circle cx="1378" cy="76" r="30" fill="#231b30" fill-opacity=".25"/>' + p
-    b += canopy(430, '#1d1420', 5, 16, 32) + canopy(456, '#160f17', 6, 22, 42)
-    b += f'<path d="{hill(lambda x: 500 + 10*math.sin(x/200))}" fill="#3a1c1a"/><ellipse cx="1100" cy="560" rx="620" ry="250" fill="url(#g)"/>'
-    # rib huts: the bones of something big, hides stretched over them, the mark painted on
-    def hut(x, y, s, hide, lit, mark):
-        o = f'<g transform="translate({x} {y}) scale({s})"><path d="M-150 0C-140 -120 -70 -190 0 -196C70 -190 140 -120 150 0Z" fill="{hide}"/><path d="M20 -196C70 -190 140 -120 150 0L92 0C92 -90 60 -160 20 -196Z" fill="{lit}"/>'
-        o += ''.join(f'<path d="M{a} 6C{a*.94:.0f} -110 {a*.5:.0f} -190 {a*.06-8:.0f} -226" fill="none" stroke="{BONE}" stroke-opacity="{q}" stroke-width="9" stroke-linecap="round"/>' for a, q in ((-150, .4), (-92, .5), (-34, .55), (92, .85), (150, .9)))
-        o += '<path d="M10 0C10 -60 30 -92 48 -94C70 -90 82 -50 82 0Z" fill="#120a0c"/>' + (signature(-46, -92, 30, 1, .1, INK, EMBER) if mark else '')
-        return o + '</g>'
-    b += hut(520, 512, .72, '#4b2a26', '#7a3c2c', False) + hut(236, 540, 1.16, '#5a2f28', '#a9512f', True) + hut(1400, 530, .95, '#4b2a26', '#6d382c', False)
-    b += f'<path d="{hill(lambda x: 530 + 12*math.sin(x/240+1))}" fill="#4d231c"/><ellipse cx="1100" cy="578" rx="330" ry="44" fill="#ff9a55" fill-opacity=".45"/>'
-    warm = dict(light='#e9a566', dark='#5c2e22', deep='#2a1512', spots='#2a1512', rim='#ffd9a0')
-    for u, x, g, s, nk in ():
-        q = beast(u, x, g, s, nk, far=.6, spines=4, sign=False, **warm); d += q[0]; b += q[1]
-    # those across the fire, facing back
-    for u, x, g, s, nk in (('r', -1310, 560, 116, -.75), ('t', -1452, 592, 158, .05), ('q', -1262, 618, 84, .2)):
-        q = beast(u, 0, g, s, nk, far=.6, spines=4, sign=False, **warm); d += q[0]; b += f'<g transform="translate({-x} 0) scale(-1 1)">{q[1]}</g>'
-    # fire
-    b += '<g class="fire"><path d="M1040 590C1010 530 1052 500 1058 456C1082 480 1086 500 1084 516C1104 480 1096 430 1118 396C1120 446 1160 470 1152 516C1164 506 1168 494 1168 484C1192 530 1176 570 1158 590Z" fill="#e5482f"/><path d="M1058 590C1046 552 1072 536 1076 506C1092 524 1094 536 1094 546C1108 520 1106 490 1118 466C1122 500 1144 520 1138 548C1144 544 1148 538 1150 532C1156 558 1150 578 1140 590Z" fill="#f79a4b"/><path d="M1078 590C1074 566 1092 558 1096 536C1104 552 1112 540 1114 524C1126 550 1134 570 1122 590Z" fill="#fff0c4"/></g>'
-    b += '<path d="M1022 588L1176 604M1030 606L1180 586M1060 612L1150 578" stroke="#1d0d0b" stroke-width="15" stroke-linecap="round"/><g fill="#5b3a34">' + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="17" ry="11"/>' for x, y in ((1004, 604), (1036, 618), (1074, 625), (1116, 625), (1156, 618), (1194, 604))) + '</g>'
-    b += '<path class="twinkle" d="M1090 380h0M1132 350h0M1078 316h0M1146 300h0M1122 262h0M1160 410h0M1050 420h0" stroke="#ffb066" stroke-width="5.5" stroke-linecap="round"/>'
-    # the chief: same body, now with a mantle of feathers and a staff
-    def regalia(c):
-        o = ''
-        for i, q in enumerate(range(37, 62, 3)):
-            a, e = c['dn'][q], c['dn'][q + 1]; dx, dy = e[0] - a[0], e[1] - a[1]; l = math.hypot(dx, dy); nx, ny = -dy / l, dx / l
-            if ny < 0: nx, ny = -nx, -ny
-            tx, ty = a[0] - nx * a[2] * .9, a[1] - ny * a[2] * .9; ex, ey = tx + nx * a[2] * 1.7 + 26, ty + ny * a[2] * 1.7 + 14
-            o += f'<path d="M{n(tx-9)} {n(ty)}Q{n((tx+ex)/2-20)} {n((ty+ey)/2)} {n(ex)} {n(ey)}Q{n((tx+ex)/2+22)} {n((ty+ey)/2-8)} {n(tx+11)} {n(ty)}Z" fill="{(EMBER, "#8c2a20", BONE)[i % 3]}"/>'
-        hp = c['hp']
-        for i, (u, v, L) in enumerate(((-6, -34, 70), (8, -42, 92), (24, -48, 78))):   # crest
-            x, y = hp(u, v); ex, ey = hp(u - L * .85, v - L); mx, my = hp(u - L * .15, v - L * .75)
-            o += f'<path d="M{n(x)} {n(y)}Q{n(mx)} {n(my)} {n(ex)} {n(ey)}Q{n(mx+16)} {n(my+16)} {n(x+9)} {n(y+4)}Z" fill="{(EMBER, BONE, EMBER)[i]}"/>'
-        a, e = hp(36, -30), hp(66, 16); return o + f'<path d="M{n(a[0])} {n(a[1])}L{n(e[0])} {n(e[1])}" stroke="{EMBER}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15"/>'
-    g = 622
-    b += f'<path d="{smooth([(330,g-4),(520,g-16),(800,g-10),(900,g),(760,g+14),(500,g+18),(330,g+12)])}" fill="#1a0b0a" fill-opacity=".8"/>'
-    q = beast('b', 650, g, 270, .3, -.1, -14, light='#f2b878', dark='#6a3526', deep='#2a1512', spots='#2a1512', rim='#ffe2b0', far=.5, spines=5, wear=regalia); d += q[0]; b += q[1]
-    b += f'<g><path d="M954 {g+4}L966 208" stroke="#2a1512" stroke-width="10" stroke-linecap="round"/><path d="M957 {g}L969 208" stroke="#d98650" stroke-width="3"/><path d="M966 202C940 190 936 154 962 136C954 166 978 166 972 136C1000 154 994 190 966 202Z" fill="{BONE}"/><path d="M964 214L1052 222Q1046 262 1056 300L1034 292L1022 312L1004 294L986 308L963 300Z" fill="#c98a5a"/><path d="M1030 220L1052 222Q1046 262 1056 300L1034 292Z" fill="#f0b878"/>' + signature(1008, 256, 18, 1, .06, None, "#7a1f16") + '</g>'
-    b += f'<path d="{hill(lambda x: 654 + 12*math.sin(x/170))}" fill="#120808"/>' + blades(0, '#120808', 15, 200, (16, 60), slope=lambda x: 664 + 12*math.sin(x/170))
-    panel('band', d, b, '.fire{animation:f 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes f{from{transform:scale(1)}to{transform:scale(.97,1.05)}}')
+    panel('creature', d, zoom(m, 345, b), '', m)
 
 # ================================================================ 4 realm
 def spine_tower(x, y, w, h, stone, lit, band, win='#ffd58a'):
@@ -364,160 +410,247 @@ def houses(x0, x1, y, seed, wall, lit, roof, win, s=1):
         for i in range(r.randint(1, 3)): e += f'M{n(x+w*r.uniform(.2,.75))} {n(q-h*r.uniform(.25,.75))}v{n(5*s)}'
         x += w * r.uniform(.86, 1.05)
     return f'<path d="{a}" fill="{wall}"/><path d="{b}" fill="{lit}"/><path d="{c}" fill="{roof}"/><path d="{e}" stroke="{win}" stroke-width="{4*s:.1f}" stroke-linecap="round"/>'
-def realm():
-    gold = '#f0b45a'
-    d = grad('s', [(0, '#7a6a86'), (.35, '#d99a76'), (.62, '#f9d694')]) + glow('g', '#fff0bd', .95) + grad('v1c', [(0, '#b98a66'), (1, '#8d6a52')])
-    pd, p = place('v1', '#f2cd90', '#6e4f4a', '#4d3533', '#c49a78'); d += pd
-    b = rect('url(#s)') + '<circle cx="1330" cy="120" r="420" fill="url(#g)"/><circle cx="1330" cy="120" r="44" fill="#fff8dd"/>'
-    b += ''.join(f'<path d="{smooth([(x-w,y),(x-w*.4,y-9),(x+w*.5,y-7),(x+w,y),(x,y+4)])}" fill="#ffe9c0" fill-opacity=".6"/>' for x, y, w in ((300, 74, 170), (560, 50, 110), (1010, 96, 90))) + p
-    # the city grown on both walls; a bridge closes the pass
-    b += houses(-10, 330, lambda x: 300 + x * .12, 2, '#a9775a', '#f0c78c', '#6b3f38', '#5a3230', .8) + houses(20, 420, lambda x: 368 + x * .06, 3, '#9a6a52', '#eebf82', '#74433a', '#5a3230', .95)
-    b += houses(1180, 1610, lambda x: 330 - (x - 1180) * .05, 4, '#a9775a', '#f3cc94', '#6b3f38', '#5a3230', .8)
-    b += '<path d="M940 318Q1080 296 1190 318L1190 334L940 334Z" fill="#6e4a40"/><path d="M940 318Q1080 296 1190 318" stroke="#f3cc94" stroke-width="4" fill="none"/><path d="M956 334q24 -2 26 70M1012 334q-24 -2 -26 70M1012 334q26 -4 30 76M1106 334q-28 -4 -32 76M1106 334q24 -2 26 70M1172 334q-24 -2 -26 70" stroke="#6e4a40" stroke-width="7" fill="none"/>'
-    for x, y, w, h in ((1236, 440, 27, 190), (1300, 446, 32, 260), (1374, 450, 36, 310), (1450, 450, 32, 250), (1516, 446, 26, 180)): b += spine_tower(x, y, w, h, '#8a5f52', '#f3cc94', '#4a2c2c', '#5a3230')
-    b += canopy(438, '#8c7a4a', 5, 12, 24, x1=1180) + houses(1140, 1620, 456, 9, '#8d5f4d', '#eebf82', '#5d3633', '#ffe0a0')
-    # terraced fields: stripes as pattern
-    r = random.Random(6)
-    for i, y in enumerate((456, 486, 520, 560)):
-        f = lambda x, y=y, i=i: y + 14 * math.sin(x / 260 + i * 1.3) - (x > 0) * x * .012
-        b += f'<path d="{hill(f)}" fill="{("#c9a24e", "#a98f3f", "#d9ae54", "#8f7a3a")[i]}"/>'
-        st = ''.join(f'M{x} {n(f(x)+4)}l{n((x-900)*.035*(1+i*.4))} {22+i*7}' for x in range(-20, 1640, 17 + i * 5)); b += f'<path d="{st}" stroke="#5f4a2a" stroke-opacity=".45" stroke-width="{2.4+i*.5}"/>'
-        b += f'<path d="{smooth([(x, f(x)) for x in range(-40, 1700, 80)], False)}" fill="none" stroke="#ffe6ae" stroke-width="3" stroke-opacity=".7"/>'
-    b += '<path d="M1078 452C1120 480 1030 500 1086 528S1200 570 1160 610L1270 610C1290 560 1140 530 1128 504S1140 474 1098 452Z" fill="#ffeec2"/>'
-    # terrace with parapet
-    b += f'<path d="M-10 604H1010V720H-10Z" fill="#5a3a35"/><path d="M-10 604H1010V618H-10Z" fill="#e2b47c"/><path d="M1010 604l70 26V720H1010Z" fill="#c08a5e"/><path d="' + ''.join(f'M{x} {y}h{w}' for x, y, w in ((60, 640, 90), (190, 658, 130), (420, 640, 110), (610, 660, 90), (760, 640, 130), (900, 664, 70))) + '" stroke="#3d2523" stroke-width="3"/>'
-    # banners with the mark
-    def banner(x, y, h, c):
-        return f'<g><path d="M{x} {y}V{y-h}" stroke="#3a211f" stroke-width="8" stroke-linecap="round"/><circle cx="{x}" cy="{y-h-6}" r="8" fill="{gold}"/><path d="M{x} {y-h+8}h-104q-10 60 4 128l48 -22l46 26q10 -66 6 -132Z" fill="{c}"/><path d="M{x} {y-h+8}h-30q-6 62 2 116l22 12q10 -66 6 -128Z" fill="#c2563a"/>' + signature(x - 50, y - h + 62, 19, 1, 0, None, gold) + '</g>'
-    b += banner(410, 604, 330, '#8e2f2a')
-    # the ruler: mantle, collar, circlet
-    def regalia(c):
-        dn, hp = c['dn'], c['hp']; o = ''
-        def up(q, v):
-            a, e = dn[q], dn[q + 1]; dx, dy = e[0] - a[0], e[1] - a[1]; l = math.hypot(dx, dy); nx, ny = dy / l, -dx / l
-            if -nx * .4 - ny < 0: nx, ny = -nx, -ny
-            return a[0] + nx * a[2] * v, a[1] + ny * a[2] * v
-        top = [up(q, 1.05) for q in range(25, 66, 4)]; hem = [(up(q, -1)[0] + 10, up(q, -1)[1] + 26 + 9 * math.sin(q * 1.1)) for q in range(62, 24, -4)]
-        m = smooth(top + hem); o += f'<clipPath id="bM"><path d="{m}"/></clipPath><path d="{m}" fill="#8e2f2a"/><g clip-path="url(#bM)"><path d="{m}" fill="#c2563a" transform="translate(-14 -58)"/>'
-        o += ''.join(f'<path d="M{n(up(q,.7)[0])} {n(up(q,.7)[1])}Q{n(up(q,0)[0]+20)} {n(up(q,0)[1])} {n(up(q,-1)[0]+16)} {n(up(q,-1)[1]+40)}" fill="none" stroke="#6b2120" stroke-width="6" stroke-linecap="round"/>' for q in (30, 48, 56, 62))
-        o += f'<path d="{m}" fill="none" stroke="{gold}" stroke-width="16"/></g>' + signature(566, 258, 38, -1, .1, None, gold)
-        for q in (62, 66, 70): a, e = up(q, -1.1), up(q, 1.05); o += f'<path d="M{n(a[0])} {n(a[1])}Q{n((a[0]+e[0])/2-14)} {n((a[1]+e[1])/2+12)} {n(e[0])} {n(e[1])}" fill="none" stroke="{gold}" stroke-width="10" stroke-linecap="round"/>'
-        crown = [hp(u, v) for u, v in ((-10, -34), (-22, -74), (2, -56), (12, -92), (26, -62), (48, -88), (50, -45))]
-        return o + f'<path d="{pts(crown)}" fill="{gold}"/><path d="{pts(crown[3:])}" fill="#ffe3a0"/>'
-    b += f'<ellipse cx="640" cy="607" rx="250" ry="10" fill="#3a211f" fill-opacity=".7"/>'
-    q = beast('b', 690, 604, 282, .16, 0, -22, light='#f8d9a0', dark='#9a6340', deep='#4a2a20', rim='#fff3cf', far=.4, sign=False, wear=regalia); d += q[0]; b += q[1]
-    # the people below
-    for row, (col, base, off) in enumerate((('#5a3029', 606, 0), ('#2a1716', 642, 36))):
-        for i in range(8):
-            x = 1096 + i * 72 + off; y = base + (0, 12, -7, 9, 3, -9, 11, -2)[i]; s = .36
-            if i in (1, 5) and not row: b += f'<path d="M{x+44} 720V{y-64}" stroke="#2a1716" stroke-width="4.5"/><path d="M{x+44} {y-64}l32 11l-32 12Z" fill="{gold}"/>'
-            neck = smooth(tube([(x + 1, y + 4, 10), (x + 10, y + 26, 10), (x + 20, y + 62, 15), (x + 34, y + 130, 30)]))
-            b += f'<path d="{neck}" fill="{col}"/><path d="{smooth([(x - u * s, y + v * s) for u, v in HEAD])}" fill="{col}"/><path d="M{x-46} {y-15}Q{x-20} {y-15} {x} {y-17}Q{x+20} {y-2} {x+30} {y+42}" fill="none" stroke="#f0b878" stroke-width="3" stroke-linecap="round"/><circle cx="{n(x-20)}" cy="{n(y-6)}" r="3" fill="{gold}"/>'
-    b += f'<path d="{hill(lambda x: 676 + 8*math.sin(x/160) + (x > 980) * 30)}" fill="#1f1110"/>'
-    panel('realm', d, b)
+PM = 860 / 700
+def zoom(m, dx, s, dy=0): return f'<g transform="scale({PM:.4f}) translate({-dx} {dy})">{s}</g>' if m else s
+FIRE = '<path d="M-60 0C-90 -60 -48 -90 -42 -134C-18 -110 -14 -90 -16 -74C4 -110 -4 -160 18 -194C20 -144 60 -120 52 -74C64 -84 68 -96 68 -106C92 -60 76 -20 58 0Z" fill="#e5482f"/><path d="M-42 0C-54 -38 -28 -54 -24 -84C-8 -66 -6 -54 -6 -44C8 -70 6 -100 18 -124C22 -90 44 -70 38 -42C44 -46 48 -52 50 -58C56 -32 50 -12 40 0Z" fill="#f79a4b"/><path d="M-22 0C-26 -24 -8 -32 -4 -54C4 -38 12 -50 14 -66C26 -40 34 -20 22 0Z" fill="#fff0c4"/>'
 
-# ================================================================ 5 industry
-def industry():
-    cu, lamp = '#e08a4c', '#ffd27a'
-    d = grad('s', [(0, '#2b3a40'), (.5, '#7f7f6c'), (.75, '#d8a870')]) + glow('g', '#ffd9a0', .8) + glow('l', '#ffc266', .7) + grad('v1c', [(0, '#4e5450'), (1, '#4a4038')])
-    pd, p = place('v1', '#9c8f76', '#33383a', '#1f2426', '#6b6d62'); d += pd
-    b = rect('url(#s)') + rect('#2a2621', 474, 226) + '<circle cx="1390" cy="190" r="360" fill="url(#g)"/><circle cx="1390" cy="190" r="38" fill="#ffe9c4"/>'
-    smoke = ''
-    for x, y, s in ((1244, 196, .8), (1322, 130, 1), (1396, 96, 1.1), (1474, 140, .95)):
-        smoke += smooth([(x-9, y), (x-26*s, y-34), (x-70*s, y-56), (x-120*s, y-52), (x-190*s, y-84), (x-300*s, y-88), (x-210*s, y-112), (x-120*s, y-104), (x-60*s, y-92), (x-4, y-66), (x+18, y-30), (x+9, y)])
-    b += p
-    # terraces cut into the walls, lit windows in rows
+# ================================================================ 3 band: low, by torchlight
+def band(m=False):
+    X, Y, s = (285, 782, .92) if m else (744, 646, .8)
+    fx, fy = X + 440 * s, Y - 616 * s
+    d = grad('s', [(0, '#0a0d1a'), (.6, '#1d1626'), (1, '#4a2026')]) + glow('g', '#ff8a4a', .9) + grad('v1c', [(0, '#3a2830'), (1, '#4c2422')])
+    pd, p = place('v1', '#8a5a54', '#1c1420', '#0e0a14', '#2a1c28'); d += pd
+    def hut(x, y, k, mark=False, flip=1):
+        o = f'<g transform="translate({x} {y}) scale({k*flip} {k})"><path d="M-150 0L-560 34L-300 40L150 0Z" fill="#0d0607" fill-opacity=".7"/><path d="M-150 0C-140 -120 -70 -190 0 -196C70 -190 140 -120 150 0Z" fill="#43221f"/><path d="M-10 -196C70 -190 140 -120 150 0L62 0C62 -90 30 -160 -10 -196Z" fill="#c4633a"/>'
+        o += ''.join(f'<path d="M{a} 6C{a*.94:.0f} -110 {a*.5:.0f} -190 {a*.06-8:.0f} -226" fill="none" stroke="{BONE}" stroke-opacity="{q}" stroke-width="10" stroke-linecap="round"/>' for a, q in ((-150, .3), (-92, .4), (-34, .5), (92, .9), (150, 1)))
+        return o + '<path d="M-60 0C-60 -60 -40 -92 -22 -94C0 -90 12 -50 12 0Z" fill="#120a0c"/>' + (signature(8, -118, 32, 1, .5, INK, DAWN) if mark else '') + '</g>'
+    # a huge shadow of the animal on the wall behind
+    def pose(r):
+        r.limb([(-60, -210, 30), (-48, -170, 54), (6, -120, 46), (44, -84, 29), (14, -54, 18), (-26, -38, 14), (-22, -14, 12)], far=True); r.foot(-18, -6, far=True)
+        r.limb([(130, -350, 20), (148, -270, 26), (176, -190, 18), (164, -110, 12), (176, -20, 11)], far=True); r.foot(180, 0, far=True, k=.86)
+        r.spines(RISING, (.3, .39, .48, .57, .66, .75), (38, 54, 62, 58, 46, 34))
+        r.part(tube(RISING), r.belly(RISING, .3, .92) + r.coat(RISING, .1, .97, hold=(.36, .66, -.1, .7)))
+        r.limb([(-118, -190, 30), (-100, -160, 62), (-42, -112, 54), (2, -78, 34), (-28, -50, 21), (-74, -34, 15), (-70, -14, 13)]); r.foot(-66, 0)
+        r.add(r.rings(RISING, .53, .26, 46))
+    f = Rig('f', flat='#07040a'); pose(f); f.head(262, -584, .12); f.limb([(110, -350, 16), (140, -330, 27), (215, -285, 20), (270, -280, 16), (330, -330, 12), (392, -404, 11)]); f.out += '<path d="M352 -200L440 -616" stroke="#07040a" stroke-width="16"/>'
+    b = zoom(m, 470, rect('url(#s)') + stars(8, 120, 330) + f'<g transform="translate(0 78)">{p}</g>')
+    sx, sy = (X - 190 * s, Y - 66) if not m else (X - 60, Y - 80); sh = f'<g opacity=".62" transform="translate({n(sx - 150*s)} {n(sy)}) skewX(6) scale({s*.88:.2f})">{f.out}</g>'
+    if m: sh = f'<g transform="translate(470 0) scale({1/PM:.4f})">{sh}</g>'   # a shadow falls on rock, never on the sky
+    b += zoom(m, 470, f'<g transform="translate(0 78)"><g clip-path="url(#v1w)"><g transform="translate(0 -78)">{sh}</g></g></g>')
+    b += zoom(m, 470, canopy(540, '#1a0f16', 6, 18, 38))
+    fl = Y - 74
+    b += f'<path d="{hill(lambda x: fl + ((x - fx) / 520) ** 2 * 9)}" fill="#4d231c"/><ellipse cx="{n(fx-60)}" cy="{fl+66}" rx="560" ry="74" fill="#d9733d" fill-opacity=".5"/><circle cx="{n(fx)}" cy="{n(fy-40)}" r="{430 if not m else 400}" fill="url(#g)"/>'
+    H = ((70, 26, .4, 0, 1), (690, 30, .34, 0, -1)) if m else ((250, 34, .62, 1, 1), (440, 16, .36, 0, 1), (1296, 18, .4, 0, -1), (1470, 40, .66, 0, -1))
+    b += ''.join(hut(x, fl + y, k, mk, q) for x, y, k, mk, q in H)
+    if m: b += hut(560, fl + 34, .5, True, 1)
+    warm = dict(light='#e9a566', dark='#5c2e22', deep='#2a1512', spots='#2a1512', rim='#ffd9a0', far=.6, spines=4, sign=False)
+    for u, x, g, h, fc, nk in ((('p', 640, 48, 50, -1, .1), ('q', 730, 60, 62, -1, .3)) if m else (('p', 384, 48, 60, 1, .1), ('q', 1236, 50, 62, -1, .2), ('r', 1372, 62, 80, -1, -.3), ('t', 1180, 60, 42, -1, .3), ('v', 476, 44, 44, 1, .3))):
+        q = beast(u, 0, fl + g, h, nk, **warm); d += q[0]; b += f'<g transform="translate({x} 0) scale({fc} 1)">{q[1]}</g>'
+    b += f'<path d="{smooth([(X-430*s, Y-4), (X-100*s, Y-20), (X+200*s, Y-12), (X+240*s, Y+4), (X, Y+16), (X-560*s, Y+20)])}" fill="#120707" fill-opacity=".85"/>'
+    r = Rig('b', light=(.92, -.4), lit='#f2ae6c', shade='#542a24', rim='#fff0c0', soft=17, rw=7); pose(r)
+    # crest and paint, then the torch in its grip
+    r.head(262, -584, .12); hp = r.hp
+    for i, (u, v, L) in enumerate(((-14, -30, 78), (0, -40, 100), (16, -46, 84))):
+        x, y = hp(u, v); ex, ey = hp(u - L * .95, v - L * .8); mx, my = hp(u - L * .2, v - L * .75); r.out += f'<path d="M{n(x)} {n(y)}Q{n(mx)} {n(my)} {n(ex)} {n(ey)}Q{n(mx+18)} {n(my+18)} {n(x+10)} {n(y+4)}Z" fill="{(EMBER, BONE, EMBER)[i]}"/>'
+    a, e = hp(36, -30), hp(66, 16); r.out += f'<path d="M{n(a[0])} {n(a[1])}L{n(e[0])} {n(e[1])}" stroke="{EMBER}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15"/>'
+    r.out += f'<path d="M352 -200L440 -612" stroke="#2a1512" stroke-width="15" stroke-linecap="round"/><path d="M356 -202L443 -606" stroke="#f0a860" stroke-width="4" stroke-linecap="round"/><path d="M430 -566L442 -622" stroke="{BONE}" stroke-width="22"/><path d="M426 -572l22 4M429 -588l22 4M433 -604l22 4" stroke="#7a4a30" stroke-width="4"/><g class="fire" transform-origin="444 -616"><g transform="translate(442 -612) scale(.62 .6)">{FIRE}</g></g>'
+    r.limb([(110, -350, 16), (140, -330, 27), (215, -285, 20), (270, -280, 16), (330, -330, 12), (388, -396, 11)]); r.grip(397, -412, -1.36)
+    d += r.defs; b += r.put(X, Y, s)
+    b += f'<path class="twinkle" d="M{n(fx-40)} {n(fy-60)}h0M{n(fx+36)} {n(fy-30)}h0M{n(fx+60)} {n(fy+70)}h0M{n(fx-66)} {n(fy+30)}h0M{n(fx+90)} {n(fy-10)}h0" stroke="#ffb066" stroke-width="5" stroke-linecap="round"/>'
+    # near the lens: grass, out of the light
+    b += zoom(m, 470, f'<path d="{hill(lambda x: 676 + 9*math.sin(x/170))}" fill="#0c0506"/>' + blades(0, '#0c0506', 15, 190, (16, 60), slope=lambda x: 684 + 9*math.sin(x/170)) + blades(720, '#070304', 16, 26, (120, 260), 1420, 1620) + blades(720, '#070304', 17, 18, (100, 230), -20, 120))
+    if m: b += '<path d="M0 820H800V860H0Z" fill="#0c0506"/>'
+    panel('band', d, b, '.fire{animation:f 3.4s ease-in-out infinite alternate}@keyframes f{from{transform:scale(1)}to{transform:scale(.95,1.07)}}', m)
+
+# ================================================================ 4 realm: from behind, over its own valley
+def realm(m=False):
+    gold = '#f0b45a'; X, Y, s = (236, 838, .96) if m else (610, 664, .84); vx = 1086; r = random.Random(12)
+    d = grad('s', [(0, '#5d6a92'), (.3, '#c98f86'), (.58, '#ffdca0')]) + glow('g', '#fff1c4', 1) + grad('v1c', [(0, '#c08f7c'), (1, '#e0b088')]) + grad('hz', [(0, '#ffe3ae', 0), (.5, '#ffe3ae', .85), (1, '#ffe3ae', 0)]) + grad('fl', [(0, '#ffe3ae', .7), (1, '#ffe3ae', 0)])
+    pd, p = place('v1', '#f3c79a', '#94675f', '#7b524f', '#d8ab8c'); d += pd
+    b = rect('url(#s)') + f'<circle cx="{vx}" cy="318" r="430" fill="url(#g)"/><circle cx="{vx}" cy="318" r="50" fill="#fffbe6"/>'
+    b += ''.join(f'<path d="{smooth([(x-w,y),(x-w*.4,y-9),(x+w*.5,y-7),(x+w,y),(x,y+4)])}" fill="#ffe3bd" fill-opacity=".6"/>' for x, y, w in ((300, 74, 170), (980, 58, 130), (1290, 40, 150)))
+    b += f'<g transform="translate(0 8) scale(1 .88)">{p}</g>' + canopy(400, '#c79a72', 5, 8, 16, amp=5)
+    # the valley floor in perspective: a patchwork of fields running to the pass
+    b += rect('#b98f45', 404, 300); rows = [404, 418, 438, 466, 504, 556, 626, 712]; pal = ('#d9ab56', '#b3933f', '#8f8a40', '#c98f45', '#a9a14e'); hat = ''
+    P = lambda u, y: (vx + u * (y - 388), y + (y - 400) * .06 * math.sin(u * 1.7 + y * .05))
+    for j in range(len(rows) - 1):
+        y0, y1 = rows[j], rows[j + 1]; u = -34 + r.random()
+        while u < 20:
+            w = r.uniform(1.0, 2.1); a, b2, c, e = P(u, y0), P(u + w, y0), P(u + w, y1), P(u, y1)
+            if c[0] > -30 and e[0] < 1650:
+                b += f'<path d="{pts([a, b2, c, e])}" fill="{mix("#f2cf90", r.choice(pal), min(1, .3 + j * .15))}" stroke="#f7dc9c" stroke-opacity=".6" stroke-width="{n(.8+j*.35)}"/>'
+                for q in range(1, 6): t = u + w * q / 6; g, h = P(t, y0 + (y1 - y0) * .1), P(t, y1 - (y1 - y0) * .1); hat += f'M{n(g[0])} {n(g[1])}L{n(h[0])} {n(h[1])}'
+            u += w
+    b += f'<path d="{hat}" stroke="#5f4a2a" stroke-opacity=".34" stroke-width="1.8"/>'
+    riv = [(vx, 398, 3), (1110, 414, 6), (1066, 436, 9), (1130, 466, 14), (1090, 508, 21), (1010, 566, 32), (1080, 650, 52), (1190, 740, 80)]
+    b += f'<path d="{smooth(tube(riv))}" fill="#ffeec2"/><path d="{smooth([(x-q*.5, y) for x, y, q in riv], False)}" stroke="#e7b777" stroke-width="3" fill="none" stroke-opacity=".7"/>'
+    # the city, small, far below
+    for x0, x1, y, sd, k in ((1180, 1450, 470, 3, .34), (1150, 1500, 492, 4, .42), (1140, 1470, 520, 5, .52)):
+        b += houses(x0, x1, y, sd, '#a8705a', '#ffd9a0', '#7a463e', '#ffe9b0', k)
+        if sd == 3:
+            for x, w, h in ((1206, 13, 104), (1254, 15, 146), (1306, 17, 178), (1358, 15, 142), (1404, 12, 98)): b += spine_tower(x, 494, w, h, '#8d5a4e', '#ffd49a', '#4a2c2c', '#ffe9b0')
+    b += '<path d="M1132 536Q1300 560 1490 532L1490 546Q1300 576 1132 550Z" fill="#8d5a4e"/><path d="M1132 536Q1300 560 1490 532" stroke="#ffd9a0" stroke-width="3" fill="none"/>'
+    b += '<rect x="-20" y="392" width="1660" height="70" fill="url(#hz)"/><path d="M600 424q40 -9 90 0t120 0M1210 452q50 -8 120 2t150 -4M870 470q60 -8 120 0" stroke="#fff3d2" stroke-width="7" stroke-opacity=".5" fill="none" stroke-linecap="round"/>'
+    b += '<path d="M1176 236q9 -9 17 0q8 -9 17 0M1226 216q7 -7 13 0q6 -7 13 0M1150 262q6 -6 11 0q5 -6 11 0" fill="none" stroke="#5a3a3c" stroke-width="2.6" stroke-linecap="round"/>'
+    b = zoom(m, 772, b)
+    # the height it stands on, in its own shadow
+    L = [(-40, Y - 40), (X - 330 * s, Y - 26), (X - 160 * s, Y - 6), (X, Y), (X + 190 * s, Y - 4), (X + 262 * s, Y + 10)]
+    b += f'<path d="{pts(L + [(X+290*s, Y+44), (X+278*s, Y+90), (X+320*s, Y+140), (-40, Y+240)])}" fill="#3a2326"/><path d="{pts(L, False)}" fill="none" stroke="#f3bd84" stroke-width="5" stroke-linejoin="round"/><path d="M{n(X-120*s)} {Y+16}l60 6M{n(X+60*s)} {Y+20}l110 4M{n(X+150*s)} {Y+36}l60 6M{n(X-300*s)} {Y+12}l90 8" stroke="#1d1013" stroke-width="5" stroke-linecap="round"/>'
+    K = lambda *q: [(X + x * s, Y + y * s) for x, y in q]
+    b += f'<path d="{pts(K((-420, 40), (-372, -96), (-318, -168), (-286, -258), (-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 30)))}" fill="#2c1a1e"/><path d="{pts(K((-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 20), (-150, 20), (-168, -110), (-204, -190)))}" fill="#7a4a40"/><path d="{pts(K((-286, -258), (-222, -286), (-204, -190), (-250, -120), (-318, -168)))}" fill="#472b2d"/><path d="{pts(K((-318, -168), (-286, -258), (-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 16)), False)}" fill="none" stroke="#f3bd84" stroke-width="4.5" stroke-linejoin="round"/>'
+    # the animal from behind: spine down the middle, tail towards us
+    k = Rig('b', light=(.85, -.52), lit='#dca56c', shade='#6b3f35', deep='#2c1719', rim='#fff2c8', spots='#321d18', soft=-10, rw=8, far=.35); k.soft = 15
+    k.limb([(22, -470, 22), (74, -446, 27), (152, -392, 16), (196, -414, 12), (222, -442, 10)], far=False)
+    B = [(4, -140, 24), (4, -176, 62), (2, -236, 90), (-2, -310, 86), (-2, -380, 74), (4, -446, 62), (14, -506, 43), (24, -560, 32), (34, -606, 28), (50, -650, 27)]
+    T = [(4, -300, 40), (0, -232, 54), (-10, -172, 50), (-34, -118, 42), (-92, -54, 31), (-172, -18, 22), (-258, -8, 14), (-340, -20, 7)]
+    for q in (1, -1):
+        k.limb([(q * 40, -262, 30), (q * 72, -216, 60), (q * 98, -150, 48), (q * 92, -100, 28), (q * 78, -62, 18), (q * 86, -18, 16)]); fx = q * 92
+        k.part([(fx - 22, -14), (fx - 26, 8), (fx - 8, 16), (fx + 14, 16), (fx + 30, 8), (fx + 24, -14), (fx, -24)], soft=5, rw=3)
+    k.part(tube(B), k.coat(B, .12, .97, (.78, .44, -.5, -.84), .05, (.0, .62, .1, 1), 13))
+    # rings on the left flank, spines down the ridge
+    k.out += signature(-42, -346, 42, 1, -1.5, k.spots, DAWN)
+    k.limb([(-22, -472, 20), (-70, -436, 27), (-112, -350, 16), (-150, -312, 12), (-176, -300, 11)])
+    k.part([(-164, -312), (-186, -314), (-210, -300), (-214, -286), (-190, -282), (-166, -288)], soft=3, rw=3)
+    for i in (0, 1, 2): k.claw(-196 - i * 9, -290 - i * 6, 2.5, 18, 4.5)
+    k.part(tube(T), k.coat(T, .3, .96, (.5, 0, -.5), .055, None, 12), fade=(4, -300, -6, -190))
+    ridge = [(22, -276, 58), (26, -340, 66), (26, -404, 66), (28, -464, 54), (32, -520, 42), (37, -572, 32)]
+    for x, y, h in ridge: k.spike(x + 6, y, -1.02, h * 1.08, 14, gold)
+    for i, (x, y, h) in enumerate(((10, -214, 46), (-8, -156, 38), (-44, -100, 30))): k.spike(x, y, -1.15 - i * .1, h, 12)
+    for t in (.80, .85, .90): a, e = k.at(B, t, 1.08), k.at(B, t, -1.08); k.out += f'<path d="M{n(a[0])} {n(a[1])}Q{n((a[0]+e[0])/2)} {n((a[1]+e[1])/2+13)} {n(e[0])} {n(e[1])}" fill="none" stroke="{gold}" stroke-width="9" stroke-linecap="round"/>'
+    k.head(50, -650, -.06, 1, .94)
+    # the standard, in the wind
+    fl = [(232, -738), (286, -754), (344, -730), (404, -748), (462, -738), (446, -690), (464, -640), (406, -628), (346, -606), (288, -632), (232, -616)]
+    k.out += f'<path d="M226 0L232 -752" stroke="#2c1719" stroke-width="13" stroke-linecap="round"/><path d="M230 -4L236 -748" stroke="#ffd9a0" stroke-width="4"/><circle cx="232" cy="-760" r="11" fill="{gold}"/>'
+    k.out += f'<g class="wind"><path d="{smooth(fl, True, 7)}" fill="#b8402f"/><path d="{smooth([(344,-730),(404,-748),(462,-738),(446,-690),(464,-640),(406,-628),(346,-606),(362,-668)], True, 7)}" fill="#e0694a"/><path d="M286 -752q-16 60 2 118M404 -746q-18 60 2 116" stroke="#7a241f" stroke-width="5" fill="none"/>{signature(344, -676, 30, 1, 0, None, "#ffd98a")}</g>'
+    k.grip(229, -450, -1.55)
+    d += k.defs; b += k.put(X, Y, s) + blades(0, '#241418', 31, 70, (14, 46), -20, X + 230 * s, slope=lambda x: Y + 26)
+    b += f'<path d="M-40 {Y+22}Q{X*.5:.0f} {Y+30} {X} {Y+34}L{X+250*s:.0f} {Y+60}L{X+300*s:.0f} {Y+240}H-40Z" fill="#1d1013"/>'
+    panel('realm', d, b, '.wind{animation:w 5s ease-in-out infinite alternate;transform-origin:232px -680px}@keyframes w{from{transform:skewY(-2deg)}to{transform:skewY(2.5deg) scaleX(.97)}}', m)
+
+# ================================================================ 5 industry: close, against the furnace
+def industry(m=False):
+    cu, lamp = '#e08a4c', '#ffd27a'; X, Y, s = (300, 905, 1.02) if m else (640, 772, 1.04); fx, fy, fr = (640, 330, 190) if m else (1190, 318, 214)
+    d = grad('s', [(0, '#24333d'), (.55, '#6f6c62'), (1, '#c9925e')]) + glow('g', '#ff9a4a', 1) + '<radialGradient id="st"><stop offset="0" stop-color="#ffd9ae"/><stop offset=".5" stop-color="#ffd9ae" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9ae" stop-opacity="0"/></radialGradient>' + '<radialGradient id="fu"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd27a"/><stop offset=".8" stop-color="#f08a3c"/><stop offset="1" stop-color="#b8431f"/></radialGradient>' + grad('v1c', [(0, '#46504f'), (1, '#6a5a4a')])
+    pd, p = place('v1', '#7d7a68', '#37403f', '#262d2e', '#646a60'); d += pd
+    # outside, tilted: the valley at work
+    o = rect('url(#s)', -200, 1100) + f'<g transform="translate(-250 40)">{p}</g>'
     r = random.Random(5); e = ''
-    for y in range(190, 430, 26):
-        for x in list(range(20, 960, 15)) + list(range(1180, 1600, 15)):
-            if r.random() < .34: e += f'M{x+r.randint(-2,2)} {y + (x % 7)}v6'
-    b += f'<path d="{e}" stroke="{lamp}" stroke-width="4.5" stroke-opacity=".85"/><path d="{smoke}" fill="#d9cdb4" fill-opacity=".5" class="smoke"/>'
-    b += '<path d="M600 470V250H640V210H700V470ZM720 470V290H800V470ZM812 470V230H850V180H862V230H880V470Z" fill="#3a3b38"/><path d="M676 470V210H700V470ZM776 470V290H800V470ZM866 470V230H880V470Z" fill="#c99a6a"/>'
-    # viaduct and train across the pass
-    b += '<path d="M430 372H1230V390H430Z" fill="#2a2c2b"/><path d="M430 372H1230" stroke="#e6b27c" stroke-width="4"/><path d="' + ''.join(f'M{x} 390V480M{x} 440Q{x+38} 384 {x+76} 440' for x in range(470, 1220, 76)) + '" stroke="#2a2c2b" stroke-width="10" fill="none"/>'
-    b += '<g class="train"><path d="' + ''.join(f'M{x} 370V342H{x+62}V370Z' for x in range(620, 960, 68)) + 'M960 370V346H1000L1036 362V370Z" fill="#8c3b26"/><path d="' + ''.join(f'M{x+10} 352h42' for x in range(620, 960, 68)) + f'M968 354h26" stroke="{lamp}" stroke-width="7" stroke-dasharray="8 6"/></g>'
-    # five stacks, banded like the spines
-    for x, h, w in ((1244, 290, 26), (1322, 356, 30), (1396, 392, 34), (1474, 346, 30), (1544, 280, 25)):
-        at = lambda t, s: (x + s * w * (1 - t * .55), 486 - h * t)
-        b += f'<path d="{pts([at(0,-1), at(1,-1), at(1,1), at(0,1)])}" fill="#57483f"/><path d="{pts([at(0,.2), at(1,.2), at(1,1), at(0,1)])}" fill="{cu}"/>' + ''.join(f'<path d="{pts([at(t,-1), at(t+.12,-1), at(t+.12,1), at(t,1)])}" fill="{c}"/>' for t, c in ((.5, BONE), (.62, INK), (.74, BONE), (.86, INK)))
-    b += '<path d="M1130 500V420L1170 396V420L1210 396V420L1250 396V420L1290 396V420L1330 396V420L1370 396V420L1410 396V420L1450 396V420L1490 396V420L1530 396V420L1620 420V500Z" fill="#262726"/><path d="' + ''.join(f'M{x} 446v26' for x in range(1150, 1610, 24)) + f'" stroke="{lamp}" stroke-width="11" class="twinkle"/>'
-    b += rect('#2c2b27', 474, 80) + '<path d="M-20 474H1620" stroke="#c99a6a" stroke-width="3"/>' + houses(-10, 1040, 520, 12, '#22231f', '#7a5a40', '#171815', lamp, 1.1)
-    # river with the light in it
-    b += '<path d="M1040 540H1620V620H980Z" fill="#8d7657"/><path d="M1120 556h200M1240 572h250M1080 584h140M1330 590h200M1180 602h260" stroke="#ffe0a8" stroke-width="4" stroke-linecap="round" stroke-opacity=".75" class="twinkle"/>'
-    # a crane carries the mark
-    b += f'<path d="M250 610V120M286 610V120" stroke="#1c1d1b" stroke-width="9"/><path d="' + ''.join(f'M250 {y}L286 {y+36}M286 {y}L250 {y+36}' for y in range(130, 590, 36)) + '" stroke="#1c1d1b" stroke-width="4"/><path d="M150 124H620L286 78L268 60L150 124" fill="none" stroke="#1c1d1b" stroke-width="8" stroke-linejoin="round"/><path d="M150 112h64v36h-64Z" fill="#1c1d1b"/><path d="M290 122H620" stroke="#e08a4c" stroke-width="3"/><path d="M560 126V196" stroke="#1c1d1b" stroke-width="4"/>'
-    b += f'<g class="load"><path d="M560 192L494 226H626Z" fill="none" stroke="#1c1d1b" stroke-width="4"/><path d="M482 226H638V286H482Z" fill="#8c3b26"/><path d="M600 226H638V286H600Z" fill="{cu}"/>' + signature(556, 258, 23, 1, 0, None, BONE) + '</g>'
-    # gantry
-    b += '<path d="M-10 612H1180V634H-10Z" fill="#b87444"/><path d="M-10 612H1180V618H-10Z" fill="#ffd9a4"/><path d="' + ''.join(f'M{x} 634l45 60l45 -60' for x in range(-10, 1160, 90)) + 'M-10 694H1180" stroke="#241c18" stroke-width="10" fill="none"/><path d="' + ''.join(f'M{x} 624h0' for x in range(10, 1180, 45)) + '" stroke="#3a2618" stroke-width="7" stroke-linecap="round"/>'
-    b += '<path d="M600 614q60 -8 150 0" stroke="#241c18" stroke-width="5"/>'
-    def gear(c):
-        dn, hp = c['dn'], c['hp']; o = ''
-        for q in (30, 42, 62):
-            a = dn[q]; o += f'<path d="M{n(a[0]+4)} {n(a[1]-a[2]*1.02)}Q{n(a[0]+20)} {n(a[1])} {n(a[0]+6)} {n(a[1]+a[2]*1.02)}" fill="none" stroke="#2b1c16" stroke-width="15"/><path d="M{n(a[0]+1)} {n(a[1]-a[2]*.95)}Q{n(a[0]+15)} {n(a[1]-10)} {n(a[0]+8)} {n(a[1]+a[2]*.4)}" fill="none" stroke="{cu}" stroke-width="4"/>'
-        # pack: a boiler with a gauge
-        o += f'<g><rect x="424" y="120" width="112" height="72" rx="30" fill="#5c3a2b"/><rect x="424" y="120" width="112" height="34" rx="17" fill="{cu}"/><path d="M452 122v68M508 122v68" stroke="#2b1c16" stroke-width="7"/><circle cx="480" cy="156" r="17" fill="{BONE}" stroke="#2b1c16" stroke-width="5"/><path d="M480 156l8 -9" stroke="{EMBER}" stroke-width="4" stroke-linecap="round"/><path d="M430 142Q388 132 372 196" fill="none" stroke="#2b1c16" stroke-width="9"/></g>'
-        dome = smooth([hp(u, v) for u, v in ((-30, -20), (-20, -58), (12, -80), (46, -72), (66, -44), (40, -46), (4, -36))]); br = [hp(u, v) for u, v in ((-34, -14), (84, -38), (82, -47), (-34, -26))]
-        o += f'<path d="{dome}" fill="{cu}"/><path d="{pts(br)}" fill="#7a3f22"/>'; x, y = hp(40, -62); return o + f'<circle cx="{n(x)}" cy="{n(y)}" r="60" fill="url(#l)"/><circle cx="{n(x)}" cy="{n(y)}" r="12" fill="#fff3cf" stroke="#5c3a2b" stroke-width="5"/>'
-    q = beast('b', 684, 612, 288, .22, .1, 26, light='#f3cf9a', dark='#85593c', deep='#3a241a', rim='#ffeccb', far=.45, spines=0, wear=gear); d += q[0]; b += q[1]
-    b += f'<path d="M-10 688H1620V720H-10Z" fill="#12110f"/>'
-    # foreground wheel
-    def wheel(x, y, R, k):
-        o = 'M'; ps = []
-        for i in range(k):
-            for a, q in ((.0, R), (.32, R), (.42, R * 1.13), (.86, R * 1.13)): t = (i + a) / k * math.tau; ps.append((x + q * math.cos(t), y + q * math.sin(t)))
-        return f'<path d="{pts(ps)}" fill="#151412"/><circle cx="{x}" cy="{y}" r="{R*.72:.0f}" fill="none" stroke="#3a2f27" stroke-width="7"/><path d="' + ''.join(f'M{x} {y}L{n(x+R*.7*math.cos(i*math.tau/5))} {n(y+R*.7*math.sin(i*math.tau/5))}' for i in range(5)) + '" stroke="#3a2f27" stroke-width="12"/>'
-    b += wheel(1420, 730, 130, 18) + wheel(1590, 640, 74, 12)
-    panel('industry', d, b, '.train{animation:tr 16s ease-in-out infinite alternate}@keyframes tr{from{transform:translateX(-70px)}to{transform:translateX(90px)}}.load{animation:lo 7s ease-in-out infinite alternate}@keyframes lo{to{transform:translateY(8px)}}')
+    for y in range(230, 470, 24):
+        for x in range(-240, 770, 15):
+            if r.random() < .3: e += f'M{x} {y + (x % 7)}v6'
+    o += f'<path d="{e}" stroke="{lamp}" stroke-width="4.5" stroke-opacity=".85"/>'
+    st = ((420, 440, 150, 13), (352, 456, 212, 18), (268, 480, 292, 25), (162, 512, 390, 34), (24, 560, 520, 46)) if not m else ((410, 420, 150, 13), (348, 436, 206, 17), (270, 456, 280, 23), (176, 480, 360, 30), (64, 510, 450, 38))
+    for i, (x, y, h, w) in enumerate(st):
+        at = lambda t, q: (x + q * w * (1 - t * .5), y - h * t); sm = w / 30
+        o += f'<path class="smoke" d="{smooth([(x-w*.4, y-h), (x-50*sm, y-h-40*sm), (x-120*sm, y-h-64*sm), (x-230*sm, y-h-70*sm), (x-120*sm, y-h-108*sm), (x-20*sm, y-h-84*sm), (x+22*sm, y-h-34*sm), (x+w*.4, y-h)])}" fill="#d9cdb4" fill-opacity=".42"/>'
+        o += f'<path d="{pts([at(0,-1), at(1,-1), at(1,1), at(0,1)])}" fill="#3f3631"/><path d="{pts([at(0,.35), at(1,.35), at(1,1), at(0,1)])}" fill="{cu}"/>' + ''.join(f'<path d="{pts([at(t,-1), at(t+.11,-1), at(t+.11,1), at(t,1)])}" fill="{c}"/><path d="{pts([at(t,.35), at(t+.11,.35), at(t+.11,1), at(t,1)])}" fill="{c2}"/>' for t, c, c2 in ((.5, '#a39c8c', BONE), (.61, INK, '#4a3524'), (.72, '#a39c8c', BONE), (.83, INK, '#4a3524')))
+    o += f'<path d="M-300 470H900V900H-300Z" fill="#2a2823"/>' + houses(-260, 640, 500, 12, '#25231f', '#8a6240', '#171513', lamp, 1.0)
+    # crane: one long diagonal
+    o += '<path d="M330 520L640 -120M372 520L672 -120" stroke="#171614" stroke-width="10"/><path d="' + ''.join(f'M{330+i*31} {520-i*64}L{372+(i+1)*30} {520-(i+1)*64}' for i in range(10)) + '" stroke="#171614" stroke-width="5"/>'
+    b = f'<g transform="rotate(-7 400 350)">{o}</g>'
+    # the wall of the works and the furnace mouth
+    W0, H0 = (800, 860) if m else (W, H); wx = 392 if m else 742
+    b += f'<path d="M{wx} -10H{W0+10}V{H0+10}H{wx-190}Z" fill="#231713"/><path d="M{wx} -10L{wx-190} {H0+10}" stroke="{cu}" stroke-width="5" stroke-opacity=".7"/>'
+    b += f'<path d="' + ''.join(f'M{x} -10L{x-190} {H0+10}' for x in range(wx + 90, W0 + 300, 116)) + f'" stroke="#150d0b" stroke-width="16"/><path d="' + ''.join(f'M{x} {y}h0' for y in range(30, H0, 54) for x in range(int(wx + 64 - y * .22), W0 + 40, 116)) + f'" stroke="#5a3020" stroke-width="8" stroke-linecap="round"/>'
+    b += f'<circle cx="{fx}" cy="{fy}" r="{fr*2.5:.0f}" fill="url(#g)" class="glow"/><circle cx="{fx}" cy="{fy}" r="{fr+34}" fill="#1b100d"/><circle cx="{fx}" cy="{fy}" r="{fr+34}" fill="none" stroke="#6e3a22" stroke-width="6"/><circle cx="{fx}" cy="{fy}" r="{fr}" fill="url(#fu)"/><path d="' + ''.join(f'M{n(fx+(fr+18)*math.cos(i*math.tau/16))} {n(fy+(fr+18)*math.sin(i*math.tau/16))}h0' for i in range(16)) + f'" stroke="{cu}" stroke-width="13" stroke-linecap="round"/>'
+    # its mark cast into the furnace rim
+    b += f'<path d="M{fx-fr*.98:.0f} {fy-26}H{fx+fr*.98:.0f}M{fx-fr*.93:.0f} {fy+70}H{fx+fr*.93:.0f}" stroke="#7a2f18" stroke-width="13"/><path d="M{fx-54} {fy-fr*.97:.0f}V{fy+fr*.97:.0f}M{fx+54} {fy-fr*.97:.0f}V{fy+fr*.97:.0f}" stroke="#7a2f18" stroke-width="13"/>'
+    b += f'<g transform="translate({fx} {fy+fr+66})"><path d="M-104 -36H104V40H-104Z" fill="#4a241a"/><path d="M-104 -36H104" stroke="{cu}" stroke-width="6"/>{signature(0, 6, 40, 1, 0, None, "#ffc27a")}</g>'
+    steam = lambda x, y, k, o_: f'<path class="steam" d="{smooth([(x-120*k,y),(x-150*k,y-50*k),(x-90*k,y-88*k),(x-40*k,y-150*k),(x+40*k,y-132*k),(x+96*k,y-86*k),(x+160*k,y-54*k),(x+130*k,y+4*k)])}" fill="url(#st)" fill-opacity="{o_}"/>'
+    b += steam(fx - 230, H0 - 20, 1.5, .5) + steam(fx + 210, H0 + 10, 2, .45)
+    # machine and floor
+    pvx, pvy = X + 276 * s, Y - 96 * s
+    b += f'<path d="M{pvx-96:.0f} {H0+10}V{pvy-14:.0f}Q{pvx:.0f} {pvy-92:.0f} {pvx+96:.0f} {pvy-14:.0f}V{H0+10}Z" fill="#3a221b"/><path d="M{pvx-40:.0f} {pvy-56:.0f}Q{pvx+60:.0f} {pvy-70:.0f} {pvx+96:.0f} {pvy-14:.0f}V{H0+10}" fill="none" stroke="{cu}" stroke-width="6"/>'
+    k = Rig('b', light=(.9, -.42), lit='#c98a52', shade='#54302a', deep='#24130e', rim='#fff0bd', spots='#2c1811', soft=20, rw=9, far=.4)
+    B = [(-352, -40, 11), (-262, -62, 25), (-172, -122, 44), (-96, -190, 68), (-22, -258, 86), (50, -334, 86), (108, -410, 74), (146, -474, 54), (170, -528, 39), (194, -574, 34), (222, -604, 32)]
+    # far leg and far arm
+    k.limb([(70, -262, 30), (98, -216, 58), (140, -152, 48), (156, -100, 31), (128, -58, 20), (110, -16, 17)], far=True); k.foot(118, 0, far=True)
+    lev = lambda t: (276 + 84 * t, -96 - 410 * t); hx, hy = lev(.76); qx, qy = lev(.56)
+    k.limb([(150, -440, 22), (202, -418, 26), (270, -400, 18), (hx - 14, hy, 12)], far=True)
+    k.out += f'<path d="M276 -96L360 -506" stroke="#1b100d" stroke-width="22" stroke-linecap="round"/><path d="M281 -96L365 -506" stroke="{cu}" stroke-width="7" stroke-linecap="round"/><circle cx="361" cy="-514" r="24" fill="{EMBER}"/><circle cx="369" cy="-521" r="8" fill="#ffd0a0"/><circle cx="276" cy="-96" r="30" fill="#24130e" stroke="{cu}" stroke-width="7"/>'
+    k.grip(hx, hy, -1.38, far=True)
+    k.spines(B, (.27, .35, .43, .51, .59, .67, .75), (40, 56, 68, 72, 64, 52, 38), .25, .92, 14)
+    chest = f'<path d="{smooth([k.at(B, .36 + .56 * i / 8, -.38)[:2] for i in range(9)] + [k.at(B, .92 - .56 * i / 8, -1.2)[:2] for i in range(9)])}" fill="#f3cf9a" fill-opacity=".62"/>' + '<path d="' + ''.join('M{} {}Q{} {} {} {}'.format(*[n(v) for q in (k.at(B, t, -.42), k.at(B, t - .012, -.72), k.at(B, t, -1)) for v in q[:2]]) for t in (.44, .5, .56, .62, .68, .74, .8)) + '" stroke="#8a5638" stroke-width="4" fill="none" stroke-opacity=".7"/>'
+    k.part(tube(B), chest + k.coat(B, .08, .97, (.76, .42, .08), .034, (.36, .68, -.1, .6), 13))
+    k.limb([(-34, -290, 30), (-14, -240, 70), (40, -172, 60), (72, -114, 38), (44, -72, 24), (4, -44, 18), (12, -14, 16)]); k.foot(20, 0)
+    k.out += k.rings(B, .53, .22, 48)
+    k.limb([(100, -408, 22), (134, -366, 32), (194, -312, 23), (262, -310, 16), (qx - 12, qy, 13)]); k.grip(qx, qy, -1.38, k=1.15)
+    k.head34(224, -606, 1.06, .06)
+    d += k.defs; b += k.put(X, Y, s)
+    # sparks, and the dark edge of a wheel close to us
+    b += f'<path class="twinkle" d="M{fx-250} {fy+60}h0M{fx-290} {fy-60}h0M{fx-232} {fy-130}h0M{fx-262} {fy+150}h0M{fx-330} {fy+20}h0" stroke="{lamp}" stroke-width="6" stroke-linecap="round"/>'
+    def wheel(x, y, R, k_):
+        ps = [(x + q * math.cos((i + a) / k_ * math.tau), y + q * math.sin((i + a) / k_ * math.tau)) for i in range(k_) for a, q in ((.0, R), (.32, R), (.42, R * 1.13), (.86, R * 1.13))]
+        return f'<path d="{pts(ps)}" fill="#0f0a08"/><circle cx="{x}" cy="{y}" r="{R*.72:.0f}" fill="none" stroke="#5a3020" stroke-width="7"/>'
+    b += wheel(W0 - 50, H0 + 40, 150, 18) + f'<path d="M-10 {H0-22}H{W0+10}V{H0+10}H-10Z" fill="#0f0a08"/>'
+    panel('industry', d, b, '.glow{animation:g 5s ease-in-out infinite alternate}@keyframes g{from{opacity:1}to{opacity:.78}}.steam{animation:sm 13s ease-in-out infinite alternate}@keyframes sm{to{transform:translate(-14px,-22px)}}', m)
 
-# ================================================================ 6 space
-def space():
-    d = grad('s', [(0, '#05070d'), (.6, '#0d1626'), (1, '#1a2a40')]) + glow('g', '#dff0ff', .9) + glow('n', '#4f7fae', .5) + grad('pl', [(0, '#e8f3e6'), (.25, '#8fbf9a'), (.6, '#2f6a78'), (1, '#0b1a2a')], .85, .1, .2, .9) + grad('v1c', [(0, '#7f8ba0'), (1, '#39455c')])
-    b = rect('url(#s)') + '<ellipse cx="520" cy="150" rx="760" ry="210" fill="url(#n)" transform="rotate(-14 520 150)"/>' + stars(21, 420, 640) + '<circle cx="1500" cy="40" r="260" fill="url(#g)"/><circle cx="1500" cy="40" r="20" fill="#fff"/>'
-    # the home world, with the valley's pass still visible as a notch of river
-    d += '<clipPath id="p"><circle cx="1290" cy="330" r="172"/></clipPath>'
-    b += '<circle cx="1290" cy="330" r="186" fill="#9cc6e0" fill-opacity=".16"/><g clip-path="url(#p)"><circle cx="1290" cy="330" r="172" fill="url(#pl)"/>'
-    b += f'<path d="{smooth([(1190,210),(1260,196),(1330,220),(1350,270),(1300,300),(1310,350),(1250,380),(1200,340),(1160,290)])}{smooth([(1370,330),(1430,320),(1470,380),(1420,440),(1370,420)])}{smooth([(1190,420),(1260,430),(1290,480),(1220,500),(1170,470)])}" fill="#7da35a" fill-opacity=".9"/><path d="M1120 262q90 -24 170 4t190 -8M1130 392q80 22 160 0t180 14M1180 236q60 10 110 0" stroke="#fff" stroke-opacity=".6" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M1100 140H1480V520H1100ZM1150 268a196 196 0 1 0 392 0a196 196 0 1 0 -392 0Z" fill="#050a14" fill-opacity=".6" fill-rule="evenodd"/></g>'
+# ================================================================ 6 space: wide, and very small in it
+def ship():
+    s = [(560, 262), (536, 300), (450, 326), (330, 326), (240, 300), (214, 262), (250, 226), (340, 200), (450, 200), (530, 224)]; sp = smooth(s)
+    o = '<g class="ship"><path d="M206 246L-60 262L206 278Z" fill="#9cc6e0" fill-opacity=".4"/><path d="M206 252L90 262L206 272Z" fill="#fff"/><path d="M240 226L196 236V288L240 298Z" fill="#39455c"/><path d="M330 316L262 372L300 372L410 322Z" fill="#39455c"/>'
+    for i, x in enumerate((290, 338, 388, 438, 484)): h = (40, 54, 60, 50, 34)[i]; o += f'<path d="M{x-13} 214L{x-24} {206-h}L{x+13} 212Z" fill="{BONE}"/><path d="M{x-16} {212-h*.35:.0f}L{x-19} {212-h*.6:.0f}L{x-5} {212-h*.6:.0f}L{x+2} {212-h*.35:.0f}Z" fill="{INK}"/>'
+    o += f'<g clip-path="url(#h)"><path d="{sp}" fill="#c3cdd8"/><path d="{sp}" fill="#4a5772" transform="translate(-8 -44)"/><path d="{sp}{smooth([(x-6, y-7) for x, y in s])}" fill="#ffe9c0" fill-rule="evenodd"/><path d="M280 180V340M420 180V340M500 180V340M200 288H580" stroke="#26324a" stroke-width="2.4" stroke-opacity=".6"/></g>' + signature(384, 258, 38, 1, 0, '#1a2338', DAWN) + f'<g class="blink"><circle cx="516" cy="254" r="22" fill="{INK}"/><circle cx="516" cy="254" r="16" fill="{DAWN}"/><ellipse cx="518" cy="254" rx="4" ry="13" fill="{INK}"/><circle cx="522" cy="247" r="3.6" fill="#fff"/></g></g>'
+    return f'<clipPath id="h"><path d="{sp}"/></clipPath>', o
+def space(m=False):
+    X, Y, s = (330, 712, .4) if m else (748, 584, .345); W0, H0 = (800, 860) if m else (W, H)
+    d = grad('s', [(0, '#04060d'), (.55, '#111c33'), (.86, '#4a5578')]) + glow('g', '#f0a27c', .8) + glow('n', '#4f7fae', .42) + grad('v1c', [(0, '#56648a'), (1, '#8d8fae')])
+    q = ship(); d += q[0]; pd, p = place('v1', '#a9b2cc', '#2f3a58', '#1a2338', '#5a688c', 8); d += pd
+    b = rect('url(#s)', 0, H0) if not m else f'<rect width="800" height="860" fill="url(#s)"/>'
+    b += '<ellipse cx="620" cy="190" rx="820" ry="170" fill="url(#n)" transform="rotate(-14 620 190)"/>' + stars(21, 460, H0 * .72)
     # five suns in the lineage's own arrangement
-    c = [(760 + a * 84, 92 + q * 84) for a, q in SIGN]; b += f'<path d="{pts(c, False)}" fill="none" stroke="{SKY}" stroke-opacity=".5" stroke-width="1.8" stroke-dasharray="3 7"/>' + ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="17" fill="{DAWN}" fill-opacity=".2"/><circle cx="{n(x)}" cy="{n(y)}" r="6.5" fill="{DAWN}"/>' for x, y in c)
-    # the ship: the first cell's body, built
-    s = [(560, 262), (536, 300), (450, 326), (330, 326), (240, 300), (214, 262), (250, 226), (340, 200), (450, 200), (530, 224)]; sp = smooth(s); d += f'<clipPath id="h"><path d="{sp}"/></clipPath>'
-    b += '<g class="ship"><path d="M206 246L-40 262L206 278Z" fill="#9cc6e0" fill-opacity=".4"/><path d="M206 252L90 262L206 272Z" fill="#fff"/><path d="M240 226L196 236V288L240 298Z" fill="#39455c"/><path d="M240 226L196 236V254L240 250Z" fill="#aeb9c6"/><path d="M330 316L262 372L300 372L410 322Z" fill="#39455c"/><path d="M330 316L262 372L276 372L356 318Z" fill="#aeb9c6"/>'
-    for i, x in enumerate((290, 338, 388, 438, 484)):
-        h = (40, 54, 60, 50, 34)[i]; b += f'<path d="M{x-13} 214L{x-24} {206-h}L{x+13} 212Z" fill="{BONE}"/><path d="M{x-16} {212-h*.35:.0f}L{x-19} {212-h*.6:.0f}L{x-5} {212-h*.6:.0f}L{x+2} {212-h*.35:.0f}Z" fill="{INK}"/>'
-    b += f'<g clip-path="url(#h)"><path d="{sp}" fill="#5f6d84"/><path d="{sp}" fill="#d9dfe4" transform="translate(6 -36)"/><path d="M280 180V340M420 180V340M500 180V340M200 288H580" stroke="#39455c" stroke-width="2.4" stroke-opacity=".6"/></g>' + signature(384, 254, 38, 1, 0, '#26324a', DAWN) + f'<g class="blink"><circle cx="516" cy="254" r="22" fill="{INK}"/><circle cx="516" cy="254" r="16" fill="{DAWN}"/><ellipse cx="518" cy="254" rx="4" ry="13" fill="{INK}"/><circle cx="522" cy="247" r="3.6" fill="#fff"/></g></g>'
-    # a new world: two cliffs, a pass, a needle, again
-    pd, p = place('v1', '#dfe6ec', '#3d4860', '#1d2638', '#4a5872', 8); d += pd; b += f'<g transform="translate(0 366) scale(1 .42)">{p}</g>'
-    f = lambda x: 560 + 14 * math.sin(x / 210) ; b += f'<path d="{hill(f)}" fill="#6d7a92"/><path d="{hill(lambda x: f(x) + 30 + 6*math.sin(x/70))}" fill="#4b5873"/>'
-    b += ''.join(f'<g transform="translate({x} {y})"><ellipse rx="{w}" ry="{w*.2:.0f}" fill="#2b3650"/><path d="M{-w} 0A{w} {w*.2:.0f} 0 0 0 {w} 0" fill="none" stroke="#c9d4de" stroke-width="4"/></g>' for x, y, w in ((1240, 604, 90), (1450, 584, 50), (180, 600, 70), (960, 640, 40)))
-    b += '<path d="M430 634h0M392 642h0M350 632h0M306 641h0M262 631h0M216 640h0M170 629h0M122 637h0M72 627h0M20 634h0" stroke="#2b3650" stroke-width="13" stroke-linecap="round"/>'
-    g = 640; b += f'<path d="{smooth([(300,g-2),(520,g-14),(760,g-8),(850,g+2),(700,g+12),(420,g+14)])}" fill="#1a2338" fill-opacity=".8"/>'
-    def suit(c):
-        dn, hp = c['dn'], c['hp']; o = ''
-        o += f'<g><rect x="420" y="112" width="130" height="78" rx="24" fill="#5f6d84"/><rect x="420" y="112" width="130" height="38" rx="19" fill="#f4f1e6"/><path d="M456 114v74M512 114v74" stroke="#39455c" stroke-width="5"/><circle cx="536" cy="128" r="8" fill="{EMBER}" class="twinkle"/><path d="M426 150Q350 128 306 150" fill="none" stroke="#39455c" stroke-width="10"/></g>'
-        o += ''.join(f'<path d="M{x-w} {y}L{x+w} {y+q}" stroke="#e8a75f" stroke-width="15" stroke-linecap="round"/>' for x, y, w, q in ((422, 418, 20, 4), (374, 556, 12, 4), (546, 446, 22, 4), (604, 552, 14, 2)))
-        a = dn[76]; o += f'<path d="M{n(a[0]-34)} {n(a[1]+16)}L{n(a[0]+34)} {n(a[1]-26)}" stroke="#e8a75f" stroke-width="20" stroke-linecap="round"/>'
-        x, y = hp(48, -8); return o + f'<circle cx="{n(x)}" cy="{n(y)}" r="98" fill="#9cc6e0" fill-opacity=".13" stroke="#dff0ff" stroke-width="5"/><path d="M{n(x-78)} {n(y-28)}A84 84 0 0 1 {n(x-12)} {n(y-82)}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M{n(x+62)} {n(y+58)}A86 86 0 0 1 {n(x+6)} {n(y+84)}" fill="none" stroke="#9cc6e0" stroke-width="6" stroke-linecap="round" stroke-opacity=".7"/>'
-    q = beast('b', 650, g, 272, .34, .14, 0, light='#f3efe2', dark='#7886a0', deep='#2a3550', rim='#ffffff', spots='#2e3a56', far=.42, spines=5, wear=suit); d += q[0]; b += q[1]
-    b += f'<path d="{hill(lambda x: 672 + 9*math.sin(x/130))}" fill="#0b1120"/>'
-    panel('space', d, b, '.ship{animation:sh 12s ease-in-out infinite alternate}@keyframes sh{from{transform:translate(-6px,3px)}to{transform:translate(10px,-5px)}}')
+    cx, cy, k = (330, 112, 104) if m else (812, 156, 112); c = [(cx + a * k, cy + v * k * .9) for a, v in SIGN]
+    b += f'<path d="{pts(c, False)}" fill="none" stroke="{SKY}" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 8"/>' + ''.join(f'<g transform="rotate({ro} {n(x)} {n(y)})"><ellipse cx="{n(x)}" cy="{n(y)}" rx="{w*1.9:.0f}" ry="{w*1.4:.0f}" fill="none" stroke="{DAWN}" stroke-opacity=".75" stroke-width="3.4"/></g><circle cx="{n(x)}" cy="{n(y)}" r="{w}" fill="{DAWN}"/><circle cx="{n(x)}" cy="{n(y)}" r="{w*.5:.0f}" fill="#fff6dc"/>' for (x, y), w, ro in zip(c, (11, 13, 15, 12, 10), (-14, -8, 0, 10, 20)))
+    b += f'<g transform="translate({20 if m else 60} {84 if m else 70}) scale({.78 if m else .86})">{q[1]}</g>'
+    # the alien valley: two cliffs, a pass, a needle, and the sun coming up through it
+    hz = f'<circle cx="1084" cy="{520}" r="470" fill="url(#g)"/><circle cx="1084" cy="500" r="42" fill="#fffbe9"/><g transform="translate(0 338) scale(1 .5)">{p}</g><path d="{hill(lambda x: 552 + 8*math.sin(x/210))}" fill="#5d678c"/><path d="M1010 556q80 -8 150 0M960 572q130 -10 270 2M1040 592q60 -6 130 0" stroke="#ffe3b4" stroke-width="5" stroke-opacity=".8" stroke-linecap="round" fill="none"/><path d="{hill(lambda x: 592 + 12*math.sin(x/150+2))}" fill="#3b4668"/>'
+    hz += ''.join(f'<g transform="translate({x} {y})"><ellipse rx="{w}" ry="{w*.17:.0f}" fill="#222c48"/><path d="M{-w} 0A{w} {w*.17:.0f} 0 0 0 {w} 0" fill="none" stroke="#ffe3b4" stroke-width="3" stroke-opacity=".8"/></g>' for x, y, w in ((1290, 606, 70), (1470, 590, 40), (1010, 622, 36)))
+    b += f'<g transform="scale(1.0) translate(-496 116)">{hz}</g>' if m else hz
+    if m: b += '<path d="M0 790H800V860H0Z" fill="#3b4668"/>'
+    # the ridge under its feet
+    rg = [(-40, Y + 122), (X - 420 * s * 1.6, Y + 92), (X - 460 * s, Y + 34), (X - 330 * s, Y + 8), (X - 100 * s, Y - 2), (X + 130 * s, Y), (X + 210 * s, Y + 12), (X + 300 * s, Y + 44), (X + 560 * s, Y + 66), (X + 900 * s, Y + 98), (W0 + 40, Y + 108)]
+    b += f'<path d="{pts(rg + [(W0+40, H0+20), (-40, H0+20)])}" fill="#0a0f1e"/><path d="{pts(rg, False)}" fill="none" stroke="#ffe3b4" stroke-width="3.4" stroke-opacity=".85" stroke-linejoin="round"/>'
+    r = Rig('b', light=(.93, -.3), lit='#e6e4e6', shade='#4d5a7c', deep='#1d2742', rim='#fff6dc', spots='#26324f', soft=20, rw=11, far=.45); B = UPRIGHT
+    r.limb(shift(HAUNCH, 46, -4), far=True, w=13); r.foot(58, -4, far=True); r.limb([(84, -430, 16), (96, -404, 21), (96, -360, 17), (134, -332, 14), (172, -346, 12)], far=True, w=12); [r.claw(176, -346 + i * 9, .1 + i * .2, 20, 5) for i in (-1, 0, 1)]
+    r.spines(B, (.27, .35, .43, .51, .59, .67), (50, 68, 80, 80, 68, 54), .3, .9, 16)
+    r.part(tube(B), r.coat(B, .1, .9, (.66, .2, -.3), .05, (.38, .72, -.2, .7), 15))
+    band_ = lambda t, w=15: (lambda a, e: f'<path d="M{n(a[0])} {n(a[1])}L{n(e[0])} {n(e[1])}" stroke="#e8a75f" stroke-width="{w}" stroke-linecap="round"/>')(r.at(B, t, .96), r.at(B, t, -.96))
+    r.out += band_(.09, 12) + band_(.17, 13) + band_(.26)
+    r.limb(HAUNCH, w=13); r.foot(8, 0); r.out += '<path d="M-14 -62L20 -44" stroke="#e8a75f" stroke-width="13" stroke-linecap="round"/>'
+    r.out += r.rings(B, .55, .12, 47)
+    r.limb([(62, -430, 16), (70, -404, 24), (62, -354, 19), (98, -318, 15), (140, -330, 12)], w=12); [r.claw(146, -330 + i * 9, .1 + i * .2, 22, 5) for i in (-1, 0, 1)]
+    x, y, a, _ = r.at(B, .74, 1.5); r.out += f'<g transform="rotate({n(math.degrees(a))} {n(x)} {n(y)})"><rect x="{n(x-50)}" y="{n(y-24)}" width="100" height="60" rx="20" fill="#aab4c8" stroke="#1d2742" stroke-width="5"/><rect x="{n(x-50)}" y="{n(y-24)}" width="100" height="26" rx="13" fill="#e8a75f"/></g>'
+    r.head(142, -628, -.28, 1.0); hp = r.hp
+    V = [hp(48 + (u - 48) * 1.3, 2 + (v - 2) * 1.45) for u, v in FACE]
+    r.out += f'<path d="{smooth(V)}" fill="#9cc6e0" fill-opacity=".2" stroke="#eaf6ff" stroke-width="7"/><path d="{smooth([hp(20,-62), hp(48,-64), hp(80,-50)], False)}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>' + band_(.945, 19)
+    d += r.defs; b += r.put(X, Y, s)
+    b += f'<path d="{" ".join(f"M{n(X-(150+i*66)*s*1.2)} {n(Y+9+i*3.6)}h7" for i in range(3))}" stroke="#3b4668" stroke-width="5" stroke-linecap="round"/>'
+    panel('space', d, b, '.ship{animation:sh 12s ease-in-out infinite alternate}@keyframes sh{from{transform:translate(-6px,3px)}to{transform:translate(10px,-5px)}}', m)
 
-# ---------------------------------------------------------------- the strand's way through the six pictures (x is 1100 at every seam)
+# ---------------------------------------------------------------- the strand's way through the pictures. Seams meet at x = 1100 (wide) and x = 620 (phone).
 WAY = dict(
-    cell=[(812, 330), (850, 352), (920, 380), (1010, 440), (1076, 540), (1100, 640), (1100, 700)],
-    creature=[(1100, 0), (1100, 60), (1080, 160), (1118, 270), (1086, 390), (1130, 500), (1090, 600), (1100, 660), (1100, 700)],
-    band=[(1100, 0), (1100, 50), (1140, 150), (1082, 260), (1122, 350), (1108, 440)],
-    realm=[(1100, 0), (1100, 60), (1070, 170), (1110, 290), (1080, 420), (1120, 500), (1150, 590), (1100, 660), (1100, 700)],
-    industry=[(1100, 0), (1100, 50), (1060, 150), (1120, 260), (1080, 380), (1130, 520), (1096, 640), (1100, 700)],
-    space=[(1100, 0), (1100, 40), (1074, 120), (990, 176), (880, 172), (790, 168), (722, 218), (668, 308)])
+    cell=[[(812, 330), (850, 352), (920, 380), (1010, 440), (1076, 540), (1100, 640), (1100, 700)]],
+    creature=[[(1100, 0), (1112, 80), (1150, 220), (1134, 370), (1146, 490), (1096, 600), (1100, 660), (1100, 700)]],
+    band=[[(1100, 0), (1100, 24), (1097, 50)], [(1056, 344), (1030, 474), (1046, 570), (1100, 660), (1100, 700)]],
+    realm=[[(1100, 0), (1114, 80), (1166, 210), (1150, 340), (1092, 450), (1112, 530), (1062, 600), (1100, 660), (1100, 700)]],
+    industry=[[(1100, 0), (1100, 50), (1066, 150), (1130, 260), (1090, 380), (1130, 520), (1096, 640), (1100, 700)]],
+    space=[[(1100, 0), (1100, 40), (1126, 150), (1070, 270), (930, 306), (800, 302), (730, 336), (738, 408)]])
+WAY_M = dict(
+    cell=[[(444, 405), (500, 440), (560, 520), (610, 640), (620, 780), (620, 860)]],
+    creature=[[(620, 0), (620, 80), (650, 160), (642, 226)], [(652, 340), (690, 440), (650, 580), (690, 690), (624, 800), (620, 860)]],
+    band=[[(620, 0), (622, 30), (660, 70), (690, 100)], [(645, 438), (610, 586), (596, 690), (620, 800), (620, 860)]],
+    realm=[[(620, 0), (640, 40), (720, 110), (744, 250), (752, 420), (748, 590), (670, 720), (620, 820), (620, 860)]],
+    industry=[[(620, 0), (640, 50), (720, 150), (744, 300), (728, 460), (742, 620), (650, 770), (620, 860)]],
+    space=[[(620, 0), (620, 40), (694, 170), (676, 320), (560, 398), (440, 402), (346, 424), (322, 496)]])
 TINT = dict(cell='#63c9b4', creature=GRASS, band=EMBER, realm='#f0b45a', industry='#e08a4c', space=SKY)
 
 if __name__ == '__main__':
     here = pathlib.Path(__file__).resolve().parent.parent
-    for f in (cell, creature, band, realm, industry, space): f()
+    for f in (cell, creature, band, realm, industry, space): f(); f(True)
     for k, v in OUT.items(): (here / 'img/arc' / f'{k}.svg').write_text(v); print(k, len(v))
     page = here / 'index.html'; t = page.read_text()
-    for k, way in WAY.items():
-        s = strand(way, TINT[k])
-        if k == 'band': s += strand([(1100, 632), (1100, 660), (1100, 700)], TINT[k])
-        t = re.sub(rf'(<svg class="strand" data-stage="{k}"[^>]*>).*?(</svg>)', lambda m: m[1] + s + m[2], t, flags=re.S)
+    for ways, cls in ((WAY, 'strand wide'), (WAY_M, 'strand tall')):
+        for k, way in ways.items():
+            s = ''.join(strand(w, TINT[k]) for w in way)
+            t = re.sub(rf'(<svg class="{cls}" data-stage="{k}"[^>]*>).*?(</svg>)', lambda q: q[1] + s + q[2], t, flags=re.S)
     page.write_text(t)
