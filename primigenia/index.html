@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Primigenia — from a tide pool to the stars</title>
-<meta name="description" content="Primigenia is the evolution game I'm building: cell to creature to the stars, where what you became early still matters at the end. It is also a benchmark for LLM and RL agents.">
+<meta name="description" content="The evolution game I'm building: tide pool to the stars, where what you became early still matters at the end. In progress, not released.">
 <meta property="og:title" content="Primigenia — from a tide pool to the stars">
 <meta property="og:description" content="An evolution game where what you became early still matters among the stars. Deterministic C core, Godot front end, and a benchmark for agents.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://diegoatencia.dev/primigenia/img/valley-poster.jpg">
+<meta property="og:image" content="https://diegoatencia.dev/primigenia/img/prologue/giant.jpg">
 <link rel="canonical" href="https://diegoatencia.dev/primigenia/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
 <style>
   :root{
     --night:#0e100c; --soil:#16190f; --moss:#1d2214; --line:#2c3220; --line-soft:#232819;
@@ -37,33 +38,41 @@
   .bar a{font:500 13px/1 var(--mono);letter-spacing:.02em;text-decoration:none;color:var(--bone);opacity:.85;padding:10px 0}
   .bar a:hover{opacity:1;color:var(--dawn)}
   .bar nav{display:flex;gap:4px 24px}
+  .bar a{white-space:nowrap}
+  @media (max-width:620px){.bar nav a:not(:last-child){display:none}}
+
+  /* ---------- what lives behind the page (life.js) ---------- */
+  .life{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .life-print{position:absolute;inset:0 0 auto 0;z-index:0;overflow:hidden;pointer-events:none}
+  .life-print canvas{position:absolute;opacity:0;transition:opacity .9s ease}
+  .life-print .in{opacity:.6}
+  main,footer{position:relative;z-index:1}
 
   /* ---------- hero ---------- */
-  .hero{position:relative;min-height:min(100svh,920px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
-  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.04);animation:drift 32s ease-in-out infinite alternate}
-  @keyframes drift{to{transform:scale(1.1) translate(-1.2%,-1%)}}
-  .hero::after{content:"";position:absolute;inset:0;z-index:-1;
-    background:
-      linear-gradient(180deg,rgba(14,16,12,.55) 0%,rgba(14,16,12,0) 22%),
-      linear-gradient(0deg,var(--night) 0%,rgba(14,16,12,.82) 26%,rgba(14,16,12,.15) 58%,rgba(14,16,12,0) 75%)}
-  .hero .wrap{width:100%;padding-bottom:clamp(40px,7vh,80px)}
-  .eyebrow{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dawn);margin:0 0 14px}
-  .eyebrow span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 0 rgba(229,72,47,.6);animation:pulse 2.4s infinite}
-  .eyebrow span+span::before{display:none}
-  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(229,72,47,0)}100%{box-shadow:0 0 0 0 rgba(229,72,47,0)}}
+  .hero{position:relative}
+  .hero .shot{position:relative;aspect-ratio:20/9;max-height:74svh;width:100%;overflow:hidden}
+  .hero video{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 40%}
+  .hero .shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+    linear-gradient(180deg,rgba(14,16,12,.6) 0%,rgba(14,16,12,0) 24%),
+    linear-gradient(0deg,var(--night) 0%,rgba(14,16,12,.5) 16%,rgba(14,16,12,0) 40%)}
+  .hero .wrap{position:relative;z-index:2;margin-top:clamp(-120px,-8vw,-40px)}
+  @media (max-width:700px){.hero .shot{aspect-ratio:4/3}.hero video{object-position:68% 40%}}
+  .eyebrow{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:26px 0 0}
   h1{font:400 clamp(64px,15vw,196px)/.82 var(--serif);letter-spacing:-.02em;margin:0 0 22px;text-shadow:0 2px 40px rgba(0,0,0,.35)}
   h1 i{color:var(--dawn)}
-  .tagline{font:400 clamp(21px,2.7vw,30px)/1.3 var(--serif);max-width:30ch;margin:0;color:var(--bone)}
+  .tagline{font:400 clamp(23px,3vw,36px)/1.22 var(--serif);max-width:28ch;margin:0;color:var(--bone)}
   .tagline em{color:var(--dawn)}
   .hero-foot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:30px;font:500 13px/1 var(--mono)}
   .btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--bone);background:transparent;color:var(--bone);font:500 13px/1 var(--mono);letter-spacing:.04em;text-decoration:none;cursor:pointer}
   .btn:hover{background:var(--bone);color:var(--night)}
   .btn.solid{background:var(--bone);color:var(--night)}
   .btn.solid:hover{background:var(--dawn);border-color:var(--dawn)}
-  .vidctl{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(40px,7vh,80px);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid rgba(239,232,216,.5);background:rgba(14,16,12,.35);color:var(--bone);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
-  .vidctl:hover{border-color:var(--bone)}
-  .vidctl svg{width:16px;height:16px}
-  @media (max-width:700px){.vidctl{top:76px;bottom:auto}}
+  .vidctl{position:absolute;right:14px;top:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(239,232,216,.5);background:rgba(14,16,12,.45);color:var(--bone);display:none;place-items:center;cursor:pointer}
+  .js .vidctl{display:grid}
+  .vidctl:hover{border-color:var(--bone);background:rgba(14,16,12,.75)}
+  .vidctl:active{transform:scale(.97)}
+  .vidctl svg{width:15px;height:15px}
+  .hero .vidctl{top:auto;bottom:clamp(56px,9vw,136px);right:clamp(16px,4vw,48px)}
 
   /* ---------- sections ---------- */
   section{padding:clamp(72px,11vw,128px) 0 0}
@@ -76,10 +85,34 @@
   .prose strong{color:var(--bone);font-weight:600}
   .prose .big{font:400 clamp(24px,3vw,32px)/1.3 var(--serif);color:var(--bone);margin-bottom:1em}
 
-  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px 64px;align-items:start}
-  @media (max-width:860px){.split{grid-template-columns:1fr}}
-  .pull{border-left:2px solid var(--ember);padding:4px 0 4px 22px;font:400 clamp(26px,3.2vw,36px)/1.2 var(--serif);color:var(--bone);margin:8px 0 0;position:sticky;top:32px}
-  .pull small{display:block;margin-top:14px;font:400 12px/1.5 var(--mono);color:var(--faint);letter-spacing:.04em}
+  /* ---------- film, cast, valley ---------- */
+  .film{position:relative;margin:0;overflow:hidden;background:var(--moss)}
+  .film video,.film img{display:block;width:100%;height:100%;object-fit:cover}
+  .film::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(10,12,8,.84) 0%,rgba(10,12,8,0) 48%)}
+  .film figcaption{position:absolute;z-index:1;left:clamp(16px,2.4vw,34px);right:16px;bottom:clamp(14px,2vw,28px);font:400 clamp(26px,3.3vw,46px)/1 var(--serif);color:var(--bone);text-shadow:0 1px 18px rgba(0,0,0,.5)}
+  .film.first{aspect-ratio:20/9;max-height:92svh;width:100%}
+  .film.first h2{margin:0;max-width:none;font-size:clamp(40px,8vw,124px);line-height:.9}
+  .film.first figcaption{left:max(clamp(16px,4vw,48px),calc((100% - 1024px)/2));bottom:clamp(18px,4vw,60px)}
+  .reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .reel .film{aspect-ratio:16/10}
+  @media (max-width:640px){.reel{grid-template-columns:1fr}.film.first{aspect-ratio:4/3}.reel .film{aspect-ratio:4/3}}
+
+  .cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 10px}
+  .cast figure{margin:0}
+  .cast .pic{overflow:hidden;aspect-ratio:4/3;background:var(--moss)}
+  .cast img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  @media (hover:hover){.cast figure:hover img{transform:scale(1.04)}}
+  .cast figcaption{display:flex;flex-direction:column;gap:6px;padding-top:14px}
+  .cast b{font:400 clamp(26px,2.6vw,34px)/1 var(--serif)}
+  .cast span{font:400 13px/1.3 var(--mono);color:var(--dim)}
+  .cast .you{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+  .cast .you .pic{flex:1;aspect-ratio:auto;min-height:0;position:relative}
+  .cast .you img{position:absolute;inset:0}
+  .cast .you b{font-size:clamp(34px,4.6vw,60px);color:var(--dawn)}
+  @media (max-width:760px){.cast{grid-template-columns:repeat(2,minmax(0,1fr))}.cast .you{grid-row:auto}.cast .you .pic{aspect-ratio:4/3}.cast .you+figure~figure:last-child{grid-column:span 2}.cast span{font-size:12px}}
+
+  .place{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .place .film{aspect-ratio:16/9}
 
   /* ---------- arc (scroll-driven) ---------- */
   .arc-scroll{position:relative;height:calc(100svh + 320svh)}
@@ -220,17 +253,6 @@
   .score b{display:block;font:400 clamp(30px,3.6vw,44px)/1 var(--serif);font-weight:400;color:var(--bone);margin-bottom:8px}
   .score span{font-size:15px;color:var(--dim)}
 
-  /* ---------- film strip ---------- */
-  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
-  @media (max-width:720px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .strip figure{margin:0;overflow:hidden;aspect-ratio:4/3;background:var(--moss)}
-  .strip img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1);filter:saturate(1.05)}
-  .strip figure:hover img{transform:scale(1.06)}
-  .strip figure:nth-child(1) img{object-position:55% 70%}
-  .strip figure:nth-child(2) img{object-position:40% 30%}
-  .strip figure:nth-child(3) img{object-position:50% 65%}
-  .strip figure:nth-child(4) img{object-position:30% 40%}
-
   /* ---------- status ---------- */
   .status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
   @media (max-width:760px){.status{grid-template-columns:1fr}}
@@ -243,7 +265,7 @@
   .stats b{display:block;font:400 clamp(44px,6vw,72px)/1 var(--serif);font-weight:400;color:var(--bone)}
   .stats span{font:400 12px/1.4 var(--mono);color:var(--faint);letter-spacing:.06em}
 
-  .closing{padding:clamp(88px,12vw,140px) 0 0;text-align:left}
+  .closing{padding-top:clamp(88px,12vw,140px);text-align:left}
   .closing p{font:400 clamp(32px,5vw,60px)/1.08 var(--serif);margin:0;max-width:20ch;text-wrap:balance}
   .closing p i{color:var(--dawn)}
   .closing .hero-foot{margin-top:36px}
@@ -254,15 +276,19 @@
   footer a:hover{color:var(--dawn);border-color:var(--dawn)}
   footer .sp{flex:1 1 auto}
 
-  .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-  .reveal.in{opacity:1;transform:none}
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .hero video{animation:none;transform:none}
-    .eyebrow span::before{animation:none}
-    .reveal{opacity:1;transform:none;transition:none}
+    .js .reveal{opacity:1;transform:none;transition:none}
     .fade{animation:none}
+    .cast img,.life-print canvas{transition:none}
+    .cast figure:hover img{transform:none}
   }
+  .credits{flex:1 1 100%;font-size:12px}
+  .credits summary{cursor:pointer;width:max-content;color:var(--dim);padding:6px 0}
+  .credits summary:focus-visible{outline:2px solid var(--dawn);outline-offset:3px}
+  .credits p{margin:8px 0 0;max-width:90ch}
 </style>
 </head>
 <body>
@@ -271,7 +297,8 @@
   <div class="wrap">
     <a href="/index.html">← diego rodríguez atencia</a>
     <nav aria-label="Project">
-      <a href="#idea">idea</a>
+      <a href="#prologue">prologue</a>
+      <a href="#cast">creatures</a>
       <a href="#arc">arc</a>
       <a href="#agents">agents</a>
       <a href="https://github.com/alektebel/primigenia" target="_blank" rel="noopener noreferrer">repo ↗</a>
@@ -281,54 +308,88 @@
 
 <main>
 <div class="hero">
-  <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="img/valley-poster.jpg" aria-label="A red, spined creature runs across green ridges in the first valley at dawn">
-    <source src="valley.mp4" type="video/mp4">
-  </video>
-  <button class="vidctl" id="vidctl" type="button" aria-label="Pause video">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>
-  </button>
+  <div class="shot">
+    <video data-loop muted loop playsinline preload="metadata" width="1280" height="576" poster="img/prologue/giant.jpg" aria-label="A small spotted creature stops in the grass. A horned red giant stands above it at the mountain pass."><source src="clips/giant.mp4" type="video/mp4"></video>
+    <button class="vidctl" type="button" aria-label="Play video"></button>
+  </div>
   <div class="wrap">
-    <p class="eyebrow"><span>in progress</span><span>desktop · godot + c</span><span>creature stage</span></p>
     <h1>Primi<i>genia</i></h1>
-    <p class="tagline">Start in a tide pool. Walk out of the sea. Reach the stars. <em>Whatever you became on the way comes with you.</em></p>
-    <div class="hero-foot">
-      <a class="btn solid" href="#idea">what I'm going for ↓</a>
-      <a class="btn" href="https://github.com/alektebel/primigenia" target="_blank" rel="noopener noreferrer">read the code ↗</a>
-    </div>
+    <p class="tagline">Start in a tide pool. Reach the stars. <em>Whatever you became on the way comes with you.</em></p>
+    <p class="eyebrow"><span>in progress</span><span>desktop</span><span>not released</span></p>
   </div>
 </div>
 
-<!-- IDEA -->
-<section id="idea">
-  <div class="wrap split">
-    <div class="prose reveal">
-      <p class="kicker">the idea</p>
-      <h2>A game I wanted to play, so I'm <i>building it.</i></h2>
-      <p class="big">The video up there is 30 seconds of the first valley. A red, spiny thing out of the creature studio, running over ridges at dawn. Three and a half months of work to get here, and it is starting to feel like a place.</p>
-      <p>The promise of evolution games has always been the same: take one creature from a tide pool to the galaxy. What usually happens is five good mini-games glued together. Each stage hands the next a single badge and then forgets about you. The fish you were doesn't matter once you have a spaceship.</p>
-      <p>Primigenia is built around the opposite rule: <strong>what you became early still matters among the stars.</strong> If your lineage went back to the water, ocean worlds and ice moons are already home and you never terraform them. If you found the secret that seals your skin against the cold and the radiation on the high peaks, your ships don't need a pressure hull. Spin silk as a creature and your civilisation gets to the space elevator early, like the spiders in <em>Children of Time</em>.</p>
-      <p>Underneath, the whole thing runs on a <strong>deterministic C simulation</strong>: same seed, same inputs, same world, bit for bit. That's what lets it be two things at once: a game you play with your hands, and an environment where language models and RL agents play the exact same game through text and numbers.</p>
-    </div>
-    <p class="pull reveal">“The fish you were should still matter when you build your first starship.”<small>the one rule every other decision answers to</small></p>
+<!-- PROLOGUE -->
+<section id="prologue">
+  <figure class="film first">
+      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/egg.jpg" aria-label="A spiny raider walks up to the nest, takes an egg and runs off through the grass"><source src="clips/egg.mp4" type="video/mp4"></video>
+      <button class="vidctl" type="button" aria-label="Play video"></button>
+      <figcaption><h2>It starts with a <i>stolen egg.</i></h2></figcaption>
+    </figure>
+  <div class="wrap reel">
+    <figure class="film">
+      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/bite.jpg" style="object-position:72% 50%" aria-label="The spotted creature rears up over the spiny raider in the grass"><source src="clips/bite.mp4" type="video/mp4"></video>
+      <button class="vidctl" type="button" aria-label="Play video"></button>
+      <figcaption>Bite back.</figcaption>
+    </figure>
+    <figure class="film">
+      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/friend.jpg" style="object-position:72% 50%" aria-label="Two round green grazers and a small spotted creature, nose to nose"><source src="clips/friend.mp4" type="video/mp4"></video>
+      <button class="vidctl" type="button" aria-label="Play video"></button>
+      <figcaption>Answer a herd’s song.</figcaption>
+    </figure>
+    <figure class="film">
+      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/mound.jpg" style="object-position:32% 50%" aria-label="The raiders’ spiked mound collapses in dust with the pack around it"><source src="clips/mound.mp4" type="video/mp4"></video>
+      <button class="vidctl" type="button" aria-label="Play video"></button>
+      <figcaption>Break the raiders’ mound.</figcaption>
+    </figure>
+    <figure class="film">
+      <img src="img/prologue/editor.jpg" alt="The creature editor: the spotted creature on a stand beside a tray of weapon parts" width="720" height="450" loading="lazy">
+      <figcaption>Grow spines.</figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- STRIP -->
-<section aria-label="Frames from the first valley" style="padding-top:clamp(56px,8vw,88px)">
+<!-- CAST -->
+<section id="cast">
   <div class="wrap">
-    <div class="strip reveal">
-      <figure><img src="img/still-2.jpg" alt="The creature from behind, climbing a grassy slope towards the light" loading="lazy" width="800" height="600"></figure>
-      <figure><img src="img/still-9.jpg" alt="Striated mountain faces with snow above the valley" loading="lazy" width="800" height="600"></figure>
-      <figure><img src="img/still-14.jpg" alt="The creature in profile on a ridge, spines along its back" loading="lazy" width="800" height="600"></figure>
-      <figure><img src="img/still-22.jpg" alt="A grassy saddle opening onto the sea at dawn" loading="lazy" width="800" height="600"></figure>
+    <h2 class="reveal">Every head is <i>its own.</i></h2>
+    <div class="cast reveal">
+      <figure class="you"><div class="pic"><img src="img/cast/starter.jpg" alt="Your creature: pale, spotted, long-necked, jaws wide open" width="700" height="525" loading="lazy"></div><figcaption><b>You</b><span>bear skull</span></figcaption></figure>
+      <figure><div class="pic"><img src="img/cast/rondo.jpg" alt="Rondo: a round green grazer with a broad muzzle and clawed feet" width="600" height="450" loading="lazy"></div><figcaption><b>Rondo</b><span>young elk skull</span></figcaption></figure>
+      <figure><div class="pic"><img src="img/cast/garfio.jpg" alt="Garfio: a hunched red hunter with curled horns" width="640" height="480" loading="lazy"></div><figcaption><b>Garfio</b><span>brown hyena skull</span></figcaption></figure>
+      <figure><div class="pic"><img src="img/cast/merodeador.jpg" alt="Merodeador: a red and black horned predator, two more behind it" width="640" height="480" loading="lazy"></div><figcaption><b>Merodeador</b><span>lion skull</span></figcaption></figure>
+      <figure><div class="pic"><img src="img/cast/zanco.jpg" alt="Zanco: a tall yellow bird-like walker with eyes on stalks" width="640" height="480" loading="lazy"></div><figcaption><b>Zanco</b><span>heron beak</span></figcaption></figure>
+      <figure><div class="pic"><img src="img/cast/espinodo.jpg" alt="Espinodo: a low grey animal with banded spines and a clubbed tail" width="600" height="450" loading="lazy"></div><figcaption><b>Espinodo</b><span>pincers and a tail club</span></figcaption></figure>
     </div>
+  </div>
+</section>
+
+<!-- VALLEY -->
+<section id="valley">
+  <div class="wrap">
+    <h2 class="reveal">A pocket <i>in the mountains.</i></h2>
+    <div class="place reveal">
+      <figure class="film"><img src="img/valley/pass.jpg" alt="The valley from the air: cliffs all round, woods, and a stream leaving by a narrow pass" width="960" height="540" loading="lazy"><figcaption>One way out.</figcaption></figure>
+      <figure class="film"><img src="img/valley/ford.jpg" alt="The spotted creature wading in clear green water among reeds" width="960" height="540" loading="lazy"><figcaption>Water you can see into.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- IDEA + LEDGER -->
+<section id="idea">
+  <div class="wrap">
+    <p class="kicker reveal">the idea · designed, not built yet</p>
+    <h2 class="reveal">Pick something you became. <i>Follow it to the stars.</i></h2>
+    <div class="traits reveal" id="traits" role="group" aria-label="Lineage traits"></div>
+    <div class="ledger reveal" id="ledger-row" aria-live="polite"></div>
+    <p class="earned reveal" id="earned"></p>
   </div>
 </section>
 
 <!-- ARC -->
 <section id="arc">
   <div class="wrap">
-    <p class="kicker reveal">the arc</p>
+    <p class="kicker reveal">the arc · concept art</p>
     <h2 class="reveal" style="margin-bottom:0">Six stages, <i>one lineage.</i></h2>
   </div>
   <div class="arc-scroll" id="arc-scroll">
@@ -353,26 +414,13 @@
   </div>
 </section>
 
-<!-- LEDGER -->
-<section id="ledger">
-  <div class="wrap">
-    <p class="kicker reveal">the lineage ledger</p>
-    <h2 class="reveal">Pick something you became. <i>Follow it to the stars.</i></h2>
-    <div class="prose reveal" style="margin-bottom:22px"><p>Every place you can live, from a biome to a moon to the hull of a ship, has an environment: medium, pressure, temperature, atmosphere, gravity, radiation, light, food. Your species has a tolerance for each. The gap between the two is what it costs you to live there. One mechanism, written once in C, and it grows with every stage.</p></div>
-    <div class="traits reveal" id="traits" role="group" aria-label="Lineage traits"></div>
-    <div class="ledger reveal" id="ledger-row" aria-live="polite"></div>
-    <p class="earned reveal" id="earned"></p>
-  </div>
-</section>
-
 <!-- TYPES -->
 <section id="types">
   <div class="wrap">
     <p class="kicker reveal">sixteen creature types</p>
     <h2 class="reveal">You never pick a class. <i>You become what you do.</i></h2>
     <div class="prose reveal" style="margin-bottom:8px">
-      <p>Every creature starts as <strong>?-?-?-?</strong>. The game keeps count of your deeds on four axes: do you fight or befriend, eat meat or plants, roam or build, charge in or watch first. An axis only gets its letter once you lean clearly one way, and when all four are set you have a type, a name, and exactly one small perk. It travels down the generations and shows up in the family tree.</p>
-      <p>Choose the four below, or click a type in the tree.</p>
+      <p>Fight or befriend, meat or plants, roam or build, bold or wary. The game counts your deeds until you have a type.</p>
     </div>
     <div class="ask reveal" id="ask"></div>
     <div class="types reveal">
@@ -390,10 +438,6 @@
   <div class="wrap">
     <p class="kicker reveal">nothing is arbitrary</p>
     <h2 class="reveal">Every trait has a <i>why</i>, and the why is the move.</h2>
-    <div class="prose reveal">
-      <p>I don't want creatures that are a random pile of horns. Every trait in the world is the end of a causal chain that starts at the star. Shared pressures give you convergent solutions or opposite ones, and the same rules make other planets grow different life once you get to space.</p>
-      <p>In play, you <strong>observe</strong> a species, quietly and up close, and the journal fills in the chain one link at a time. Understand the whole why, and you learn its move.</p>
-    </div>
     <ol class="chain reveal">
       <li><b>Star</b><span>light, age, flares</span></li>
       <li><b>Planet</b><span>gravity, day, air, oceans</span></li>
@@ -411,19 +455,19 @@
     <p class="kicker reveal">it's also a benchmark</p>
     <h2 class="reveal">How fast can an agent <i>win the whole arc?</i></h2>
     <div class="prose reveal" style="margin-bottom:34px">
-      <p>Same thing that drove me with <a href="/mus/">mus</a>: I'd rather watch models do something long, messy and strategic than answer another multiple-choice test. Winning six genres in a row, with choices that pay off three stages later, is a hard planning problem. The C core has two faces on top of one simulation, and humans, LLMs and RL policies all play the same world.</p>
+      <p>People, language models and RL policies all play the same simulation: same seed, same inputs, same world, bit for bit.</p>
     </div>
     <div class="two reveal">
       <div class="face">
         <p class="who">you</p>
         <h3>Godot, keyboard, mouse</h3>
-        <p>The desktop build is the game proper: the island, the creature studio, procedural animation from your creature's actual body. Leg count, length and mass decide how it walks; nothing is canned.</p>
-        <div class="keys" aria-label="Controls"><kbd>W A S D</kbd><kbd>1 bite</kbd><kbd>2 charge</kbd><kbd>space guard</kbd><kbd>Q / E dodge</kbd></div>
+        <p>Your creature walks the way you built it. No canned animation.</p>
+        <div class="keys" aria-label="Controls"><kbd>click: walk, bite</kbd><kbd>right drag: look</kbd><kbd>1 – 4: sing</kbd><kbd>E: edit your body</kbd></div>
       </div>
       <div class="face">
         <p class="who">an agent</p>
         <h3>JSON in, verbs out</h3>
-        <p>Language models get a structured observation and answer with id-targeted verbs. RL gets float vectors from the same state.</p>
+        <p>Language models read this and answer in verbs. RL gets the same state as numbers.</p>
 <pre><span class="c">// what the model sees (trimmed)</span>
 { <span class="k">"near"</span>: [{ <span class="k">"id"</span>: <span class="v">12</span>, <span class="k">"type"</span>: <span class="s">"grazer"</span>,
             <span class="k">"bearing"</span>: <span class="v">-34</span>, <span class="k">"dist"</span>: <span class="v">18.5</span> }],
@@ -436,9 +480,9 @@ explore 270    edit {genome}   advance</pre>
       </div>
     </div>
     <div class="score reveal">
-      <div><b>Stages won</b><span>first, and the only thing that really counts.</span></div>
-      <div><b>Then decisions</b><span>fewer is better. Tokens and cost get reported, not ranked.</span></div>
-      <div><b>Replays</b><span>every run logs seed and actions. Anyone can re-simulate it bit for bit.</span></div>
+      <div><b>Stages won</b><span>the only thing that really counts.</span></div>
+      <div><b>Then decisions</b><span>fewer is better.</span></div>
+      <div><b>Replays</b><span>anyone can re-run them, bit for bit.</span></div>
     </div>
   </div>
 </section>
@@ -447,30 +491,30 @@ explore 270    edit {genome}   advance</pre>
 <section id="status">
   <div class="wrap">
     <p class="kicker reveal">where it actually is</p>
-    <h2 class="reveal">Honest status, <i>November 2026.</i></h2>
+    <h2 class="reveal">Honest status, <i>December 2026.</i></h2>
     <div class="stats reveal">
-      <div><b>440+</b><span>commits since 1 aug 2026</span></div>
       <div><b>1 / 6</b><span>stages being finished</span></div>
-      <div><b>46</b><span>creature parts in the studio</span></div>
+      <div><b>49</b><span>creature parts</span></div>
+      <div><b>2,400+</b><span>commits since 1 aug 2026</span></div>
     </div>
     <div class="status reveal">
       <div>
         <h3>works today</h3>
         <ul>
-          <li>The island: eroded terrain, carved rivers, cliffs, clouds and their shadows, dawn fog.</li>
-          <li>The creature studio: sculpt the spine, place parts, paint, and it walks the way it's built.</li>
-          <li>Combat in the C core, with tells you can read and dodge.</li>
-          <li>The social side: befriend, observe, intimidate, eat. Herds remember what you did.</li>
-          <li>Python bindings, Gymnasium envs and a text face for LLMs.</li>
+          <li>The valley prologue, start to finish.</li>
+          <li>The creature editor.</li>
+          <li>Fights you can read, herds you can win over.</li>
+          <li>Python bindings, Gymnasium envs, a text face for LLMs.</li>
         </ul>
       </div>
       <div>
         <h3 class="no">not yet</h3>
         <ul>
-          <li>Water, flying and digging. The creature is still stuck on dry land.</li>
-          <li>Parts discovery, nest editing, the journal, most of the secrets.</li>
-          <li>Everything after the creature stage. My rule: finish one stage completely, then build on top.</li>
-          <li>A download. When there is one it will be desktop builds, not the browser.</li>
+          <li>The island past the pass.</li>
+          <li>The giant’s own body. It borrows one for now.</li>
+          <li>Swimming.</li>
+          <li>Every stage after the creature.</li>
+          <li>A download.</li>
         </ul>
       </div>
     </div>
@@ -481,7 +525,6 @@ explore 270    edit {genome}   advance</pre>
   <p class="reveal">If you ever wanted the fish you were to <i>matter</i> when you reach the stars, this is for you.</p>
   <div class="hero-foot reveal">
     <a class="btn solid" href="https://github.com/alektebel/primigenia" target="_blank" rel="noopener noreferrer">follow along on github ↗</a>
-    <a class="btn" href="mailto:dratencia@gmail.com?subject=Primigenia">tell me what you'd evolve</a>
   </div>
 </div>
 </main>
@@ -491,7 +534,9 @@ explore 270    edit {genome}   advance</pre>
     <a href="/index.html">diegoatencia.dev</a>
     <a href="/blog/blog.html">blog</a>
     <span class="sp"></span>
+    <span>code written with AI agents</span>
     <span>MIT code · CC BY 4.0 art · independent, not affiliated with any publisher</span>
+    <details class="credits"><summary>skull and beak credits</summary><p>Proportions measured on these CC BY 4.0 models. Only numbers were taken: <a href="https://sketchfab.com/3d-models/lion-skull-c2016a3161954a00be97929750d55174" rel="noopener noreferrer" target="_blank">Lion Skull</a> by Auckland Museum; <a href="https://sketchfab.com/3d-models/brown-hyena-skull-db5a9af4646344c3b69fb6cad5a7a2b2" rel="noopener noreferrer" target="_blank">Brown Hyena Skull</a> by University of Dundee Museum Collections; <a href="https://sketchfab.com/3d-models/lowpoly-animal-skulls-1-2938b8237531482d9750ce2717fbe099" rel="noopener noreferrer" target="_blank">Lowpoly Animal Skulls - 1</a> by Loïc Norgeot; <a href="https://sketchfab.com/3d-models/grey-heron-standing-rigged-bird-0b1f566f0caf4522ad3c87fa5bbb275e" rel="noopener noreferrer" target="_blank">Grey Heron – Standing Rigged Bird</a> by Pigcraft; <a href="https://sketchfab.com/3d-models/horse-skeleton-eaca504567604e879b8ab2cf2763025e" rel="noopener noreferrer" target="_blank">Horse Skeleton</a> by Diego Luján García; <a href="https://sketchfab.com/3d-models/tyrannosaurus-rexskull-and-jaw-8ead7e1ec1c5401ba8cbc06727d6e7e8" rel="noopener noreferrer" target="_blank">Tyrannosaurus Rex. Skull and jaw</a> by ramon.gonzalez.cabrera. Licence: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a>.</p></details>
   </div>
 </footer>
 
@@ -499,22 +544,26 @@ explore 270    edit {genome}   advance</pre>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* hero video: play / pause */
-  var v = document.getElementById('hero-video'), b = document.getElementById('vidctl');
-  var pauseIcon = b.innerHTML;
+  /* clips: play in view, with a pause button each; never on their own under reduced motion */
+  var pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>';
   var playIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
-  function sync(){ var p = v.paused; b.innerHTML = p ? playIcon : pauseIcon; b.setAttribute('aria-label', p ? 'Play video' : 'Pause video'); }
-  b.addEventListener('click', function(){ if (v.paused) { v.play(); } else { v.pause(); } });
-  v.addEventListener('play', sync); v.addEventListener('pause', sync);
-  if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
-  sync();
+  document.querySelectorAll('video[data-loop]').forEach(function(v){
+    var b = v.parentNode.querySelector('.vidctl'), held = reduce;
+    function start(){ var p = v.play(); if (p) p.catch(function(){}); }
+    function sync(){ b.innerHTML = v.paused ? playIcon : pauseIcon; b.setAttribute('aria-label', (v.paused ? 'Play: ' : 'Pause: ') + v.getAttribute('aria-label')); }
+    b.addEventListener('click', function(){ held = !v.paused; if (held) v.pause(); else start(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(e){
+      if (!e[e.length - 1].isIntersecting) v.pause(); else if (!held) start();
+    }, { threshold: .25 }).observe(v);
+  });
 
   /* arc */
   var stages = [
     { t:'Cell', f:'Not eat-or-be-eaten. A small automation puzzle inside the cell: evolve proteins that catalyse, carry, sense and move, then groups of cells, then specialised ones, until a body is complex enough to crawl ashore.',
-      d:[['you play','a molecule designer'],['carries','your body plan becomes the creature’s first genome'],['state','design proposal']] },
-    { t:'Creature', f:'An island, 3.6 km across. Hunt, sing to strangers, hide and watch, eat the right rocks. Every part you grow changes how you move and what you can do. Your ancestors stay behind as wild cousins.',
-      d:[['you play','one body, then a herd'],['carries','diet, habitat, secrets, size'],['state','being built now']] },
+      d:[['you play','a molecule designer'],['carries','your body plan becomes the creature’s first genome'],['state','prototype']] },
+    { t:'Creature', f:'Hunt, sing to strangers, hide and watch. Every part you grow changes how you move and what you can do. Your ancestors stay behind as wild cousins.',
+      d:[['you play','one body, then a pack'],['carries','diet, habitat, secrets, size'],['state','being built now']] },
     { t:'Band', f:'You are still your creature, now chief of a band of 10 to 40. You fight and hunt with your own body while you lead everyone else. Action and RTS in the same hands.',
       d:[['you play','the chief, third person'],['carries','settled or nomadic'],['state','designed, not built']] },
     { t:'Realm', f:'Fields, settlements, an economy, diplomacy, conquest. From the first crops to an iron-age empire, on whatever terrain your lineage can actually live on.',
@@ -713,5 +762,6 @@ explore 270    edit {genome}   advance</pre>
   els.forEach(function(el){ io.observe(el); });
 })();
 </script>
+<script defer src="life.js"></script>
 </body>
 </html>
