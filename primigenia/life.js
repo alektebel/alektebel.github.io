@@ -129,7 +129,7 @@
   const paint = (c, it, p, look, blink, spin) => { c.save(); c.lineWidth = 1.3; c.lineJoin = c.lineCap = 'round'; it.kind.draw(c, it, p, look, blink, spin); c.restore(); };
 
   /* ---------- where nothing may grow, in page coordinates; measured only when the layout changes ---------- */
-  const SOLID = 'img,video,button,pre,kbd,figure,li,.kicker,.btn,.arc-scroll,.ledger,.types,.ask,.two,.score,.traits,.bar';
+  const SOLID = 'img,video,button,pre,kbd,figure,li,.kicker,.btn,.six,.ledger,.types,.ask,.two,.score,.traits,.bar';
   let blocks = [], stale = true;
   const measure = () => {
     stale = false; blocks = [];
@@ -140,7 +140,7 @@
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (!node.data.trim() || node.parentElement.closest('script,style,.arc-scroll,.types')) continue;
+      if (!node.data.trim() || node.parentElement.closest('script,style,.six,.types')) continue;
       range.selectNodeContents(node);
       for (const r of range.getClientRects()) keep(r, node.parentElement);
     }
