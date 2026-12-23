@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f2ed; --panel: #efece4; --ink: #111110; --body: #3c3a35;
-    --muted: #6b6862; --faint: #9a958b; --line: #111110; --soft-line: #ddd8cb;
-    --accent: #ff3b1f; --green: #1f7a3d;
+    --bg: #f7f1e1; --panel: #f1e9d5; --ink: #13224a; --body: #33405f;
+    --muted: #5a6583; --faint: #8b93ab; --line: #13224a; --soft-line: #dcd2b8;
+    --accent: #2f55d4; --green: #1f7a3d;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); }
@@ -23,11 +23,11 @@
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
   .topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 22px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .topbar .brand { font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-bottom: 1px solid #c9c4b8; }
+  .topbar .brand { font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-bottom: 1px solid #c9bfa3; }
   .topbar .title { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
   .topbar .title .dot { color: var(--accent); }
   .topbar .grow { flex: 1 1 auto; }
-  .topbar .actions a { font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-bottom: 1px solid #c9c4b8; }
+  .topbar .actions a { font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-bottom: 1px solid #c9bfa3; }
 
   main { max-width: 1040px; margin: 0 auto; padding: 34px 26px 90px; }
   h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.03; margin: 8px 0 0; }
@@ -212,5 +212,5 @@ function renderProjects(projects, info) {
   catch (e) { document.getElementById("exercises").innerHTML = '<p class="empty">Exercise catalog unavailable.</p>'; }
 })();
 </script>
-</body>
+<script defer src="/assets/personal/margins.js"></script></body>
 </html>

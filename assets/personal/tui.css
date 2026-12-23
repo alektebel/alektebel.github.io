@@ -1,13 +1,13 @@
 /* Blog — one quiet reading column, matching the home page palette. */
 :root{
   color-scheme:light;
-  --paper:#f4f2ed;
-  --ink:#111110;
-  --text:#2a2926;
-  --muted:#6b6862;
-  --line:#ddd8cb;
-  --soft:#ebe8e1;
-  --accent:#ff3b1f;
+  --paper:#f7f1e1;
+  --ink:#13224a;
+  --text:#22305a;
+  --muted:#5a6583;
+  --line:#dcd2b8;
+  --soft:#ece4cd;
+  --accent:#2f55d4;
   --sans:'Space Grotesk',system-ui,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }

@@ -1,4 +1,4 @@
-:root{color-scheme:light;--paper:#f4f2ed;--ink:#111110;--muted:#6b6862;--line:#ddd8cb;--accent:#ff3b1f}
+:root{color-scheme:light;--paper:#f7f1e1;--ink:#13224a;--muted:#5a6583;--line:#dcd2b8;--accent:#2f55d4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif}
@@ -15,7 +15,7 @@ button{cursor:pointer}
 .ask-row button{min-height:52px;padding:0 24px;background:var(--ink);color:var(--paper);border:0;font-family:'IBM Plex Mono',monospace;font-size:14px}
 .ask-row button:hover{background:var(--accent)}
 .ask-row button:disabled{opacity:.55;cursor:wait}
-.ask-status,.ask-answer{margin:12px 0 0;padding:16px 18px;background:#e9e5dc;border-left:2px solid var(--accent);font-size:15px;white-space:pre-wrap}
+.ask-status,.ask-answer{margin:12px 0 0;padding:16px 18px;background:#ece4cd;border-left:2px solid var(--accent);font-size:15px;white-space:pre-wrap}
 [hidden]{display:none!important}
 @media(max-width:640px){body>div>header{padding-top:16px!important;padding-bottom:12px!important}body>div>main>section:first-child{padding-top:12px!important}h1{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -25,7 +25,7 @@ button{cursor:pointer}
 /* Vertical scroll drives the project row sideways on wide viewports. */
 .projects-section{margin-top:24px;margin-bottom:0}
 .projects-content{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px);width:100%}
-.project-window{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#9a958b transparent}
+.project-window{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#8b93ab transparent}
 .project-track{width:max-content}
 .project-group{display:flex;gap:32px}
 .project-card{width:min(350px,78vw);flex:none}
@@ -33,9 +33,9 @@ button{cursor:pointer}
 .projects-section.has-scroll .projects-sticky{position:sticky;top:0}
 .projects-section.has-scroll .project-window{overflow:hidden}
 .projects-section.has-scroll .project-track{will-change:transform}
-.barrapp-visual{display:flex;align-items:center;justify-content:center;gap:10px;aspect-ratio:4 / 3;overflow:hidden;background:#e9e5dc;padding:12px;box-sizing:border-box}
-.barrapp-visual video{display:block;height:100%;width:auto;max-width:calc(50% - 5px);object-fit:contain;border-radius:18px;box-shadow:0 0 0 1px #d5d0c5,0 10px 24px #11111014;background:#f4f2ed}
-.unibox-visual{aspect-ratio:4 / 3;display:block;overflow:hidden;background:#eceae4}
+.barrapp-visual{display:flex;align-items:center;justify-content:center;gap:10px;aspect-ratio:4 / 3;overflow:hidden;background:#ece4cd;padding:12px;box-sizing:border-box}
+.barrapp-visual video{display:block;height:100%;width:auto;max-width:calc(50% - 5px);object-fit:contain;border-radius:18px;box-shadow:0 0 0 1px #d5cbb0,0 10px 24px #13224a14;background:#f7f1e1}
+.unibox-visual{aspect-ratio:4 / 3;display:block;overflow:hidden;background:#ece4cd}
 .unibox-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 .primigenia-visual{position:relative;display:block;aspect-ratio:4 / 3;overflow:hidden;background:#0e100c}
 .primigenia-visual video{display:block;width:100%;height:100%;object-fit:cover}
