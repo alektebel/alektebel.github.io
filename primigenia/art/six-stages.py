@@ -225,7 +225,6 @@ def strand(p, col, amp=11, turn=74, cls='line', w=1.8):
 # ---------------------------------------------------------------- the same animal, posable
 # Facing right, ground at y = 0. A pose is a list of (x, y, radius) stations from tail tip to skull.
 FACE = HEAD
-FACE34 = [(-30, 18), (-31, -24), (-8, -47), (26, -58), (54, -52), (74, -35), (94, -40), (112, -34), (121, -10), (114, 16), (92, 37), (62, 53), (30, 56), (0, 47)]
 class Rig:
     def __init__(s, uid, light=(.6, -.8), lit='#f2b878', shade='#6a3526', deep='#2a1512', rim='#ffe2b0', spots='#2a1512', eye=DAWN, soft=13, rw=5, far=.5, flat=None):
         l = math.hypot(*light); s.L = (light[0] / l, light[1] / l); s.__dict__.update(uid=uid, lit=lit, shade=shade, deep=deep, rim=rim, spots=spots, eye=eye, soft=soft, rw=rw, far=far, flat=flat); s.defs = ''; s.out = ''; s.k = 0; s.rnd = random.Random(uid)
@@ -281,13 +280,25 @@ class Rig:
         P = [(x - face * u * k, y + (v - 29) * k) for u, v in ((18, 4), (20, 18), (10, 29), (-40, 30), (-80, 29), (-88, 18), (-64, 5), (-30, -6), (-6, -14))]
         s.part(P, soft=5, rw=3, far=far)
         for q in (0, 1, 2): s.claw(x + face * (84 - q * 22) * k, y - (12 - q * 2) * k, 0 if face > 0 else math.pi, 24 * k, 5.5 * k)
-    def grip(s, x, y, a, far=False, k=1.0):
-        """Three clawed toes closed round a shaft that crosses the palm at angle a."""
-        ux, uy = math.cos(a), math.sin(a)
-        for q in (-1, 0, 1):
-            cx, cy = x + ux * q * 13 * k, y + uy * q * 13 * k
-            s.part(tube([(cx + uy * 14 * k, cy - ux * 14 * k, 7 * k), (cx, cy, 8 * k), (cx - uy * 13 * k, cy + ux * 13 * k, 6 * k)]), soft=3, rw=2.4, far=far)
-            s.claw(cx - uy * 17 * k, cy + ux * 17 * k, a + math.pi * .62, 15 * k, 4 * k)
+    def digit(s, st, far=False, k=1.0):
+        s.part(tube(st), soft=3 * k, rw=2.6 * k, far=far); (x0, y0, _), (x1, y1, r) = st[-2:]; an = math.atan2(y1 - y0, x1 - x0)
+        s.claw(x1 + math.cos(an) * r * .4, y1 + math.sin(an) * r * .4, an, 17 * k, r * .8)
+    def palm(s, x, y, a, far=False, k=1.0): ux, uy = math.cos(a), math.sin(a); s.part([(x + (ux * u - uy * v) * k, y + (uy * u + ux * v) * k) for u, v in ((-20, -13), (4, -18), (20, -14), (24, 0), (18, 14), (2, 18), (-20, 13))], soft=4, rw=3, far=far)
+    def grip(s, x, y, a, far=False, k=1.0, shaft=None):
+        """Forelimb closed round a shaft running along angle a. The palm lies behind it, three fingers come over the front, the fourth digit locks them from below."""
+        ux, uy = math.cos(a), math.sin(a); W_ = lambda u, v: (x + ux * u * k - uy * v * k, y + uy * u * k + ux * v * k)   # u along the shaft, v across it, away from the arm
+        s.part([W_(u, v) for u, v in ((-24, -17), (-6, -25), (20, -20), (27, -4), (22, 9), (-20, 9), (-29, -3))], soft=4, rw=3, far=far)
+        if shaft and not s.flat:
+            for col, w, o in shaft: p, q = W_(-42, o), W_(42, o); s.out += f'<path d="M{n(p[0])} {n(p[1])}L{n(q[0])} {n(q[1])}" stroke="{col}" stroke-width="{w}"/>'
+        for u, l in ((-16, 1.0), (0, 1.1), (16, 1.0)):
+            s.digit([(*W_(u - 1, -17), 8.5 * k), (*W_(u + 2, -2), 9.5 * k), (*W_(u + 1, 12 * l), 7.5 * k), (*W_(u - 5, 19 * l), 5 * k)], far, k)
+        s.digit([(*W_(-24, -14), 8 * k), (*W_(-34, -3), 7.5 * k), (*W_(-31, 9), 5 * k)], far, k * .85)
+    def paw(s, x, y, a, far=False, k=1.0, bend=.55, spread=.34):
+        """The same hand open: laid on something or hanging loose."""
+        q = a - 1.0; P = lambda r, an: (x + math.cos(an) * r * k, y + math.sin(an) * r * k)
+        s.digit([(*P(4, q), 8 * k), (*P(20, q), 7 * k), (*P(31, q + .3), 4.6 * k)], far, k * .85); s.palm(x, y, a, far, k)
+        for i in (-1, 0, 1): an = a + i * spread; s.digit([(*P(10, an), 8.5 * k), (*P(29, an), 7.5 * k), (*P(45, an + bend * .35), 5 * k)], far, k)
+    def forefoot(s, x, y=0, far=False, k=.86): s.foot(x, y, far, k); s.digit([(x - 4 * k, y - 30 * k, 7 * k), (x + 14 * k, y - 27 * k, 6 * k), (x + 24 * k, y - 19 * k, 4.5 * k)], far, k * .8)
     # ---- heads
     def head(s, x, y, a=0, k=1.0, squash=1.0, blink=True):
         ca, sa = math.cos(a) * k, math.sin(a) * k; hp = lambda u, v: (x + u * squash * ca - v * sa, y + u * squash * sa + v * ca); s.hp = hp
@@ -295,13 +306,24 @@ class Rig:
         s.part([hp(u, v) for u, v in FACE], f'<path d="{st}" stroke="{s.spots}" stroke-width="{n(8*k)}" stroke-linecap="round"/><path d="M{n(m[0][0])} {n(m[0][1])}Q{n(m[1][0])} {n(m[1][1])} {n(m[2][0])} {n(m[2][1])}" fill="none" stroke="{s.deep}" stroke-width="{n(4.5*k)}" stroke-linecap="round"/>', soft=11 * k)
         nx, ny = hp(116, -38); s.add(f'<ellipse cx="{n(nx)}" cy="{n(ny)}" rx="{n(9*k)}" ry="{n(6.5*k)}" fill="{INK}"/>'); s.eyeball(*hp(56, -20), k, 1, blink)
     def eyeball(s, x, y, k, w=1.0, blink=True): s.add(f'<g{" class=" + chr(34) + "blink" + chr(34) if blink else ""}><ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(18*k*w)}" ry="{n(16*k)}" fill="{INK}"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(12.5*k*w)}" ry="{n(12.5*k)}" fill="{s.eye}"/><ellipse cx="{n(x+k)}" cy="{n(y)}" rx="{n(3.4*k*w)}" ry="{n(10.6*k)}" fill="{INK}"/><circle cx="{n(x+4*k*w)}" cy="{n(y-4*k)}" r="{n(3.2*k)}" fill="#fff"/></g>')
-    def head34(s, x, y, k=1.0, a=0):
-        """Three quarters from the front: the muzzle comes towards us, the far eye shows at the edge."""
+    def head_to(s, x, y, a=0, k=1.0):
+        """The profile head swung a little towards us: same muzzle, eye and stripes; of the far eye only the brow shows."""
+        q = .93; ca, sa = math.cos(a) * k, math.sin(a) * k; hp = lambda u, v: (x + u * q * ca - v * sa, y + u * q * sa + v * ca); s.hp = hp
+        s.part([hp(u, v) for u, v in ((60, -34), (70, -46), (82, -47), (94, -42), (100, -34), (84, -26))], soft=4, rw=3)
+        st = ''.join(s.spot(*hp(u, v), a + .9, 13 * k) for u, v in ((-2, -24), (14, -36), (4, 0), (20, 14), (-14, 12), (30, -41)))
+        F = [(-26, 20), (-22, -22), (2, -41), (34, -51), (60, -45), (82, -33), (102, -40), (122, -43), (138, -30), (142, -8), (133, 11), (108, 27), (74, 46), (40, 55), (4, 49)]
+        top = [hp(u, v) for u, v in ((62, -45), (82, -33), (102, -40), (122, -43), (136, -31), (120, -26), (96, -20), (76, -24))]; m = [hp(140, -10), hp(104, 1), hp(60, 24)]; m2 = [hp(141, -12), hp(134, -2), hp(124, -5)]
+        s.part([hp(u, v) for u, v in F], f'<path d="{smooth(top)}" fill="{mix(s.lit, BONE, .45)}" fill-opacity=".8"/><path d="{smooth([hp(u, v) for u, v in ((142, 0), (112, 10), (70, 30), (44, 60), (90, 60), (150, 30))])}" fill="{mix(s.lit, BONE, .45)}" fill-opacity=".45"/><path d="{st}" stroke="{s.spots}" stroke-width="{n(8.5*k)}" stroke-linecap="round"/><path d="{smooth(m, False)}" fill="none" stroke="{s.deep}" stroke-width="{n(4.8*k)}" stroke-linecap="round"/>', soft=11 * k)
+        e = hp(126, -36); s.add(f'<g transform="rotate({n(math.degrees(a)+12)} {n(e[0])} {n(e[1])})"><ellipse cx="{n(e[0])}" cy="{n(e[1])}" rx="{n(13*k)}" ry="{n(8.5*k)}" fill="{INK}"/><path d="M{n(e[0]-5*k)} {n(e[1]-4*k)}q{n(5*k)} {n(-3*k)} {n(10*k)} 0" stroke="#fff" stroke-opacity=".45" stroke-width="{n(2*k)}" fill="none" stroke-linecap="round"/></g>'); s.eyeball(*hp(54, -19), k)
+    def head_away(s, x, y, a=0, k=1.0):
+        """The same head swung away from us: back of the skull, cheek and brow near; the muzzle runs off beyond them."""
         ca, sa = math.cos(a) * k, math.sin(a) * k; hp = lambda u, v: (x + u * ca - v * sa, y + u * sa + v * ca); s.hp = hp
-        st = ''.join(s.spot(*hp(u, v), a + 1.0, 13 * k) for u, v in ((-18, -20), (0, -36), (-10, 0), (4, 12), (-20, 16), (18, -48), (12, 30)))
-        q = hp(70, -44); s.part([(q[0] + 19 * k * math.cos(i), q[1] + 17 * k * math.sin(i)) for i in [j * .785 for j in range(8)]], soft=4, rw=4); s.eyeball(*hp(76, -45), k * .72, .7)
-        s.part([hp(u, v) for u, v in FACE34], f'<path d="{st}" stroke="{s.spots}" stroke-width="{n(9*k)}" stroke-linecap="round"/><path d="{smooth([hp(u, v) for u, v in ((40, 60), (60, 30), (90, 10), (126, -2), (126, 40), (80, 66))])}" fill="{mix(s.lit, BONE, .35)}"/><path d="M{n(hp(122,2)[0])} {n(hp(122,2)[1])}Q{n(hp(92,12)[0])} {n(hp(92,12)[1])} {n(hp(50,27)[0])} {n(hp(50,27)[1])}" fill="none" stroke="{s.deep}" stroke-width="{n(5*k)}" stroke-linecap="round"/>', soft=10 * k)
-        q = hp(102, -33); s.add(f'<ellipse cx="{n(q[0])}" cy="{n(q[1])}" rx="{n(14*k)}" ry="{n(9*k)}" fill="{INK}"/>'); s.eyeball(*hp(40, -20), k * 1.05)
+        st = ''.join(s.spot(*hp(u, v), a + an, 14 * k) for u, v, an in ((-8, -28, .8), (12, -40, .7), (-18, -6, .9), (4, -8, .9), (30, -44, .7), (8, 14, 1), (27, -4, 1)))
+        F = [(-34, 24), (-37, -14), (-22, -43), (10, -57), (40, -54), (61, -43), (78, -36), (94, -40), (109, -38), (118, -26), (117, -8), (106, 8), (86, 22), (62, 38), (28, 50), (-6, 48)]
+        line = lambda q, w, o, c: f'<path d="{smooth([hp(u, v) for u, v in q], False)}" fill="none" stroke="{c}" stroke-width="{n(w*k)}" stroke-opacity="{o}" stroke-linecap="round"/>'
+        s.part([hp(u, v) for u, v in F], f'<path d="{st}" stroke="{s.spots}" stroke-width="{n(8.5*k)}" stroke-linecap="round"/>' + line([(48, 0), (56, 14), (52, 30), (36, 42)], 10, .38, s.shade) + line([(118, -13), (100, -4), (76, 11)], 4.6, 1, s.deep), soft=11 * k)
+        e = hp(108, -35); s.add(f'<ellipse cx="{n(e[0])}" cy="{n(e[1])}" rx="{n(8*k)}" ry="{n(6*k)}" fill="{INK}"/>'); s.eyeball(*hp(67, -20), k, .74)
+        s.add(line([(48, -36), (62, -38), (76, -30)], 6, 1, s.spots))
     def put(s, x, y, k, more=''): return f'<g transform="translate({n(x)} {n(y)}) scale({k})"{more}>{s.out}</g>'
 
 # half risen on the haunches, one forelimb still on the ground
@@ -371,27 +393,60 @@ def cell(m=False):
     panel('cell', d, zoom(m, 448, b), '.swim{animation:s 9s ease-in-out infinite alternate}@keyframes s{from{transform:translateY(-5px)}to{transform:translateY(6px)}}.rise{animation:r 11s ease-in-out infinite alternate}@keyframes r{to{transform:translateY(-26px)}}', m)
 
 # ================================================================ 2 creature
+# three quarters from the front, low to the ground, weight on three feet
+PROWL = [(-392, -330, 6), (-344, -322, 13), (-282, -304, 22), (-212, -290, 36), (-138, -284, 53), (-58, -280, 65), (24, -278, 72), (98, -294, 68), (152, -334, 53), (188, -392, 40), (212, -450, 33), (240, -500, 31)]
+def grazer(x, y, k, face=1, up=False, lit='#c9d98a', shade='#3f5a34'):
+    """A round, small-eared grazer of the valley, far off."""
+    B = [(-92, -58), (-80, -98), (-36, -124), (20, -122), (62, -100), (78, -66), (58, -36), (0, -28), (-64, -32)]; H_ = [(56, -112), (74, -146), (102, -150), (126, -128), (128, -112), (104, -100), (76, -84)] if up else [(58, -90), (80, -92), (104, -66), (118, -36), (106, -26), (84, -38), (64, -54)]
+    e = (84, -148) if up else (78, -90); g = ''.join(f'<path d="M{q} -44l-4 44h24l0 -44Z" fill="{shade}"/>' for q in (-62, -30, 22, 48))
+    return f'<g transform="translate({x} {y}) scale({k*face} {k})">{g}<path d="{smooth(B)}{smooth(H_)}" fill="{shade}"/><path d="{smooth([(u*.9+8*face, v*.93-14) for u, v in B])}" fill="{mix(shade, lit, .35)}"/><path d="{smooth(B[1:6], False)}M{H_[0][0]} {H_[0][1]}L{H_[1][0]} {H_[1][1]}L{H_[2][0]} {H_[2][1]}" fill="none" stroke="{lit}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="{e[0]}" cy="{e[1]}" rx="6" ry="13" fill="{shade}" stroke="{lit}" stroke-width="4"/></g>'
 def creature(m=False):
-    d = grad('s', [(0, '#6ea6bf'), (.45, '#bcd6cf'), (.7, '#f1e7c4')]) + glow('g', '#fff3cf', .95) + grad('v1c', [(0, '#a79a80'), (1, '#7d8468')])
-    pd, p = place('v1', '#e6d6ac', '#6d6f63', '#4b4f42', '#9fa990'); d += pd
-    f = lambda x: 520 + 40 * math.sin(x / 330 + 2.2) + x * .012 + 74 * (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (x - 900) / 260)))
-    b = rect('url(#s)') + '<circle cx="1390" cy="60" r="340" fill="url(#g)"/><circle cx="1390" cy="60" r="34" fill="#fffbe9"/>'
-    b += ''.join(f'<path d="{smooth([(x-w,y),(x-w*.5,y-13),(x,y-19),(x+w*.6,y-11),(x+w,y),(x,y+5)])}" fill="#fff" fill-opacity="{o}"/>' for x, y, w, o in ((330, 70, 130, .5), (460, 86, 80, .4), (1010, 52, 100, .5), (1200, 118, 60, .4)))
-    b += '<path d="M690 58q9 -9 17 0q8 -9 17 0M744 40q7 -7 13 0q6 -7 13 0M650 34q6 -6 11 0q5 -6 11 0" fill="none" stroke="#33402f" stroke-width="2.6" stroke-linecap="round"/>'
-    b += p + canopy(414, '#7f9a5e', 5, 12, 24) + canopy(444, '#54793e', 6, 18, 34) + rect('#41662f', 540, 160) + canopy(478, '#35582a', 7, 22, 44)
-    b += f'<path d="{hill(f)}" fill="{GRASS}"/><path d="{hill(lambda x: f(x) + 34 + 12*math.sin(x/90))}" fill="#69a83a"/><path d="{hill(lambda x: f(x) + 84 + 14*math.sin(x/120+1))}" fill="#3f7427"/>'
-    b += blades(0, '#a8dc68', 11, 150, (12, 30), slope=lambda x: f(x) + 6) + blades(0, '#4d8a2e', 12, 170, (14, 38), slope=lambda x: f(x) + 44)
-    # river from the pass
-    b += '<path d="M1092 520C1150 540 1170 552 1150 572S1030 620 1120 720L1400 720C1240 650 1290 610 1290 584S1200 548 1112 520Z" fill="#cfe5dc"/><path d="M1190 560q30 8 40 22M1200 596q-50 16 -60 36M1220 620q-20 20 4 40" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" class="twinkle"/>'
-    if m: b = f'<g transform="translate(-175 0)">{b}</g>' + ''
-    g = 604
-    b += f'<path d="{smooth([(250,g-6),(420,g-20),(640,g-18),(800,g-8),(860,g+2),(700,g+14),(420,g+20),(240,g+12)])}" fill="#1f4417" fill-opacity=".75"/>'
-    # the shell it came from
-    b += f'<g transform="translate({404 if m else 1000} {g-6})"><path d="M-46 0C-50 -34 -36 -48 -30 -52L-22 -38L-10 -56L2 -36L16 -52L24 -34L38 -42C46 -22 44 -8 38 0Q0 12 -46 0Z" fill="{BONE}"/><path d="M-46 0C-50 -34 -36 -48 -30 -52L-26 -45C-32 -20 -20 0 6 6Q-20 8 -46 0Z" fill="#b7a884"/><path d="M-14 -22l6 5M8 -14l7 -3M22 -24l3 6" stroke="#3a2618" stroke-width="6" stroke-linecap="round"/></g>'
-    q = beast('b', 636, g, 330, -.32, .12, 34, light='#f6dfae', dark='#b98a55', far=.35); d += q[0]; b += q[1]
-    b += blades(0, '#2c5a1c', 13, 60, (20, 44), 330, 900, slope=lambda x: g + 18)
-    b += f'<path d="{hill(lambda x: 664 + 14*math.sin(x/150+.6))}" fill="#12250d"/>' + blades(0, '#12250d', 14, 260, (26, 92), slope=lambda x: 676 + 14*math.sin(x/150+.6))
-    panel('creature', d, zoom(m, 345, b), '', m)
+    X, Y, s = (356, 744, .92) if m else (640, 628, .93)
+    d = grad('s', [(0, '#5e9bb5'), (.42, '#b9d6c4'), (.72, '#fbeeb8')]) + glow('g', '#fff6cf', 1) + grad('v1c', [(0, '#a3a184'), (1, '#93a777')]) + grad('hz', [(0, '#fbeeb8', 0), (.55, '#fbeeb8', .75), (1, '#fbeeb8', 0)])
+    pd, p = place('v1', '#efe0b0', '#6c7a68', '#56634f', '#a9b48f'); d += pd
+    b = rect('url(#s)') + '<circle cx="1330" cy="96" r="460" fill="url(#g)"/><circle cx="1330" cy="96" r="38" fill="#fffdf0"/>'
+    b += ''.join(f'<path d="{smooth([(x-w,y),(x-w*.5,y-13),(x,y-19),(x+w*.6,y-11),(x+w,y),(x,y+5)])}" fill="#fff" fill-opacity="{o}"/>' for x, y, w, o in ((300, 66, 130, .5), (430, 84, 80, .4), (1010, 48, 100, .55)))
+    b += f'<g transform="translate(0 56)">{p}</g>' + canopy(452, '#9cb276', 5, 10, 20) + '<rect x="-20" y="410" width="1660" height="90" fill="url(#hz)"/>' + canopy(480, '#6a8d4c', 6, 16, 30) + canopy(502, '#456b36', 7, 20, 38) + rect('#456b36', 560, 150)
+    # a long meadow, seen from down in it
+    f = lambda x: 524 + 9 * math.sin(x / 240 + 1); b += f'<path d="{hill(f)}" fill="#a9d95f"/><path d="{hill(lambda x: f(x) + 26 + 6*math.sin(x/90))}" fill="#7cbc45"/><path d="{hill(lambda x: f(x) + 62 + 8*math.sin(x/130+2))}" fill="#4c8a2f"/>'
+    b += '<path d="M1090 524C1150 530 1200 536 1180 546S1090 566 1130 584S1290 612 1330 720H1560C1480 620 1300 600 1230 580S1290 556 1290 544S1190 526 1110 522Z" fill="#dff0dc"/><path d="M1160 536q40 4 60 8M1170 572q40 14 80 22M1300 616q50 20 80 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" class="twinkle"/>'
+    b += ''.join(f'<path d="M{x-60*k:.0f} {y}q-90 6 -150 10q90 8 190 -4Z" fill="#2f5a22" fill-opacity=".5"/>' for x, y, k in ((1330, 570, .7), (1236, 546, .44), (1424, 550, .5)))
+    gz = grazer(1236, 546, .44, 1) + grazer(1424, 550, .5, -1) + grazer(1330, 570, .7, -1, True)
+    b += f'<g transform="translate(-116 4)">{gz}</g>' if m else gz
+    b += blades(0, '#cdf07e', 11, 170, (10, 26), slope=lambda x: f(x) + 6) + blades(0, '#5c9c35', 12, 170, (14, 36), slope=lambda x: f(x) + 40)
+    if m: b = f'<g transform="translate(-250 0)">{b}</g>'
+    b = zoom(m, 345, b)
+    # the nest it is standing over
+    def nest(x, y, k):
+        r = random.Random(3); o = f'<g transform="translate({x} {y}) scale({k})"><ellipse cx="0" cy="12" rx="150" ry="26" fill="#16320f" fill-opacity=".8"/><path d="M-128 -22Q0 -54 128 -22L112 14Q0 34 -112 14Z" fill="#7a5a30"/>'
+        def egg(cx, cy, rot, h=1): return f'<g transform="translate({cx} {cy}) rotate({rot}) scale({h})"><path d="M0 -52C26 -52 38 -14 38 6C38 30 20 42 0 42C-20 42 -38 30 -38 6C-38 -14 -26 -52 0 -52Z" fill="#b9a888"/><path d="M6 -50C28 -46 38 -12 38 6C38 26 24 38 8 40C-14 34 -22 10 -16 -14C-12 -34 -4 -48 6 -50Z" fill="#fbf3dd"/><path d="M-8 -20l6 5M14 -6l7 -2M-4 12l5 6M18 18l5 -3M4 -34l5 1" stroke="{INK}" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/></g>'
+        o += egg(-34, -44, -14) + egg(38, -46, 10, 1.05)
+        for col, w, q in (('#5a3f20', 9, 26), ('#c99a52', 6, 34), ('#f3d58e', 4, 22)):
+            t = ''
+            for _ in range(q): u = r.uniform(-122, 96); v = -16 + 26 * (1 - (u / 130) ** 2) + r.uniform(-16, 8); t += f'M{n(u)} {n(v)}l{n(r.uniform(24, 58))} {n(r.uniform(-15, 13))}'
+            o += f'<path d="{t}" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>'
+        return o + '</g>'
+    b += f'<path d="{smooth([(X-430*s, Y-8), (X-160*s, Y-26), (X+120*s, Y-14), (X+240*s, Y+6), (X+40*s, Y+30), (X-300*s, Y+22), (X-520*s, Y+14)])}" fill="#1f4417" fill-opacity=".8"/>'
+    r = Rig('b', light=(.84, -.54), lit='#efd49c', shade='#9a6c46', deep='#3f2a1c', rim='#fffbe2', spots='#3a2618', soft=17, rw=8, far=.42); B = PROWL
+    # far side: hind leg pushing off, forefoot lifted in mid step
+    r.limb([(-90, -290, 30), (-62, -222, 48), (-22, -160, 35), (-34, -104, 21), (-76, -56, 15), (-74, -22, 13)], far=True); r.foot(-70, -14, far=True, k=.92)
+    r.limb([(142, -318, 24), (178, -254, 31), (222, -206, 21), (232, -150, 15), (206, -112, 12), (200, -100, 12)], far=True); r.paw(202, -94, 1.95, far=True, k=.92, bend=-.5, spread=.26)
+    r.spines(B, (.37, .45, .53, .61, .69), (46, 62, 68, 60, 44), .3, .92, 12)
+    chest = smooth([(118, -346), (160, -356), (196, -410), (222, -440), (232, -400), (206, -330), (160, -262), (100, -236), (92, -276)])
+    r.part(tube(B), f'<path d="{chest}" fill="{BONE}" fill-opacity=".5"/>' + r.belly(B, .3, .62, -.86, 30, .4) + r.coat(B, .08, .97, (.74, .42, .1, -.24), .034, (.36, .66, -.1, .66), 13))
+    r.limb([(-168, -300, 28), (-158, -246, 60), (-116, -176, 47), (-88, -124, 29), (-108, -78, 19), (-140, -42, 15), (-134, -12, 14)]); r.foot(-128, 0)
+    r.out += r.rings(B, .47, .26, 47)
+    r.limb([(76, -330, 26), (92, -268, 43), (110, -194, 29), (98, -128, 20), (92, -66, 14), (102, -14, 14)]); r.forefoot(108, 12, k=.98)
+    r.head_to(240, -500, -.1, 1.04)
+    d += r.defs; b += r.put(X, Y, s)
+    b += nest(*((566, 764, .95) if m else (934, 634, .95)))
+    # down among the stems
+    g = lambda x: 668 + 10 * math.sin(x / 150 + .6)
+    fg = blades(0, '#2f6420', 13, 90, (20, 52), slope=lambda x: g(x) - 6) + f'<path d="{hill(g)}" fill="#10220c"/>' + blades(0, '#10220c', 14, 230, (22, 76), slope=lambda x: g(x) + 10) + blades(720, '#0b1808', 21, 34, (150, 330), 1440, 1640) + blades(720, '#0b1808', 22, 20, (120, 260), -30, 130)
+    fg += ''.join(f'<path d="M{x} 720Q{x+q*.3:.0f} {y+130} {x+q} {y}" stroke="#0b1808" stroke-width="5" fill="none"/><path d="M{x+q} {y}' + ''.join(f'm0 0l{-13 if i % 2 else 13} -9m{13 if i % 2 else -13} -3' for i in range(9)) + '" stroke="#0b1808" stroke-width="8" stroke-linecap="round" fill="none"/>' for x, q, y in ((1486, -34, 420), (1532, 20, 370), (1580, -20, 450), (60, 26, 470)))
+    b += zoom(m, 345, fg)
+    if m: b += '<path d="M0 836H800V860H0Z" fill="#10220c"/>'
+    panel('creature', d, b, '', m)
 
 # ================================================================ 4 realm
 def spine_tower(x, y, w, h, stone, lit, band, win='#ffd58a'):
@@ -427,7 +482,7 @@ def band(m=False):
     # a huge shadow of the animal on the wall behind
     def pose(r):
         r.limb([(-60, -210, 30), (-48, -170, 54), (6, -120, 46), (44, -84, 29), (14, -54, 18), (-26, -38, 14), (-22, -14, 12)], far=True); r.foot(-18, -6, far=True)
-        r.limb([(130, -350, 20), (148, -270, 26), (176, -190, 18), (164, -110, 12), (176, -20, 11)], far=True); r.foot(180, 0, far=True, k=.86)
+        r.limb([(130, -350, 20), (148, -270, 26), (176, -190, 18), (164, -110, 12), (176, -20, 11)], far=True); r.forefoot(180, 0, far=True)
         r.spines(RISING, (.3, .39, .48, .57, .66, .75), (38, 54, 62, 58, 46, 34))
         r.part(tube(RISING), r.belly(RISING, .3, .92) + r.coat(RISING, .1, .97, hold=(.36, .66, -.1, .7)))
         r.limb([(-118, -190, 30), (-100, -160, 62), (-42, -112, 54), (2, -78, 34), (-28, -50, 21), (-74, -34, 15), (-70, -14, 13)]); r.foot(-66, 0)
@@ -440,11 +495,11 @@ def band(m=False):
     b += zoom(m, 470, canopy(540, '#1a0f16', 6, 18, 38))
     fl = Y - 74
     b += f'<path d="{hill(lambda x: fl + ((x - fx) / 520) ** 2 * 9)}" fill="#4d231c"/><ellipse cx="{n(fx-60)}" cy="{fl+66}" rx="560" ry="74" fill="#d9733d" fill-opacity=".5"/><circle cx="{n(fx)}" cy="{n(fy-40)}" r="{430 if not m else 400}" fill="url(#g)"/>'
-    H = ((70, 26, .4, 0, 1), (690, 30, .34, 0, -1)) if m else ((250, 34, .62, 1, 1), (440, 16, .36, 0, 1), (1296, 18, .4, 0, -1), (1470, 40, .66, 0, -1))
+    H = ((70, 26, .4, 0, 1), (690, 30, .34, 0, -1)) if m else ((250, 30, .5, 0, 1), (440, 16, .36, 0, 1), (1500, 22, .46, 0, -1), (1322, 34, .7, 1, -1))
     b += ''.join(hut(x, fl + y, k, mk, q) for x, y, k, mk, q in H)
     if m: b += hut(560, fl + 34, .5, True, 1)
     warm = dict(light='#e9a566', dark='#5c2e22', deep='#2a1512', spots='#2a1512', rim='#ffd9a0', far=.6, spines=4, sign=False)
-    for u, x, g, h, fc, nk in ((('p', 640, 48, 50, -1, .1), ('q', 730, 60, 62, -1, .3)) if m else (('p', 384, 48, 60, 1, .1), ('q', 1236, 50, 62, -1, .2), ('r', 1372, 62, 80, -1, -.3), ('t', 1180, 60, 42, -1, .3), ('v', 476, 44, 44, 1, .3))):
+    for u, x, g, h, fc, nk in ((('p', 640, 48, 50, -1, .1), ('q', 730, 60, 62, -1, .3)) if m else (('p', 384, 48, 60, 1, .1), ('q', 1200, 52, 60, -1, .2), ('r', 1462, 64, 84, -1, -.2), ('t', 1262, 66, 42, -1, .3), ('v', 476, 44, 44, 1, .3))):
         q = beast(u, 0, fl + g, h, nk, **warm); d += q[0]; b += f'<g transform="translate({x} 0) scale({fc} 1)">{q[1]}</g>'
     b += f'<path d="{smooth([(X-430*s, Y-4), (X-100*s, Y-20), (X+200*s, Y-12), (X+240*s, Y+4), (X, Y+16), (X-560*s, Y+20)])}" fill="#120707" fill-opacity=".85"/>'
     r = Rig('b', light=(.92, -.4), lit='#f2ae6c', shade='#542a24', rim='#fff0c0', soft=17, rw=7); pose(r)
@@ -454,7 +509,7 @@ def band(m=False):
         x, y = hp(u, v); ex, ey = hp(u - L * .95, v - L * .8); mx, my = hp(u - L * .2, v - L * .75); r.out += f'<path d="M{n(x)} {n(y)}Q{n(mx)} {n(my)} {n(ex)} {n(ey)}Q{n(mx+18)} {n(my+18)} {n(x+10)} {n(y+4)}Z" fill="{(EMBER, BONE, EMBER)[i]}"/>'
     a, e = hp(36, -30), hp(66, 16); r.out += f'<path d="M{n(a[0])} {n(a[1])}L{n(e[0])} {n(e[1])}" stroke="{EMBER}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15"/>'
     r.out += f'<path d="M352 -200L440 -612" stroke="#2a1512" stroke-width="15" stroke-linecap="round"/><path d="M356 -202L443 -606" stroke="#f0a860" stroke-width="4" stroke-linecap="round"/><path d="M430 -566L442 -622" stroke="{BONE}" stroke-width="22"/><path d="M426 -572l22 4M429 -588l22 4M433 -604l22 4" stroke="#7a4a30" stroke-width="4"/><g class="fire" transform-origin="444 -616"><g transform="translate(442 -612) scale(.62 .6)">{FIRE}</g></g>'
-    r.limb([(110, -350, 16), (140, -330, 27), (215, -285, 20), (270, -280, 16), (330, -330, 12), (388, -396, 11)]); r.grip(397, -412, -1.36)
+    r.limb([(110, -350, 16), (140, -330, 27), (215, -285, 20), (270, -280, 16), (330, -330, 12), (388, -396, 11)]); r.grip(396, -409, -1.36, k=1.12, shaft=(('#2a1512', 15, 0), ('#f0a860', 4, 4)))
     d += r.defs; b += r.put(X, Y, s)
     b += f'<path class="twinkle" d="M{n(fx-40)} {n(fy-60)}h0M{n(fx+36)} {n(fy-30)}h0M{n(fx+60)} {n(fy+70)}h0M{n(fx-66)} {n(fy+30)}h0M{n(fx+90)} {n(fy-10)}h0" stroke="#ffb066" stroke-width="5" stroke-linecap="round"/>'
     # near the lens: grass, out of the light
@@ -500,36 +555,45 @@ def realm(m=False):
     b += f'<path d="{pts(K((-420, 40), (-372, -96), (-318, -168), (-286, -258), (-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 30)))}" fill="#2c1a1e"/><path d="{pts(K((-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 20), (-150, 20), (-168, -110), (-204, -190)))}" fill="#7a4a40"/><path d="{pts(K((-286, -258), (-222, -286), (-204, -190), (-250, -120), (-318, -168)))}" fill="#472b2d"/><path d="{pts(K((-318, -168), (-286, -258), (-222, -286), (-160, -274), (-132, -196), (-104, -120), (-96, 16)), False)}" fill="none" stroke="#f3bd84" stroke-width="4.5" stroke-linejoin="round"/>'
     # the animal from behind: spine down the middle, tail towards us
     k = Rig('b', light=(.85, -.52), lit='#dca56c', shade='#6b3f35', deep='#2c1719', rim='#fff2c8', spots='#321d18', soft=-10, rw=8, far=.35); k.soft = 15
-    k.limb([(22, -470, 22), (74, -446, 27), (152, -392, 16), (196, -414, 12), (222, -442, 10)], far=False)
+    k.limb([(22, -470, 22), (74, -446, 27), (152, -394, 17), (190, -416, 13), (214, -440, 12)], far=False)
     B = [(4, -140, 24), (4, -176, 62), (2, -236, 90), (-2, -310, 86), (-2, -380, 74), (4, -446, 62), (14, -506, 43), (24, -560, 32), (34, -606, 28), (50, -650, 27)]
     T = [(4, -300, 40), (0, -232, 54), (-10, -172, 50), (-34, -118, 42), (-92, -54, 31), (-172, -18, 22), (-258, -8, 14), (-340, -20, 7)]
     for q in (1, -1):
         k.limb([(q * 40, -262, 30), (q * 72, -216, 60), (q * 98, -150, 48), (q * 92, -100, 28), (q * 78, -62, 18), (q * 86, -18, 16)]); fx = q * 92
         k.part([(fx - 22, -14), (fx - 26, 8), (fx - 8, 16), (fx + 14, 16), (fx + 30, 8), (fx + 24, -14), (fx, -24)], soft=5, rw=3)
-    k.part(tube(B), k.coat(B, .12, .97, (.78, .44, -.5, -.84), .05, (.0, .62, .1, 1), 13))
+    tw = lambda t: -.3 + 1.0 * (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (t - .42) / .5)))   # where the ridge runs: it winds round the neck as the head turns
+    rows = ['', '']
+    for j, v0 in enumerate((-1.1, -.76, -.42, .42, .78, 1.12, 1.46)):
+        q = .13 + (j % 2) * .025
+        while q < .97:
+            v = tw(q) + v0 + k.rnd.uniform(-.07, .07)
+            if -.95 < v < .95 and not (q < .66 and v0 > .3 and v > .02): x, y, a, _ = k.at(B, q, v); a2 = a - 1.15 * (q > .5) * min(1, (q - .5) / .2); rows[j % 2] += k.spot(x, y, a2 + k.rnd.uniform(-.3, .3), k.rnd.uniform(4, 9))
+            q += .047 * k.rnd.uniform(.85, 1.2)
+    fold = lambda t0, v0, t1, v1, w, o, c: '<path d="' + smooth([k.at(B, t0 + (t1 - t0) * i / 5, v0 + (v1 - v0) * i / 5)[:2] for i in range(6)], False) + f'" fill="none" stroke="{c}" stroke-width="{w}" stroke-opacity="{o}" stroke-linecap="round"/>'
+    folds = fold(.64, -.95, .84, .5, 12, .4, k.shade) + fold(.7, -1, .92, .7, 8, .35, k.shade) + fold(.6, -.75, .78, .3, 6, .5, '#ffe2ae') + fold(.40, .72, .60, .12, 13, .35, k.shade) + fold(.42, -.98, .6, -.62, 10, .35, k.shade)
+    k.part(tube(B), folds + ''.join(f'<path d="{p}" stroke="{k.spots}" stroke-width="{w}" stroke-linecap="round" fill="none"/>' for p, w in zip(rows, (13, 11))))
     # rings on the left flank, spines down the ridge
     k.out += signature(-42, -346, 42, 1, -1.5, k.spots, DAWN)
-    k.limb([(-22, -472, 20), (-70, -436, 27), (-112, -350, 16), (-150, -312, 12), (-176, -300, 11)])
-    k.part([(-164, -312), (-186, -314), (-210, -300), (-214, -286), (-190, -282), (-166, -288)], soft=3, rw=3)
-    for i in (0, 1, 2): k.claw(-196 - i * 9, -290 - i * 6, 2.5, 18, 4.5)
+    k.limb([(-22, -472, 20), (-70, -436, 27), (-112, -350, 16), (-148, -314, 13), (-170, -302, 12)])
+    k.paw(-180, -298, 2.86, bend=-.75, k=.95)
     k.part(tube(T), k.coat(T, .3, .96, (.5, 0, -.5), .055, None, 12), fade=(4, -300, -6, -190))
-    ridge = [(22, -276, 58), (26, -340, 66), (26, -404, 66), (28, -464, 54), (32, -520, 42), (37, -572, 32)]
-    for x, y, h in ridge: k.spike(x + 6, y, -1.02, h * 1.08, 14, gold)
+    for q, h in ((.32, 60), (.42, 68), (.52, 68), (.62, 58), (.71, 46), (.79, 36), (.865, 27)):
+        x, y, a, _ = k.at(B, q, tw(q)); k.spike(x, y, a + .5 - 1.35 * (tw(q) + .3), h, 12.5, gold)
     for i, (x, y, h) in enumerate(((10, -214, 46), (-8, -156, 38), (-44, -100, 30))): k.spike(x, y, -1.15 - i * .1, h, 12)
-    for t in (.80, .85, .90): a, e = k.at(B, t, 1.08), k.at(B, t, -1.08); k.out += f'<path d="M{n(a[0])} {n(a[1])}Q{n((a[0]+e[0])/2)} {n((a[1]+e[1])/2+13)} {n(e[0])} {n(e[1])}" fill="none" stroke="{gold}" stroke-width="9" stroke-linecap="round"/>'
-    k.head(50, -650, -.06, 1, .94)
+    for t in (.895, .935): a, e = k.at(B, t, 1.08), k.at(B, t, -1.08); k.out += f'<path d="M{n(a[0])} {n(a[1])}Q{n((a[0]+e[0])/2)} {n((a[1]+e[1])/2+13)} {n(e[0])} {n(e[1])}" fill="none" stroke="{gold}" stroke-width="9" stroke-linecap="round"/>'
+    k.head_away(46, -650, -.05, 1.06)
     # the standard, in the wind
     fl = [(232, -738), (286, -754), (344, -730), (404, -748), (462, -738), (446, -690), (464, -640), (406, -628), (346, -606), (288, -632), (232, -616)]
     k.out += f'<path d="M226 0L232 -752" stroke="#2c1719" stroke-width="13" stroke-linecap="round"/><path d="M230 -4L236 -748" stroke="#ffd9a0" stroke-width="4"/><circle cx="232" cy="-760" r="11" fill="{gold}"/>'
     k.out += f'<g class="wind"><path d="{smooth(fl, True, 7)}" fill="#b8402f"/><path d="{smooth([(344,-730),(404,-748),(462,-738),(446,-690),(464,-640),(406,-628),(346,-606),(362,-668)], True, 7)}" fill="#e0694a"/><path d="M286 -752q-16 60 2 118M404 -746q-18 60 2 116" stroke="#7a241f" stroke-width="5" fill="none"/>{signature(344, -676, 30, 1, 0, None, "#ffd98a")}</g>'
-    k.grip(229, -450, -1.55)
+    k.grip(229.5, -448, -1.56, k=1.1, shaft=((k.deep, 13, 0), ('#ffd9a0', 4, 4)))
     d += k.defs; b += k.put(X, Y, s) + blades(0, '#241418', 31, 70, (14, 46), -20, X + 230 * s, slope=lambda x: Y + 26)
     b += f'<path d="M-40 {Y+22}Q{X*.5:.0f} {Y+30} {X} {Y+34}L{X+250*s:.0f} {Y+60}L{X+300*s:.0f} {Y+240}H-40Z" fill="#1d1013"/>'
     panel('realm', d, b, '.wind{animation:w 5s ease-in-out infinite alternate;transform-origin:232px -680px}@keyframes w{from{transform:skewY(-2deg)}to{transform:skewY(2.5deg) scaleX(.97)}}', m)
 
 # ================================================================ 5 industry: close, against the furnace
 def industry(m=False):
-    cu, lamp = '#e08a4c', '#ffd27a'; X, Y, s = (300, 905, 1.02) if m else (640, 772, 1.04); fx, fy, fr = (640, 330, 190) if m else (1190, 318, 214)
+    cu, lamp = '#e08a4c', '#ffd27a'; X, Y, s = (318, 806, .98) if m else (690, 664, .93); fx, fy, fr = (640, 330, 190) if m else (1196, 286, 200)
     d = grad('s', [(0, '#24333d'), (.55, '#6f6c62'), (1, '#c9925e')]) + glow('g', '#ff9a4a', 1) + '<radialGradient id="st"><stop offset="0" stop-color="#ffd9ae"/><stop offset=".5" stop-color="#ffd9ae" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9ae" stop-opacity="0"/></radialGradient>' + '<radialGradient id="fu"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd27a"/><stop offset=".8" stop-color="#f08a3c"/><stop offset="1" stop-color="#b8431f"/></radialGradient>' + grad('v1c', [(0, '#46504f'), (1, '#6a5a4a')])
     pd, p = place('v1', '#7d7a68', '#37403f', '#262d2e', '#646a60'); d += pd
     # outside, tilted: the valley at work
@@ -555,12 +619,14 @@ def industry(m=False):
     b += f'<circle cx="{fx}" cy="{fy}" r="{fr*2.5:.0f}" fill="url(#g)" class="glow"/><circle cx="{fx}" cy="{fy}" r="{fr+34}" fill="#1b100d"/><circle cx="{fx}" cy="{fy}" r="{fr+34}" fill="none" stroke="#6e3a22" stroke-width="6"/><circle cx="{fx}" cy="{fy}" r="{fr}" fill="url(#fu)"/><path d="' + ''.join(f'M{n(fx+(fr+18)*math.cos(i*math.tau/16))} {n(fy+(fr+18)*math.sin(i*math.tau/16))}h0' for i in range(16)) + f'" stroke="{cu}" stroke-width="13" stroke-linecap="round"/>'
     # its mark cast into the furnace rim
     b += f'<path d="M{fx-fr*.98:.0f} {fy-26}H{fx+fr*.98:.0f}M{fx-fr*.93:.0f} {fy+70}H{fx+fr*.93:.0f}" stroke="#7a2f18" stroke-width="13"/><path d="M{fx-54} {fy-fr*.97:.0f}V{fy+fr*.97:.0f}M{fx+54} {fy-fr*.97:.0f}V{fy+fr*.97:.0f}" stroke="#7a2f18" stroke-width="13"/>'
-    b += f'<g transform="translate({fx} {fy+fr+66})"><path d="M-104 -36H104V40H-104Z" fill="#4a241a"/><path d="M-104 -36H104" stroke="{cu}" stroke-width="6"/>{signature(0, 6, 40, 1, 0, None, "#ffc27a")}</g>'
+    b += f'<g transform="translate({fx} {fy+fr+58}) scale(.9)"><path d="M-104 -36H104V40H-104Z" fill="#4a241a"/><path d="M-104 -36H104" stroke="{cu}" stroke-width="6"/>{signature(0, 2, 36, 1, 0, None, "#ffc27a")}</g>'
     steam = lambda x, y, k, o_: f'<path class="steam" d="{smooth([(x-120*k,y),(x-150*k,y-50*k),(x-90*k,y-88*k),(x-40*k,y-150*k),(x+40*k,y-132*k),(x+96*k,y-86*k),(x+160*k,y-54*k),(x+130*k,y+4*k)])}" fill="url(#st)" fill-opacity="{o_}"/>'
     b += steam(fx - 230, H0 - 20, 1.5, .5) + steam(fx + 210, H0 + 10, 2, .45)
-    # machine and floor
+    # the floor, lit from the furnace mouth
+    b += f'<path d="M-20 {Y-34}H{W0+20}V{H0+20}H-20Z" fill="#1a110e"/><path d="M-20 {Y-34}H{W0+20}" stroke="{cu}" stroke-width="4" stroke-opacity=".8"/><path d="' + ''.join(f'M{fx+(x-fx)*.55:.0f} {Y-32}L{x} {H0+10}' for x in range(-900, W0 + 900, 120)) + f'" stroke="#4a2a1c" stroke-width="4"/><ellipse cx="{fx-60}" cy="{Y+4}" rx="{fr*1.7:.0f}" ry="26" fill="#f08a3c" fill-opacity=".38"/><path d="{smooth([(X-360*s, Y-2), (X-80*s, Y-14), (X+190*s, Y-10), (X+210*s, Y+6), (X-60*s, Y+16), (X-340*s, Y+12)])}" fill="#0a0605" fill-opacity=".8"/>'
+    # machine
     pvx, pvy = X + 276 * s, Y - 96 * s
-    b += f'<path d="M{pvx-96:.0f} {H0+10}V{pvy-14:.0f}Q{pvx:.0f} {pvy-92:.0f} {pvx+96:.0f} {pvy-14:.0f}V{H0+10}Z" fill="#3a221b"/><path d="M{pvx-40:.0f} {pvy-56:.0f}Q{pvx+60:.0f} {pvy-70:.0f} {pvx+96:.0f} {pvy-14:.0f}V{H0+10}" fill="none" stroke="{cu}" stroke-width="6"/>'
+    b += f'<path d="M{pvx-96:.0f} {Y+2}V{pvy-14:.0f}Q{pvx:.0f} {pvy-92:.0f} {pvx+96:.0f} {pvy-14:.0f}V{Y+2}Z" fill="#3a221b"/><path d="M{pvx-40:.0f} {pvy-56:.0f}Q{pvx+60:.0f} {pvy-70:.0f} {pvx+96:.0f} {pvy-14:.0f}V{Y+2}" fill="none" stroke="{cu}" stroke-width="6"/>'
     k = Rig('b', light=(.9, -.42), lit='#c98a52', shade='#54302a', deep='#24130e', rim='#fff0bd', spots='#2c1811', soft=20, rw=9, far=.4)
     B = [(-352, -40, 11), (-262, -62, 25), (-172, -122, 44), (-96, -190, 68), (-22, -258, 86), (50, -334, 86), (108, -410, 74), (146, -474, 54), (170, -528, 39), (194, -574, 34), (222, -604, 32)]
     # far leg and far arm
@@ -568,21 +634,21 @@ def industry(m=False):
     lev = lambda t: (276 + 84 * t, -96 - 410 * t); hx, hy = lev(.76); qx, qy = lev(.56)
     k.limb([(150, -440, 22), (202, -418, 26), (270, -400, 18), (hx - 14, hy, 12)], far=True)
     k.out += f'<path d="M276 -96L360 -506" stroke="#1b100d" stroke-width="22" stroke-linecap="round"/><path d="M281 -96L365 -506" stroke="{cu}" stroke-width="7" stroke-linecap="round"/><circle cx="361" cy="-514" r="24" fill="{EMBER}"/><circle cx="369" cy="-521" r="8" fill="#ffd0a0"/><circle cx="276" cy="-96" r="30" fill="#24130e" stroke="{cu}" stroke-width="7"/>'
-    k.grip(hx, hy, -1.38, far=True)
+    sh_ = (('#1b100d', 22, 0), (cu, 7, 5)); k.grip(hx, hy, -1.37, far=True, k=1.12, shaft=sh_)
     k.spines(B, (.27, .35, .43, .51, .59, .67, .75), (40, 56, 68, 72, 64, 52, 38), .25, .92, 14)
     chest = f'<path d="{smooth([k.at(B, .36 + .56 * i / 8, -.38)[:2] for i in range(9)] + [k.at(B, .92 - .56 * i / 8, -1.2)[:2] for i in range(9)])}" fill="#f3cf9a" fill-opacity=".62"/>' + '<path d="' + ''.join('M{} {}Q{} {} {} {}'.format(*[n(v) for q in (k.at(B, t, -.42), k.at(B, t - .012, -.72), k.at(B, t, -1)) for v in q[:2]]) for t in (.44, .5, .56, .62, .68, .74, .8)) + '" stroke="#8a5638" stroke-width="4" fill="none" stroke-opacity=".7"/>'
     k.part(tube(B), chest + k.coat(B, .08, .97, (.76, .42, .08), .034, (.36, .68, -.1, .6), 13))
     k.limb([(-34, -290, 30), (-14, -240, 70), (40, -172, 60), (72, -114, 38), (44, -72, 24), (4, -44, 18), (12, -14, 16)]); k.foot(20, 0)
     k.out += k.rings(B, .53, .22, 48)
-    k.limb([(100, -408, 22), (134, -366, 32), (194, -312, 23), (262, -310, 16), (qx - 12, qy, 13)]); k.grip(qx, qy, -1.38, k=1.15)
-    k.head34(224, -606, 1.06, .06)
+    k.limb([(100, -408, 22), (134, -366, 32), (194, -312, 23), (262, -310, 16), (qx - 12, qy, 13)]); k.grip(qx, qy, -1.37, k=1.3, shaft=sh_)
+    k.head_to(226, -606, .05, 1.12)
     d += k.defs; b += k.put(X, Y, s)
     # sparks, and the dark edge of a wheel close to us
     b += f'<path class="twinkle" d="M{fx-250} {fy+60}h0M{fx-290} {fy-60}h0M{fx-232} {fy-130}h0M{fx-262} {fy+150}h0M{fx-330} {fy+20}h0" stroke="{lamp}" stroke-width="6" stroke-linecap="round"/>'
     def wheel(x, y, R, k_):
         ps = [(x + q * math.cos((i + a) / k_ * math.tau), y + q * math.sin((i + a) / k_ * math.tau)) for i in range(k_) for a, q in ((.0, R), (.32, R), (.42, R * 1.13), (.86, R * 1.13))]
         return f'<path d="{pts(ps)}" fill="#0f0a08"/><circle cx="{x}" cy="{y}" r="{R*.72:.0f}" fill="none" stroke="#5a3020" stroke-width="7"/>'
-    b += wheel(W0 - 50, H0 + 40, 150, 18) + f'<path d="M-10 {H0-22}H{W0+10}V{H0+10}H-10Z" fill="#0f0a08"/>'
+    b += wheel(W0 - 40, H0 + 50, 130, 18)
     panel('industry', d, b, '.glow{animation:g 5s ease-in-out infinite alternate}@keyframes g{from{opacity:1}to{opacity:.78}}.steam{animation:sm 13s ease-in-out infinite alternate}@keyframes sm{to{transform:translate(-14px,-22px)}}', m)
 
 # ================================================================ 6 space: wide, and very small in it
@@ -611,14 +677,14 @@ def space(m=False):
     rg = [(-40, Y + 122), (X - 420 * s * 1.6, Y + 92), (X - 460 * s, Y + 34), (X - 330 * s, Y + 8), (X - 100 * s, Y - 2), (X + 130 * s, Y), (X + 210 * s, Y + 12), (X + 300 * s, Y + 44), (X + 560 * s, Y + 66), (X + 900 * s, Y + 98), (W0 + 40, Y + 108)]
     b += f'<path d="{pts(rg + [(W0+40, H0+20), (-40, H0+20)])}" fill="#0a0f1e"/><path d="{pts(rg, False)}" fill="none" stroke="#ffe3b4" stroke-width="3.4" stroke-opacity=".85" stroke-linejoin="round"/>'
     r = Rig('b', light=(.93, -.3), lit='#e6e4e6', shade='#4d5a7c', deep='#1d2742', rim='#fff6dc', spots='#26324f', soft=20, rw=11, far=.45); B = UPRIGHT
-    r.limb(shift(HAUNCH, 46, -4), far=True, w=13); r.foot(58, -4, far=True); r.limb([(84, -430, 16), (96, -404, 21), (96, -360, 17), (134, -332, 14), (172, -346, 12)], far=True, w=12); [r.claw(176, -346 + i * 9, .1 + i * .2, 20, 5) for i in (-1, 0, 1)]
+    r.limb(shift(HAUNCH, 46, -4), far=True, w=13); r.foot(58, -4, far=True); r.limb([(84, -430, 16), (96, -404, 21), (96, -360, 17), (134, -332, 14), (172, -346, 12)], far=True, w=12); r.paw(180, -344, .25, far=True, k=.9)
     r.spines(B, (.27, .35, .43, .51, .59, .67), (50, 68, 80, 80, 68, 54), .3, .9, 16)
     r.part(tube(B), r.coat(B, .1, .9, (.66, .2, -.3), .05, (.38, .72, -.2, .7), 15))
     band_ = lambda t, w=15: (lambda a, e: f'<path d="M{n(a[0])} {n(a[1])}L{n(e[0])} {n(e[1])}" stroke="#e8a75f" stroke-width="{w}" stroke-linecap="round"/>')(r.at(B, t, .96), r.at(B, t, -.96))
     r.out += band_(.09, 12) + band_(.17, 13) + band_(.26)
     r.limb(HAUNCH, w=13); r.foot(8, 0); r.out += '<path d="M-14 -62L20 -44" stroke="#e8a75f" stroke-width="13" stroke-linecap="round"/>'
     r.out += r.rings(B, .55, .12, 47)
-    r.limb([(62, -430, 16), (70, -404, 24), (62, -354, 19), (98, -318, 15), (140, -330, 12)], w=12); [r.claw(146, -330 + i * 9, .1 + i * .2, 22, 5) for i in (-1, 0, 1)]
+    r.limb([(62, -430, 16), (70, -404, 24), (62, -354, 19), (98, -318, 15), (140, -330, 12)], w=12); r.paw(148, -326, .35, k=.95)
     x, y, a, _ = r.at(B, .74, 1.5); r.out += f'<g transform="rotate({n(math.degrees(a))} {n(x)} {n(y)})"><rect x="{n(x-50)}" y="{n(y-24)}" width="100" height="60" rx="20" fill="#aab4c8" stroke="#1d2742" stroke-width="5"/><rect x="{n(x-50)}" y="{n(y-24)}" width="100" height="26" rx="13" fill="#e8a75f"/></g>'
     r.head(142, -628, -.28, 1.0); hp = r.hp
     V = [hp(48 + (u - 48) * 1.3, 2 + (v - 2) * 1.45) for u, v in FACE]
@@ -637,7 +703,7 @@ WAY = dict(
     space=[[(1100, 0), (1100, 40), (1126, 150), (1070, 270), (930, 306), (800, 302), (730, 336), (738, 408)]])
 WAY_M = dict(
     cell=[[(444, 405), (500, 440), (560, 520), (610, 640), (620, 780), (620, 860)]],
-    creature=[[(620, 0), (620, 80), (650, 160), (642, 226)], [(652, 340), (690, 440), (650, 580), (690, 690), (624, 800), (620, 860)]],
+    creature=[[(620, 0), (640, 50), (730, 140), (752, 290), (738, 440), (752, 590), (690, 740), (622, 820), (620, 860)]],
     band=[[(620, 0), (622, 30), (660, 70), (690, 100)], [(645, 438), (610, 586), (596, 690), (620, 800), (620, 860)]],
     realm=[[(620, 0), (640, 40), (720, 110), (744, 250), (752, 420), (748, 590), (670, 720), (620, 820), (620, 860)]],
     industry=[[(620, 0), (640, 50), (720, 150), (744, 300), (728, 460), (742, 620), (650, 770), (620, 860)]],
