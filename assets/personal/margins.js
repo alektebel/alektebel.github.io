@@ -2,12 +2,13 @@
 /* The page margins are written in digits: pi in hexadecimal on the left, e in binary on the right.
    They stay invisible until the pointer passes; warm cells flicker through symbols and settle on
    their real digit. Past the edge of the content they turn pale and seep into the gaps around
-   the words and pictures instead of stopping at a wall. Mouse only, and off when the visitor asks for reduced motion. */
+   the words and pictures instead of stopping at a wall. Digits ahead of the pointer light up where a small forecast,
+   learnt from this visit's own mouse movements, expects it to go. Nothing leaves the page. Mouse only, and off when the visitor asks for reduced motion. */
 (() => {
   const DIGITS = 4096;              // hex digits of each constant before the text repeats
   const CELL_W = 11, CELL_H = 17;
   const REACH = 92, HEAT_REACH = 34; // px around the pointer
-  const REVEAL_MS = 650, HEAT_MS = 480;
+  const REVEAL_MS = 650, HEAT_MS = 480, AHEAD_MS = 170;
   const SEEP = 260;                 // how far they run in among the text
   const CLEAR = 5;                  // clear space around words and pictures
   const MIN_WIDTH = 30;
@@ -36,6 +37,81 @@
     return sum.toString(2).slice(0, 4 * DIGITS);
   };
 
+  /* Forecast: Nadaraya-Watson regression with a Gaussian kernel.
+     A state is the current speed plus the previous velocity seen from the current heading (so it
+     holds acceleration and turn). Every state is stored with where the pointer really was 80 to
+     400 ms later. A prediction averages those outcomes, weighted by how similar their states are
+     to the present one; their spread is the uncertainty. A gliding stop acts as the prior. */
+  const makeForecast = () => {
+    const HORIZONS = [80, 160, 240, 320, 400];
+    const LAG = 48, SPACING = 14, MEMORY = 600, BANDWIDTH = .3, PRIOR = 1.5, GLIDE = 170;
+    const trail = [], memory = [];
+    let pending = [], slot = 0;
+
+    const at = t => {
+      for (let i = trail.length - 1; i > 0; i--) {
+        const a = trail[i - 1], b = trail[i];
+        if (t < a.t) continue;
+        // Mice send nothing while still: across a long gap the pointer was resting at `a`.
+        const k = b.t - a.t > 60 ? (t >= b.t ? 1 : 0) : Math.min(1, (t - a.t) / (b.t - a.t));
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      }
+      return trail[0];
+    };
+
+    const add = (t, x, y) => {
+      const end = trail.at(-1);
+      if (end && t - end.t < SPACING) return null;
+      trail.push({ t, x, y });
+      while (trail.length > 2 && trail[1].t < t - 700) trail.shift();
+
+      pending = pending.filter(item => {
+        while (item.next.length < HORIZONS.length && item.t + HORIZONS[item.next.length] <= t) {
+          const p = at(item.t + HORIZONS[item.next.length]);
+          const dx = (p.x - item.x) / item.speed, dy = (p.y - item.y) / item.speed;
+          item.next.push([dx * item.ux + dy * item.uy, dy * item.ux - dx * item.uy]);
+        }
+        if (item.next.length < HORIZONS.length) return true;
+        memory[slot++ % MEMORY] = item;
+        return false;
+      });
+
+      const a = at(t - LAG), b = at(t - 2 * LAG);
+      const vx = (x - a.x) / LAG, vy = (y - a.y) / LAG, speed = Math.hypot(vx, vy);
+      if (speed < .06) return null;
+      const ux = vx / speed, uy = vy / speed;
+      const px = (a.x - b.x) / LAG / speed, py = (a.y - b.y) / LAG / speed;
+      const state = [Math.log(speed) * .5, Math.min(3, px * ux + py * uy), py * ux - px * uy];
+      const item = { t, x, y, speed, ux, uy, state, next: [] };
+      pending.push(item);
+
+      const weights = memory.map(m => {
+        let d = 0;
+        for (let i = 0; i < 3; i++) d += (m.state[i] - state[i]) ** 2;
+        return Math.exp(-d / (2 * BANDWIDTH ** 2));
+      });
+      return HORIZONS.map((h, k) => {
+        const glide = GLIDE * (1 - Math.exp(-h / GLIDE));
+        let total = PRIOR, along = PRIOR * glide, across = 0;
+        memory.forEach((m, i) => {
+          total += weights[i]; along += weights[i] * m.next[k][0]; across += weights[i] * m.next[k][1];
+        });
+        along /= total; across /= total;
+        let spread = PRIOR * ((glide - along) ** 2 + across ** 2 + (.35 * glide) ** 2);
+        memory.forEach((m, i) => {
+          spread += weights[i] * ((m.next[k][0] - along) ** 2 + (m.next[k][1] - across) ** 2);
+        });
+        return {
+          x: x + speed * (along * ux - across * uy),
+          y: y + speed * (along * uy + across * ux),
+          sigma: speed * Math.sqrt(spread / total / 2),
+        };
+      });
+    };
+    return { add, memory };
+  };
+  // end of forecast
+
   const box = document.querySelector('main > section, .wrap') || document.querySelector('main');
   if (!box) return;
   const sides = [0, 1].map(() => {
@@ -46,6 +122,7 @@
     return { canvas, ctx: canvas.getContext('2d'), x: 0, width: 0, cols: 0, cells: new Map() };
   });
 
+  const forecast = makeForecast();
   let seep = 0, blocks = [], blocksAt = -1e9, blocksScroll = -1;
   let texts = null, height = 0, ratio = 1, pointer = null, last = null, frame = 0, before = 0;
 
@@ -119,10 +196,34 @@
       if (d > REACH) continue;
       const key = row * 1024 + col;
       let cell = side.cells.get(key);
-      if (!cell) side.cells.set(key, cell = { row, col, show: 0, heat: 0, seed: Math.random() });
+      if (!cell) side.cells.set(key, cell = { row, col, show: 0, heat: 0, ahead: 0, seed: Math.random() });
       cell.show = Math.max(cell.show, power * (1 - d / REACH) ** 1.4);
       if (heat && d < HEAT_REACH) cell.heat = Math.min(1, cell.heat + power * heat * (1 - d / HEAT_REACH));
     }
+  };
+
+  // Light the cells ahead by predicted density: tight when sure, wide and faint when not.
+  const anticipate = steps => {
+    steps.forEach((step, k) => {
+      const sigma = Math.min(90, Math.max(13, step.sigma));
+      const peak = .85 * (1 - k * .11) * Math.min(1, 34 / sigma);
+      const reach = sigma * 2.2;
+      for (const side of sides) {
+        if (!side.width) continue;
+        const x = step.x - side.x, y = step.y + scrollY;
+        const c0 = Math.max(0, Math.floor((x - reach) / CELL_W)), c1 = Math.min(side.cols - 1, Math.floor((x + reach) / CELL_W));
+        const r0 = Math.max(0, Math.floor((y - reach) / CELL_H)), r1 = Math.floor((y + reach) / CELL_H);
+        for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
+          const dx = (col + .5) * CELL_W - x, dy = (row + .5) * CELL_H - y;
+          const p = peak * Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma));
+          if (p < .05) continue;
+          const key = row * 1024 + col;
+          let cell = side.cells.get(key);
+          if (!cell) side.cells.set(key, cell = { row, col, show: 0, heat: 0, ahead: 0, seed: Math.random() });
+          cell.ahead = Math.max(cell.ahead, p);
+        }
+      }
+    });
   };
 
   const draw = now => {
@@ -135,18 +236,18 @@
       ctx.font = "500 12px 'IBM Plex Mono', monospace";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (const { row, col, show, heat, seed } of cells.values()) {
+      for (const { row, col, show, heat, ahead, seed } of cells.values()) {
         const y = (row + .5) * CELL_H - scrollY;
         if (y < -CELL_H || y > height + CELL_H) continue;
         const x = (col + .5) * CELL_W, force = strength(side, x);
         if (force < 1 && blocked(side.x + x, y)) continue;
         const tone = dark.some(r => y > r.top && y < r.bottom) ? DARK : LIGHT;
-        const hot = heat > .12;
+        const hot = heat > .12, next = ahead > .06 && ahead > show * .5;
         const text = texts[i];
         const glyph = heat > .45
           ? SYMBOLS[Math.floor(seed * 97 + now / 90) % SYMBOLS.length]
           : text[(row * cols + col) % text.length];
-        ctx.fillStyle = `rgba(${force < 1 ? tone.pale : hot ? tone.hot : tone.cool},${force * Math.min(1, show * (.3 + seed * .4) * tone.boost + heat * .8)})`;
+        ctx.fillStyle = `rgba(${force < 1 || (next && !hot) ? tone.pale : hot ? tone.hot : tone.cool},${force * Math.min(1, show * (.3 + seed * .4) * tone.boost + heat * .8 + ahead * (.45 + seed * .4))})`;
         ctx.fillText(glyph, x, y);
       }
     });
@@ -155,18 +256,19 @@
   const step = now => {
     const elapsed = Math.min(64, now - before);
     before = now;
-    const showDecay = Math.exp(-elapsed / REVEAL_MS), heatDecay = Math.exp(-elapsed / HEAT_MS);
+    const showDecay = Math.exp(-elapsed / REVEAL_MS), heatDecay = Math.exp(-elapsed / HEAT_MS), aheadDecay = Math.exp(-elapsed / AHEAD_MS);
     let busy = false;
     for (const side of sides) for (const [key, cell] of side.cells) {
       cell.show *= showDecay;
       cell.heat *= heatDecay;
-      if (cell.show < .03 && cell.heat < .03) side.cells.delete(key);
+      cell.ahead *= aheadDecay;
+      if (cell.show < .03 && cell.heat < .03 && cell.ahead < .03) side.cells.delete(key);
     }
     if (pointer) touch(pointer.side, pointer.x, pointer.y + scrollY, 0);
     draw(now);
     // At rest under the pointer nothing changes, so stop until the next move or scroll.
     for (const side of sides) for (const cell of side.cells.values()) {
-      if (cell.heat > .03 || !pointer) { busy = true; break; }
+      if (cell.heat > .03 || cell.ahead > .03 || !pointer) { busy = true; break; }
     }
     frame = busy || now - lastMove < 1500 ? requestAnimationFrame(step) : 0;
   };
@@ -180,14 +282,16 @@
 
   document.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch' || still.matches) return;
+    const steps = forecast.add(event.timeStamp, event.clientX, event.clientY);
+    if (steps) { anticipate(steps); if (texts && sides.some(s => s.cells.size)) wake(); }
     const side = sides.find(s => s.width && event.clientX >= s.x && event.clientX < s.x + s.width);
     if (!side) { if (pointer) leave(); return; }
     texts ||= [piHex(), eBinary()];
     const x = event.clientX - side.x, y = event.clientY + scrollY;
     const from = last && last.side === side ? last : { x, y };
-    const steps = Math.min(40, Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / 12)));
-    for (let i = 1; i <= steps; i++) {
-      touch(side, from.x + (x - from.x) * i / steps, from.y + (y - from.y) * i / steps, .3);
+    const hops = Math.min(40, Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / 12)));
+    for (let i = 1; i <= hops; i++) {
+      touch(side, from.x + (x - from.x) * i / hops, from.y + (y - from.y) * i / hops, .3);
     }
     pointer = { side, x, y: event.clientY };
     last = { side, x, y };
