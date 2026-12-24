@@ -139,7 +139,10 @@
       nines(band.querySelector('[data-nines]'), data.nines);
       if (data.services.site.median_ms) count(band.querySelector('[data-ms]'), data.services.site.median_ms);
       const since = new Date(data.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-      band.querySelector('[data-nines-note]').textContent = `${data.nines} ${data.nines === 1 ? 'nine' : 'nines'} of uptime: ${data.uptime}% of ${data.checks.toLocaleString('en-GB')} checks since ${since}`;
+      const all = data.checks.toLocaleString('en-GB');
+      band.querySelector('[data-nines-note]').textContent = data.nines < 3
+        ? `${data.uptime}% up so far (${all} checks since ${since}). Each 9 lights up once it is proven.`
+        : `${data.uptime}% up, ${all} checks since ${since}`;
       for (const name of ['mus', 'agent']) {
         beats(name, data.services[name].recent_ms);
         nines(band.querySelector(`[data-state="${name}"] [data-own-nines]`), data.services[name].nines);
