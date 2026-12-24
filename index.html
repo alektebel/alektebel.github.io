@@ -25,10 +25,6 @@
    The untyped letters keep their place, invisible, so nothing on the page moves. */
 (() => {
   const title = document.getElementById('hello'), lines = [...title.children];
-  if ((navigator.language || '').toLowerCase().startsWith('es')) {
-    title.lang = 'es';
-    ['Hola, soy Diego.', 'Construyo cosas desde cero.'].forEach((text, i) => { lines[i].textContent = text; });
-  }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const texts = lines.map(line => line.textContent);
   title.setAttribute('aria-label', texts.join(' '));
