@@ -64,7 +64,10 @@ def meet(event, payload=None):
 
 
 def ask(payload):
-    question = str(payload.get("question") or "").strip()[:500]
+    question = payload.get("question")
+    if question is not None and not isinstance(question, str):
+        raise Refused(400, "question must be text")
+    question = (question or "").strip()[:500]
     if not question:
         raise Refused(400, "question is required")
     history = payload.get("history")
@@ -156,7 +159,10 @@ def _route(event, method, path, raw, headers):
     if path == "/ask":
         _limit(event)
         return _respond(200, ask(payload), headers)
-    message = str(payload.get("message") or "").strip()[:2000]
+    message = payload.get("message")
+    if message is not None and not isinstance(message, str):
+        raise Refused(400, "message must be text")
+    message = (message or "").strip()[:2000]
     if not message:
         raise Refused(400, "message is required")
     _limit(event)
