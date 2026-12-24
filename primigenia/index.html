@@ -92,8 +92,18 @@
   .film figcaption{position:absolute;z-index:1;left:clamp(16px,2.4vw,34px);right:16px;bottom:clamp(14px,2vw,28px);font:400 clamp(26px,3.3vw,46px)/1 var(--serif);color:var(--bone);text-shadow:0 1px 18px rgba(0,0,0,.5)}
   @media (min-width:1281px){.hero video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
   .reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-  .reel .film{aspect-ratio:16/10}
-  @media (max-width:640px){.reel{grid-template-columns:1fr}.reel .film{aspect-ratio:4/3}}
+  .reel .film{aspect-ratio:20/9}
+  .reel .lead{grid-column:1/-1}
+  @media (max-width:640px){.reel{grid-template-columns:minmax(0,1fr)}}
+
+  .cineplay{position:absolute;inset:0;z-index:2;width:100%;border:0;padding:clamp(12px,1.6vw,22px);background:none;color:var(--bone);cursor:pointer;display:grid;place-items:end}
+  .cineplay[hidden]{display:none}
+  .cineplay svg{box-sizing:border-box;width:56px;height:56px;padding:15px;border-radius:50%;border:1px solid rgba(239,232,216,.55);background:rgba(14,16,12,.5);transition:transform .16s ease-out,background-color .16s ease-out}
+  .cineplay:active svg{transform:scale(.97)}
+  .cineplay:focus-visible{outline:2px solid var(--dawn);outline-offset:-4px}
+  @media (hover:hover){.cineplay:hover svg{background:rgba(14,16,12,.82)}}
+  @media (max-width:640px){.cineplay svg{width:48px;height:48px;padding:13px}}
+  .cine.on::after,.cine.on figcaption{display:none}
 
   .cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 10px}
   .cast figure{margin:0}
@@ -286,7 +296,7 @@
 <main>
 <div class="hero">
   <div class="shot">
-    <video data-loop muted loop playsinline preload="metadata" width="1280" height="576" poster="img/prologue/egg.jpg" aria-label="A hatchling watches from its nest as a spiny raider walks up, takes an egg and runs off through the grass"><source src="clips/egg.mp4" type="video/mp4"></video>
+    <video data-loop muted loop playsinline preload="metadata" width="1280" height="576" poster="img/prologue/egg.jpg" aria-label="The spotted parent looks away; a horned red raider takes an egg from the nest and runs"><source src="clips/egg-loop.mp4" type="video/mp4"></video>
     <button class="vidctl" type="button" aria-label="Play video"></button>
   </div>
   <div class="wrap">
@@ -298,26 +308,25 @@
 
 <!-- PROLOGUE -->
 <section id="prologue">
-  <div class="wrap"><h2 class="reveal">It starts with a <i>stolen egg.</i></h2></div>
+  <div class="wrap">
+    <p class="kicker reveal">cinematics · work in progress</p>
+    <h2 class="reveal">It starts with a <i>stolen egg.</i></h2>
+  </div>
   <div class="wrap reel">
-    <figure class="film">
-      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/bite.jpg" style="object-position:72% 50%" aria-label="The spotted creature rears up over the spiny raider in the grass"><source src="clips/bite.mp4" type="video/mp4"></video>
-      <button class="vidctl" type="button" aria-label="Play video"></button>
-      <figcaption>Bite back.</figcaption>
+    <figure class="film cine">
+      <video controls muted playsinline preload="metadata" width="1280" height="576" poster="img/prologue/egg.jpg" aria-label="A horned red raider takes an egg from the nest; the parent calls after it"><source src="clips/egg.mp4" type="video/mp4"></video>
+      <button class="cineplay" type="button" hidden></button>
+      <figcaption>The theft.</figcaption>
     </figure>
-    <figure class="film">
-      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/friend.jpg" style="object-position:72% 50%" aria-label="Two round green grazers and a small spotted creature, nose to nose"><source src="clips/friend.mp4" type="video/mp4"></video>
-      <button class="vidctl" type="button" aria-label="Play video"></button>
-      <figcaption>Answer a herd’s song.</figcaption>
+    <figure class="film cine">
+      <video controls muted playsinline preload="metadata" width="1280" height="576" poster="img/prologue/evolve.jpg" aria-label="The creature curls up in its nest, an egg closes round it, and it hatches with spines on its back"><source src="clips/evolve.mp4" type="video/mp4"></video>
+      <button class="cineplay" type="button" hidden></button>
+      <figcaption>The change.</figcaption>
     </figure>
-    <figure class="film">
-      <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/mound.jpg" style="object-position:32% 50%" aria-label="The raiders’ spiked mound collapses in dust with the pack around it"><source src="clips/mound.mp4" type="video/mp4"></video>
-      <button class="vidctl" type="button" aria-label="Play video"></button>
-      <figcaption>Break the raiders’ mound.</figcaption>
-    </figure>
-    <figure class="film">
-      <img src="img/prologue/editor.jpg" alt="The creature editor: the spotted creature on a stand beside a tray of weapon parts" width="720" height="450" loading="lazy">
-      <figcaption>Grow spines.</figcaption>
+    <figure class="film cine lead">
+      <video controls muted playsinline preload="metadata" width="1280" height="576" poster="img/prologue/giant.jpg" aria-label="The creature hides behind a boulder while the valley’s grey giant walks past and turns its head to look"><source src="clips/giant.mp4" type="video/mp4"></video>
+      <button class="cineplay" type="button" hidden></button>
+      <figcaption>The giant.</figcaption>
     </figure>
   </div>
 </section>
@@ -490,7 +499,6 @@ explore 270    edit {genome}   advance</pre>
         <h3 class="no">not yet</h3>
         <ul>
           <li>The island past the pass.</li>
-          <li>The giant’s own body. It borrows one for now.</li>
           <li>Swimming.</li>
           <li>Every stage after the creature.</li>
           <li>A download.</li>
@@ -535,6 +543,22 @@ explore 270    edit {genome}   advance</pre>
     if ('IntersectionObserver' in window) new IntersectionObserver(function(e){
       if (!e[e.length - 1].isIntersecting) v.pause(); else if (!held) start();
     }, { threshold: .25 }).observe(v);
+  });
+
+  /* cinematics: the poster waits; a click plays it with sound, one at a time, and the poster comes back at the end */
+  var soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l9.5 8L3 20z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var cines = [].slice.call(document.querySelectorAll('.cine'));
+  cines.forEach(function(f){
+    var v = f.querySelector('video'), b = f.querySelector('.cineplay');
+    function rest(){ f.classList.remove('on'); v.controls = false; b.hidden = false; }
+    b.innerHTML = soundIcon; b.setAttribute('aria-label', 'Play with sound: ' + v.getAttribute('aria-label')); rest();
+    b.addEventListener('click', function(){
+      cines.forEach(function(o){ if (o !== f) o.querySelector('video').pause(); });
+      f.classList.add('on'); b.hidden = true; v.controls = true; v.muted = false; v.focus({ preventScroll: true });
+      var p = v.play(); if (p) p.catch(rest);
+    });
+    v.addEventListener('ended', function(){ var had = document.activeElement === v; v.load(); rest(); if (had) b.focus({ preventScroll: true }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ if (!e[e.length - 1].isIntersecting && document.fullscreenElement !== v) v.pause(); }).observe(v);
   });
 
   /* six stages: the strand draws itself down through the pictures as you scroll */
