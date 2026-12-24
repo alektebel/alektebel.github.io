@@ -56,7 +56,6 @@
     "How big a sofa fits around the corner?"
   ],
   "projects": [
-    {"name": "agentproof", "status": "study, December 2026", "url": "https://diegoatencia.dev/agentproof/", "summary": "Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business."},
     {"name": "The Fade Test", "status": "alpha access on request", "url": "https://diegoatencia.dev/fade-test/", "summary": "Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it."},
     {"name": "Mus against the LLMs", "status": "live, playable", "url": "https://diegoatencia.dev/mus/", "repo": "https://github.com/alektebel/mus-benchmark", "summary": "Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers."},
     {"name": "Primigenia", "status": "in progress, creature stage", "url": "https://diegoatencia.dev/primigenia/", "repo": "https://github.com/alektebel/primigenia", "summary": "An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents."},
@@ -76,7 +75,6 @@
     {"path": "/skill-tree.html", "title": "Skill tree: papers and maths behind modern AI"},
     {"path": "/papers.html", "title": "AI papers reading list"},
     {"path": "/learn/", "title": "Learn from scratch: exercises graded in the browser"},
-    {"path": "/agentproof/", "title": "Agentproof study"},
     {"path": "/fade-test/", "title": "The Fade Test"},
     {"path": "/fade-test/es/", "title": "The Fade Test (español)"},
     {"path": "/mus/", "title": "Mus live table"},

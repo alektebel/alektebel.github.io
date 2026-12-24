@@ -63,7 +63,6 @@ Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de
 
 ## Projects
 
-- [agentproof](https://diegoatencia.dev/agentproof/) (study, December 2026): Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business.
 - [The Fade Test](https://diegoatencia.dev/fade-test/) (alpha access on request): Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it.
 - [Mus against the LLMs](https://diegoatencia.dev/mus/) (live, playable): Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers.
 - [Primigenia](https://diegoatencia.dev/primigenia/) (in progress, creature stage): An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents.

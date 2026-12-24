@@ -28,8 +28,8 @@
     found: {
       ask: t('Does AI recommend my company?', '¿La IA recomienda mi empresa?'),
       say: t(
-        `Diego measures exactly that. The Fade Test describes your company without its name and sees when AI recognizes it and when it recommends it: ${site('/fade-test/')}\n\nAgentproof did it for 14 Madrid design studios, and pilots are open: ${site('/agentproof/')}\n\nWhat does your company do?`,
-        `Diego mide justo eso. The Fade Test describe tu empresa sin decir el nombre y mira cuándo la IA la reconoce y cuándo la recomienda: ${site('/fade-test/')}\n\nAgentproof lo hizo con 14 estudios de interiorismo de Madrid, y hay pilotos abiertos: ${site('/agentproof/')}\n\n¿A qué se dedica tu empresa?`),
+        `Diego measures exactly that. The Fade Test describes your company without its name and sees when AI recognizes it and when it recommends it: ${site('/fade-test/')}\n\nWhat does your company do?`,
+        `Diego mide justo eso. The Fade Test describe tu empresa sin decir el nombre y mira cuándo la IA la reconoce y cuándo la recomienda: ${site('/fade-test/')}\n\n¿A qué se dedica tu empresa?`),
     },
     play: {
       ask: t('Show me something fun', 'Enséñame algo divertido'),
