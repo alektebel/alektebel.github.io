@@ -79,6 +79,26 @@ Instead of the ALIAS, GitHub's apex A records also work:
 After DNS propagates, tick **Settings -> Pages -> Enforce HTTPS** once GitHub
 has issued the certificate.
 
+### For agents
+
+`backend/ask/site.json` holds the facts, written by hand. After changing it, a post or a page:
+
+```bash
+python3 tools/build_agent_files.py                 # llms.txt, api/, openapi.json, .well-known/, sitemap, robots
+LLM_API_KEY=... python3 tools/dev.py 8765          # site + chat + MCP on http://localhost:8765
+```
+
+`backend/ask/` answers the chat sphere (`/ask`), other agents (`/talk`) and MCP (`/mcp`).
+Deploy it before the pages, because `llms.txt` and `/agents/` point at it:
+
+```bash
+cd backend/ask && zip -r ../ask.zip *.py *.json memory.md
+aws s3 cp ../ask.zip s3://<CodeBucket>/ask-site/ask-<date>.zip  # a new key, so CloudFormation sees new code
+aws cloudformation deploy --region eu-west-1 --template-file ../template-cfn.yaml \
+  --stack-name <the ask stack> --capabilities CAPABILITY_IAM \
+  --parameter-overrides CodeBucket=<CodeBucket> CodeKey=ask-site/ask-<date>.zip ApiKeyValue=<QDivZero key> LlmBaseUrl=https://api.qdiv0.com/v1
+```
+
 ### Backends
 
 Both backends allow-list the site origin, so each needs the new domain:

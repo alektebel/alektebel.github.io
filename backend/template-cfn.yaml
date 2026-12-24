@@ -2,7 +2,7 @@
 # The deploy IAM user lacks permission on the Serverless transform, so this
 # template uses raw resources: Secret + Role + Function + FunctionUrl.
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Ask-this-site backend for diegoatencia.dev (bilingual ES/EN portfolio Q&A)
+Description: diegoatencia.dev backend - site chat, Diego's agent for other agents, MCP server
 
 Parameters:
   CodeBucket:
@@ -14,10 +14,11 @@ Parameters:
     Description: S3 key of the zipped Lambda code.
   LlmBaseUrl:
     Type: String
-    Default: https://api.nan.builders/v1
-  LlmModel:
+    Default: https://api.qdiv0.com/v1
+  LlmModels:
     Type: String
-    Default: qwen3.6
+    Default: subscription:deepseek/deepseek-v4.1-flash-1214,unlimited:qwen/qwen4-35b,unlimited:qwen/qwen-3.8-27b
+    Description: Tried in order. Pay-as-you-go "public:" routes are refused on QDivZero.
   ApiKeyValue:
     Type: String
     NoEcho: true
@@ -26,6 +27,17 @@ Parameters:
     Type: String
     Description: Comma-separated list of allowed CORS origins.
     Default: https://diegoatencia.dev,https://www.diegoatencia.dev,https://alektebel.github.io
+  ApiDomain:
+    Type: String
+    Default: ''
+    Description: Optional, for example api.diegoatencia.dev. Needs CertificateArn, and a CNAME to the ApiDomainTarget output.
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: ACM certificate for ApiDomain, issued in this region.
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref ApiDomain, '']]
 
 Resources:
   ApiKeySecret:
@@ -54,6 +66,22 @@ Resources:
               - Effect: Allow
                 Action: secretsmanager:GetSecretValue
                 Resource: !Ref ApiKeySecret
+        - PolicyName: conversations
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt TalkTable.Arn
+
+  # Agent conversations (30 days) and hourly counters (2 hours).
+  TalkTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: id, AttributeType: S }]
+      KeySchema: [{ AttributeName: id, KeyType: HASH }]
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
 
   AskFunction:
     Type: AWS::Lambda::Function
@@ -66,9 +94,9 @@ Resources:
       Role: !GetAtt AskRole.Arn
       Environment:
         Variables:
-          LLM_PROVIDER: openai
           LLM_BASE_URL: !Ref LlmBaseUrl
-          LLM_MODEL: !Ref LlmModel
+          LLM_MODELS: !Ref LlmModels
+          TABLE: !Ref TalkTable
           SECRET_ARN: !Ref ApiKeySecret
           ALLOWED_ORIGIN: !Ref AllowedOrigin
 
@@ -104,12 +132,83 @@ Resources:
       RouteKey: 'OPTIONS /ask'
       Target: !Sub 'integrations/${HttpIntegration}'
 
+  TalkGetRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /talk'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  TalkPostRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'POST /talk'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  TalkPreflightRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'OPTIONS /talk'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  McpRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'ANY /mcp'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  HealthRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /health'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  StatusRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /status'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  UptimeSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(5 minutes)
+      Targets: [{ Id: check, Arn: !GetAtt AskFunction.Arn, Input: '{"check": true}' }]
+
+  SchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt AskFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt UptimeSchedule.Arn
+
+  Domain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Condition: HasDomain
+    Properties:
+      DomainName: !Ref ApiDomain
+      DomainNameConfigurations: [{ CertificateArn: !Ref CertificateArn, EndpointType: REGIONAL, SecurityPolicy: TLS_1_2 }]
+
+  DomainMapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Condition: HasDomain
+    DependsOn: DefaultStage
+    Properties: { ApiId: !Ref HttpApi, DomainName: !Ref Domain, Stage: $default }
+
   DefaultStage:
     Type: AWS::ApiGatewayV2::Stage
     Properties:
       ApiId: !Ref HttpApi
       StageName: $default
       AutoDeploy: true
+      # A ceiling for the whole site, whoever is calling.
+      DefaultRouteSettings: { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 }
 
   InvokePermission:
     Type: AWS::Lambda::Permission
@@ -121,5 +220,9 @@ Resources:
 
 Outputs:
   AskEndpoint:
-    Description: Paste this URL into ASK_ENDPOINT in index.html
+    Description: Its host is API in tools/build_agent_files.py, assets/personal/{site,orb,home}.js and agents/index.html
     Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/ask'
+  ApiDomainTarget:
+    Condition: HasDomain
+    Description: Point the CNAME for ApiDomain here
+    Value: !GetAtt Domain.RegionalDomainName

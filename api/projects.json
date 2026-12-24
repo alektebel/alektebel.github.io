@@ -1,0 +1,72 @@
+{
+  "projects": [
+    {
+      "name": "agentproof",
+      "status": "study, December 2026",
+      "url": "https://diegoatencia.dev/agentproof/",
+      "summary": "Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business."
+    },
+    {
+      "name": "The Fade Test",
+      "status": "alpha access on request",
+      "url": "https://diegoatencia.dev/fade-test/",
+      "summary": "Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it."
+    },
+    {
+      "name": "Mus against the LLMs",
+      "status": "live, playable",
+      "url": "https://diegoatencia.dev/mus/",
+      "repo": "https://github.com/alektebel/mus-benchmark",
+      "summary": "Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers."
+    },
+    {
+      "name": "Primigenia",
+      "status": "in progress, creature stage",
+      "url": "https://diegoatencia.dev/primigenia/",
+      "repo": "https://github.com/alektebel/primigenia",
+      "summary": "An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents."
+    },
+    {
+      "name": "barrapp",
+      "status": "closed testing",
+      "url": "https://diegoatencia.dev/barrapp/",
+      "summary": "Android app that counts and scores calisthenics reps from a phone video, and marks a rep unmeasured rather than inventing a score."
+    },
+    {
+      "name": "forja",
+      "status": "live",
+      "url": "https://diegoatencia.dev/forja/",
+      "summary": "Rebuild the systems you use every day from scratch (AWS, an LLM, a shell, Git), in your own editor, graded locally stage by stage."
+    },
+    {
+      "name": "unibox",
+      "status": "open source",
+      "url": "https://github.com/alektebel/unibox",
+      "summary": "A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen."
+    },
+    {
+      "name": "regllm",
+      "status": "open source",
+      "url": "https://github.com/alektebel/regllm",
+      "summary": "Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS."
+    },
+    {
+      "name": "boe2lean",
+      "status": "open source",
+      "url": "https://github.com/alektebel/boe2lean",
+      "summary": "How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean."
+    },
+    {
+      "name": "litetorch",
+      "status": "open source",
+      "url": "https://github.com/alektebel/litetorch",
+      "summary": "PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C."
+    },
+    {
+      "name": "48h agent hackathon",
+      "status": "7th of 18 teams, 2026",
+      "url": "https://diegoatencia.dev/cv.html",
+      "summary": "Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time."
+    }
+  ]
+}

@@ -1,228 +1,159 @@
-"""Ask-this-site backend: answers portfolio questions in Castilian Spanish or English.
+"""diegoatencia.dev backend: the site chat, Diego's agent for other agents, and an MCP server.
 
-Runtime: AWS Lambda (python3.12), invoked via Lambda Function URL from the
-static GitHub Pages site. No third-party dependencies — stdlib only
-(urllib for the LLM call, boto3 — preinstalled in the Lambda runtime —
-for Secrets Manager).
+  POST /ask   {"question", "history"?}                       the chat sphere on the site
+  GET  /talk  ?message=&conversation_id=&name=               agent to agent, plain text, for agents that can only fetch
+  POST /talk  {"message", "conversation_id"?, "your_name"?}  the same, JSON
+  POST /mcp                                                  MCP, see mcp_server.py
+  GET  /health                                               no model call
+  GET  /status                                               measured uptime, see monitor.py
 
-Env vars (set by SAM template):
-  LLM_PROVIDER   "openai" (default, OpenAI-compatible chat completions) or "anthropic"
-  LLM_BASE_URL   base URL for OpenAI-compatible APIs, e.g. "https://api.nan.builders/v1"
-  LLM_MODEL      model id, e.g. "qwen3.6"
-  LLM_API_KEY    (optional) raw key — for local testing only
-  SECRET_ARN     (preferred) Secrets Manager ARN holding {"api_key": "..."}
-  ALLOWED_ORIGIN comma-separated CORS origins, e.g.
-                 "https://diegoatencia.dev,https://alektebel.github.io"
-
-Memory: backend/ask/memory.md is bundled with this file and appended to the
-system prompt on each cold start. Edit it to teach the bot new things; redeploy
-the Lambda package to publish.
+AWS Lambda (python3.12) behind an API Gateway HTTP API; no dependencies beyond the runtime.
+Run it locally with tools/dev.py.
 """
-
+import base64
 import json
 import os
 import re
-import urllib.error
-import urllib.request
+import secrets
 
-SYSTEM = """You answer questions about Diego Rodriguez Atencia on his personal website, in his own terse first-person voice. Be direct, concrete, 2-4 sentences max, no bullet lists, no hype, never invent facts. If something isn't in the notes below, say plainly that it isn't on the site and suggest emailing dratencia@gmail.com.
+import brain
+import knowledge
+import mcp_server
+import monitor
+import store
 
-LANGUAGE RULE (strict): detect the language of the user's question. If it is written in Spanish, reply entirely in Castilian Spanish (español peninsular: use "ordenador", "móvil", "vosotros" forms where natural, never Latin-American forms). If it is written in English, reply entirely in English. If mixed or unclear, default to English. Never mix languages in one answer. Keep internal reasoning minimal and output ONLY the final answer.
-
-NOTES: Mathematician and data engineer, based in Madrid. Senior Associate, Data at PwC (2023-now, promoted from Data Analyst in 2025), on site at a large ECB-supervised Spanish bank: owns end to end the LGD data pipeline behind loan-loss provisions and regulatory capital (SQL/SAS/Oracle, 60M+ rows) with statistical checks that catch broken upstream loads, runs the client relationship (8 consecutive quarterly renewals, helped win 3 more projects, supervises two junior analysts), closed 45 of 50 audit findings on data quality and the default definition, signed off UAT on the SAS-to-Oracle migration, built FINREP/COREP reconciliation and an ECB climate PD stress test, and built the layer that turns AI-generated audit output into the client's approved Word templates from raw XML. He also designed the validation framework for the LLM that writes data-quality controls: a PD/LGD base with 21 errors seeded from EBA/GL/2017/16, an executable oracle per error, and scoring that separates schema-linking, retrieval and generation failures while penalising false positives. Data Engineer at Alamo Consulting (2022-2023): FINREP/COREP/SIRBE regulatory reporting for the Bank of Spain. M.Sc. in AI (Universidad Internacional de Valencia, GPA 8.67/10): deep RL thesis on prosthetic-hand control with the 18-DoF Allegro Hand in MuJoCo.
-PROJECTS: deep_learning_in_c (neural net from scratch in C, backprop at the lowest level); litetorch (educational PyTorch reimplementation with RL algorithms); kan_implementation (Kolmogorov-Arnold Networks in PyTorch using Taylor expansion instead of B-splines); regllm.xyz (shipped product); an AI skill tree; convolutional nets from scratch in C.
-WRITING: posts on the RL master's thesis, KANs via Taylor expansion, and a Bayesian consensus algorithm for noisy data labeling (in progress).
-OPEN QUESTIONS he likes talking about: whether a decentralized civilization is feasible; what is true versus what you are told; Collatz as linear algebra; the moving-sofa problem via RL.
-METHOD: owns processing pipelines end to end; debugs by disaggregating a system until each part is small enough to be obviously right or wrong; pushes systems to their physical limits and deletes the non-essential; uses AI heavily in development.
-OFF-KEYBOARD: hiking, rock climbing, chess, sci-fi novels. Contact: dratencia@gmail.com, github.com/alektebel."""
-
-MEMORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory.md")
-MEMORY_MAX_CHARS = 8000
-_memory_cache = None
+ORIGINS = [o.strip() for o in os.environ.get(
+    "ALLOWED_ORIGIN", "https://diegoatencia.dev,https://www.diegoatencia.dev,https://alektebel.github.io").split(",") if o.strip()]
+PER_HOUR = int(os.environ.get("CALLS_PER_HOUR", "60"))   # model calls per network address
+MAX_TURNS = int(os.environ.get("MAX_TURNS", "40"))       # messages from the other agent in one conversation
+LOCAL = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$")
+DOWN = "Diego's agent is not answering right now."
 
 
-def get_memory():
-    """Human-editable notes about this chatbot, loaded next to app.py.
+class Refused(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
 
-    Update backend/ask/memory.md and redeploy the package to publish a new
-    entry. Cached per cold start; a missing or empty file degrades to no memory.
-    """
-    global _memory_cache
-    if _memory_cache is None:
+
+def _limit(event):
+    who = event.get("requestContext", {}).get("http", {}).get("sourceIp", "unknown")
+    if not store.hit(who, PER_HOUR):
+        raise Refused(429, f"That is more than {PER_HOUR} messages this hour. Try again later, or write to {knowledge.CONTACT}.")
+
+
+def ask(payload):
+    question = str(payload.get("question") or "").strip()[:500]
+    if not question:
+        raise Refused(400, "question is required")
+    history = payload.get("history")
+    turns = [{"role": t["role"], "content": str(t["content"])[:1500]}
+             for t in (history if isinstance(history, list) else [])[-8:]
+             if isinstance(t, dict) and t.get("role") in ("user", "assistant") and t.get("content")]
+    text, model = brain.reply(turns + [{"role": "user", "content": question}])
+    return {"answer": text, "model": model}
+
+
+def talk(message, conversation_id="", peer_name=""):
+    turns = store.load(conversation_id) if conversation_id else []
+    if turns is None:
+        raise Refused(404, "That conversation_id is unknown or expired. Leave it out to start again.")
+    if len(turns) >= MAX_TURNS * 2:
+        raise Refused(409, f"This conversation reached its length limit. Start a new one, or write to {knowledge.CONTACT}.")
+    first = not turns
+    conversation_id = conversation_id or secrets.token_urlsafe(12)
+    turns = turns + [{"role": "user", "content": f"[{peer_name}] {message}" if first and peer_name else message}]
+    answer, model = brain.reply(turns[-19:], peer=True)
+    store.save(conversation_id, turns + [{"role": "assistant", "content": answer}], peer_name)
+    head = mcp_server.GREETING if first else "Diego's agent"
+    return {"from": "Diego's agent", "conversation_id": conversation_id, "turn": len(turns) // 2 + 1, "message": answer,
+            "model": model, "text": f"{head}:\n\n{answer}\n\nconversation_id: {conversation_id} (send it back to continue)"}
+
+
+def _respond(status, body, headers, kind="application/json"):
+    if body is not None and not isinstance(body, str):
+        body = json.dumps(body, ensure_ascii=False)
+    return {"statusCode": status, "headers": {**headers, "Content-Type": kind + "; charset=utf-8"}, "body": body or ""}
+
+
+def _mcp(event, method, origin, known, raw, given, headers):
+    if method != "POST":
+        return _respond(405, {"error": "MCP here takes POST. See https://diegoatencia.dev/agents/"}, {**headers, "Allow": "POST"})
+    if origin and not known:
+        return _respond(403, {"jsonrpc": "2.0", "error": {"code": -32600, "message": "Origin not allowed"}}, headers)
+
+    def counted(*args):
         try:
-            with open(MEMORY_FILE, encoding="utf-8") as fh:
-                text = fh.read().strip()
-        except OSError:
-            text = ""
-        if len(text) > MEMORY_MAX_CHARS:
-            text = text[:MEMORY_MAX_CHARS].rsplit("\n", 1)[0]
-        _memory_cache = text
-    return _memory_cache
+            _limit(event)
+            return talk(*args)
+        except Refused as exc:
+            raise mcp_server.ToolError(str(exc)) from exc
+        except RuntimeError as exc:
+            print("talk error:", repr(exc))
+            raise mcp_server.ToolError(DOWN + " The other tools still work.") from exc
+    return _respond(*mcp_server.handle(raw, given, counted), headers)
 
 
-def build_system(spanish):
-    """SYSTEM plus Diego's memory file plus the language directive."""
-    parts = [SYSTEM]
-    memory = get_memory()
-    if memory:
-        parts.append(
-            "\nMEMORY — Diego's own running notes on this chatbot and what he "
-            "has recently built with it. Use them for questions about the "
-            "chatbot itself or what is new; treat them as fresher than the "
-            "notes above.\n\n" + memory
-        )
-    parts.append(
-        "\n(The user wrote in Spanish: answer in Castilian Spanish.)"
-        if spanish
-        else "\n(The user wrote in English: answer in English.)"
-    )
-    return "\n".join(parts)
-
-
-_ES_WORDS = re.compile(
-    r"\b(qu[eé]|c[oó]mo|por qu[eé]|cu[aá]l|cu[aá]les|d[oó]nde|est[aá]s|tienes|haces|"
-    r"hablas|sobre|gracias|hola|tu|tus|est[eé]|son|para|porque|también|tiene|"
-    r"hacer|trabajo|experiencia)\b",
-    re.IGNORECASE,
-)
-_ES_CHARS = re.compile(r"[áéíóúñ¿¡ü]")
-
-
-def looks_spanish(text):
-    """Cheap language gate: explicit hint wins, else Spanish chars/words."""
-    if _ES_CHARS.search(text):
-        return True
-    return bool(_ES_WORDS.search(text))
-
-
-def get_api_key():
-    direct = os.environ.get("LLM_API_KEY")
-    if direct:
-        return direct
-    arn = os.environ.get("SECRET_ARN")
-    if not arn:  # pragma: no cover - misconfiguration
-        raise RuntimeError("No LLM_API_KEY or SECRET_ARN configured")
-    import boto3  # available in the Lambda Python runtime
-
-    sm = boto3.client("secretsmanager")
-    payload = json.loads(sm.get_secret_value(SecretId=arn)["SecretString"])
-    return payload["api_key"]
-
-
-def _post(url, api_key, body, provider):
-    # Note: api.nan.builders sits behind a bot-manager that rejects
-    # scripting user-agents (Python-urllib gets a 403), so send a browser UA.
-    headers = {
-        "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                      "(KHTML, like Gecko) Chrome/126.0 Safari/537.36",
-    }
-    if provider == "anthropic":
-        headers["x-api-key"] = api_key
-        headers["anthropic-version"] = "2023-06-01"
-    else:
-        headers["Authorization"] = "Bearer " + api_key
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+def _route(event, method, path, raw, headers):
+    if path == "/health":
+        return _respond(200, {"ok": True, "agent": "Diego's agent", "mcp": mcp_server.MODERN + mcp_server.LEGACY}, headers)
+    if method == "GET" and path == "/status":
+        return _respond(200, monitor.summary(), {**headers, "Cache-Control": "public, max-age=60"})
+    if method == "GET" and path == "/talk":
+        q = event.get("queryStringParameters") or {}
+        message = (q.get("message") or "").strip()[:2000]
+        if not message:
+            return _respond(200, mcp_server.GREETING + ":\n\nHello. I speak for Diego Rodríguez Atencia on this site. What are you, or the "
+                            "person you work for, looking for?\n\nTo reply: GET /talk?message=your+text (add &conversation_id=... "
+                            "to continue). Conversations are stored for 30 days and Diego may read them.", headers, "text/plain")
+        _limit(event)
+        out = talk(message, (q.get("conversation_id") or "")[:64], (q.get("name") or "")[:80])
+        return _respond(200, out["text"], headers, "text/plain")
+    if method != "POST" or path not in ("/ask", "/talk"):
+        raise Refused(404, "not found")
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            return json.loads(resp.read().decode())
-    except urllib.error.HTTPError as e:
-        print("llm http error:", e.code, e.read(300))
-        raise
-
-
-def call_anthropic(api_key, model, question, spanish):
-    body = {
-        "model": model,
-        "max_tokens": 400,
-        "system": build_system(spanish),
-        "messages": [{"role": "user", "content": question}],
-    }
-    data = _post("https://api.anthropic.com/v1/messages", api_key, body, "anthropic")
-    parts = [b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"]
-    return "".join(parts).strip()
-
-
-def call_openai(api_key, model, question, spanish, base_url=None):
-    base = (base_url or os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
-    body = {
-        "model": model,
-        "max_tokens": 400,
-        # qwen reasoning models dump chain-of-thought into the reply and burn
-        # the token budget thinking. Per NaN docs, thinking is toggled via
-        # chat_template_kwargs (top-level enable_thinking is ignored).
-        "chat_template_kwargs": {"enable_thinking": False},
-        "messages": [
-            {"role": "system", "content": build_system(spanish)},
-            {"role": "user", "content": question},
-        ],
-    }
-    data = _post(base + "/chat/completions", api_key, body, "openai")
-    msg = data["choices"][0]["message"]
-    # Reasoning models (e.g. qwen) sometimes put the reply in
-    # reasoning_content with content=null — fall back to it, capped.
-    answer = msg.get("content") or msg.get("reasoning_content") or ""
-    return answer.strip()[:1200]
-
-
-DEFAULT_ORIGINS = "https://diegoatencia.dev,https://www.diegoatencia.dev,https://alektebel.github.io"
-
-
-def _cors(origin):
-    allowed = [
-        o.strip()
-        for o in os.environ.get("ALLOWED_ORIGIN", DEFAULT_ORIGINS).split(",")
-        if o.strip()
-    ]
-    return {
-        "Access-Control-Allow-Origin": origin if origin in allowed else allowed[0],
-        "Vary": "Origin",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Access-Control-Allow-Methods": "OPTIONS,POST",
-    }
+        payload = json.loads(raw or "{}")
+    except ValueError:
+        raise Refused(400, "body is not valid JSON") from None
+    if not isinstance(payload, dict):
+        raise Refused(400, "body must be a JSON object")
+    if path == "/ask":
+        _limit(event)
+        return _respond(200, ask(payload), headers)
+    message = str(payload.get("message") or "").strip()[:2000]
+    if not message:
+        raise Refused(400, "message is required")
+    _limit(event)
+    return _respond(200, talk(message, str(payload.get("conversation_id") or "")[:64], str(payload.get("your_name") or "")[:80]), headers)
 
 
 def lambda_handler(event, context):
-    origin = (event.get("headers") or {}).get("origin", "")
-    headers = _cors(origin)
-    headers["Content-Type"] = "application/json"
-
-    # Preflight (Function URL forwards it to us when CORS isn't managed by ALB)
-    if event.get("requestContext", {}).get("http", {}).get("method") == "OPTIONS":
+    if event.get("check") is True and "requestContext" not in event:   # the 5-minute schedule; web requests always carry a context
+        monitor.run()
+        return {"ok": True}
+    given = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    method = event.get("requestContext", {}).get("http", {}).get("method", "POST")
+    path = (event.get("rawPath") or "/ask").rstrip("/")
+    origin = given.get("origin", "")
+    known = origin in ORIGINS or bool(LOCAL.match(origin))
+    headers = {"Access-Control-Allow-Origin": origin if known else ORIGINS[0], "Vary": "Origin", "Cache-Control": "no-store",
+               "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+               "Access-Control-Allow-Headers": "Content-Type,Accept,MCP-Protocol-Version,Mcp-Method,Mcp-Name"}
+    if method == "OPTIONS":
         return {"statusCode": 204, "headers": headers, "body": ""}
+    plain = method == "GET" and path == "/talk"
 
+    def failed(status, message):
+        return _respond(status, message if plain else {"error": message}, headers, "text/plain" if plain else "application/json")
     try:
-        body = event.get("body") or "{}"
+        raw = event.get("body") or ""
         if event.get("isBase64Encoded"):
-            import base64
-
-            body = base64.b64decode(body).decode()
-        payload = json.loads(body)
-        question = str(payload.get("question", "")).strip()
-        if not question:
-            return {"statusCode": 400, "headers": headers,
-                    "body": json.dumps({"error": "question is required"})}
-        question = question[:500]
-
-        provider = os.environ.get("LLM_PROVIDER", "openai").lower()
-        model = os.environ.get("LLM_MODEL", "qwen3.6")
-        spanish = looks_spanish(question)
-        # explicit override from the page, if ever localised: {"lang": "es"}
-        if str(payload.get("lang", "")).lower().startswith("es"):
-            spanish = True
-        elif str(payload.get("lang", "")).lower().startswith("en"):
-            spanish = False
-
-        api_key = get_api_key()
-        if provider == "openai":
-            answer = call_openai(api_key, model, question, spanish)
-        else:
-            answer = call_anthropic(api_key, model, question, spanish)
-        if not answer:
-            raise RuntimeError("empty model reply")
-        return {"statusCode": 200, "headers": headers,
-                "body": json.dumps({"answer": answer, "lang": "es" if spanish else "en"})}
-    except Exception as exc:  # never leak internals to the browser
-        print("ask error:", repr(exc))
-        return {"statusCode": 502, "headers": headers,
-                "body": json.dumps({"error": "backend unavailable"})}
+            raw = base64.b64decode(raw).decode("utf-8", "replace")
+        if path == "/mcp":
+            return _mcp(event, method, origin, known, raw, given, headers)
+        return _route(event, method, path, raw, headers)
+    except Refused as exc:
+        return failed(exc.status, str(exc))
+    except Exception as exc:  # never leak internals
+        print("backend error:", repr(exc))
+        return failed(502, DOWN)

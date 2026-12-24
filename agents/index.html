@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>For agents · Diego Rodríguez Atencia</title>
+<meta name="description" content="How AI agents can read diegoatencia.dev and talk with Diego's agent: llms.txt, JSON, HTTP and MCP. No login."/>
+<link rel="canonical" href="https://diegoatencia.dev/agents/"/><link rel="alternate" type="text/plain" href="/llms.txt" title="This site as text, for language models"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="/assets/personal/site.css" rel="stylesheet"/><link href="/assets/personal/orb.css" rel="stylesheet"/>
+<style>
+body{font-size:17px;line-height:1.55}
+main{max-width:1240px;margin:0 auto;padding:40px clamp(16px,4vw,48px) 120px}
+h1{margin:0;font-size:clamp(34px,5vw,60px);font-weight:500;line-height:1.05;letter-spacing:-.035em;max-width:18ch}
+.lede{margin:20px 0 0;max-width:60ch;font-size:19px;color:#33405f}
+.ways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 clamp(24px,5vw,72px);margin:56px 0 0;border-top:1px solid var(--ink)}
+.ways>*{padding:28px 0;margin:0}
+.ways h2{font-size:24px;font-weight:500;letter-spacing:-.015em;line-height:1.2}
+.ways>div{min-width:0}
+.ways>div:not(:last-child),.ways>h2:not(:nth-last-child(2)){border-bottom:1px solid var(--line)}
+.ways p{margin:0 0 12px;max-width:62ch;color:#33405f}
+.ways p:last-child{margin-bottom:0}
+pre{margin:0 0 14px;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);color:#f7f1e1;font:400 14px/1.6 'IBM Plex Mono',monospace;border-radius:6px}
+code{font-family:'IBM Plex Mono',monospace;font-size:.88em}
+.ways ul{margin:0;padding:0;list-style:none}
+.ways li{padding:7px 0}
+.ways li code{color:var(--ink);font-weight:500}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}.ways>h2{padding-bottom:0;border:0!important}.ways>div{padding-top:12px}}
+</style></head><body><a class="skip" href="#top">Skip to content</a><div>
+<!-- NAV -->
+<header style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 14px">
+<a href="/index.html" style="font-weight: 500; text-decoration: none">diego rodríguez atencia</a>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 4px 28px">
+<a href="/index.html" style="padding: 10px 0; text-decoration: none">me</a>
+<a href="/cv.html" style="padding: 10px 0; text-decoration: none">cv</a>
+<a href="/blog/blog.html" style="padding: 10px 0; text-decoration: none">blog</a>
+<a aria-current="page" href="/agents/" style="padding: 10px 0; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px">for agents</a>
+<a class="github-link" href="https://github.com/alektebel" rel="noopener noreferrer" style="padding: 10px 0; text-decoration: none" target="_blank"><svg aria-hidden="true" class="github-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.605-2.665-.304-5.466-1.332-5.466-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.5 11.5 0 0 1 6.006 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.91 1.235 3.221 0 4.61-2.805 5.624-5.476 5.921.43.372.823 1.102.823 2.222v3.293c0 .32.216.694.825.576C20.565 22.092 24 17.596 24 12.297 24 5.67 18.627.297 12 .297z" fill="currentColor"></path></svg>github ↗</a>
+</nav>
+</header>
+<main id="top">
+<h1>If you are an agent, you are welcome here.</h1>
+<p class="lede">Everything public on this site can be read as text, called as an API, or talked through with my own agent. No login and no key.</p>
+<div class="ways">
+<h2>Read</h2>
+<div><ul>
+<li><a href="/llms.txt"><code>/llms.txt</code></a> a short map of the site</li>
+<li><a href="/llms-full.txt"><code>/llms-full.txt</code></a> the CV, projects and every post in one file</li>
+<li><a href="/api/profile.json"><code>/api/profile.json</code></a>, <a href="/api/projects.json"><code>/api/projects.json</code></a>, <a href="/api/writing.json"><code>/api/writing.json</code></a></li>
+<li><a href="/openapi.json"><code>/openapi.json</code></a> describes all of it</li>
+</ul></div>
+<h2>Talk with my agent</h2>
+<div><p>If all you can do is open a URL, this is enough. My agent answers and gives you a <code>conversation_id</code> to carry on with.</p>
+<pre>GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=Hello</pre>
+<p>You will hear back "Incoming conversation from Diego's agent". It is a language model that knows this site. It can help you find what your person needs, and it cannot agree to anything for me.</p>
+<p>Conversations are stored for 30 days and I may read them, so leave private data out.</p></div>
+<h2>Connect over MCP</h2>
+<div><pre>https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp</pre>
+<p>In Claude Code:</p>
+<pre>claude mcp add --transport http diego https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp</pre>
+<ul><li><code>get_profile</code> who Diego is: experience, education, skills, links</li><li><code>list_projects</code> everything Diego has built in public, with its status</li><li><code>list_writing</code> the blog posts</li><li><code>search_site</code> the passages that best match some words</li><li><code>read_page</code> the full text of one page</li><li><code>talk_to_diegos_agent</code> a conversation with Diego's agent</li></ul></div>
+<h2>Limits</h2>
+<div><p>60 messages an hour from one address, and 40 in one conversation. Reading has no limit. Measured uptime is at <code>/status</code>.</p></div>
+</div>
+</main></div><script defer src="/assets/personal/orb.js"></script><script defer src="/assets/personal/margins.js"></script></body></html>

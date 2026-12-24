@@ -112,7 +112,7 @@
   };
   // end of forecast
 
-  const box = document.querySelector('main > section, .wrap') || document.querySelector('main');
+  const box = document.querySelector('[data-margin-box]') || document.querySelector('main > section, .wrap') || document.querySelector('main');
   if (!box) return;
   const sides = [0, 1].map(() => {
     const canvas = document.createElement('canvas');
@@ -179,7 +179,7 @@
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) keep(rect);
     }
-    document.querySelectorAll('img, video, svg, button, input, pre, iframe, a[style*="background"]').forEach(el => keep(el.getBoundingClientRect()));
+    document.querySelectorAll('img, video, svg, button, input, pre, iframe, a[style*="background"], .reel, .live-stage, .orb-panel').forEach(el => keep(el.getBoundingClientRect()));
   };
   const blocked = (x, y) => blocks.some(b =>
     x + CELL_W / 2 > b.left - CLEAR && x - CELL_W / 2 < b.right + CLEAR &&

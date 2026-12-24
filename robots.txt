@@ -1,0 +1,6 @@
+# People, search engines and AI agents are all welcome.
+# Agents: https://diegoatencia.dev/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://diegoatencia.dev/sitemap.xml

@@ -1,0 +1,77 @@
+{
+  "posts": [
+    {
+      "title": "Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo",
+      "url": "https://diegoatencia.dev/blog/ordago-benchmark.html",
+      "date": "2026-12-15",
+      "tags": [
+        "LLMs",
+        "benchmarks",
+        "mus",
+        "bayes"
+      ],
+      "excerpt": "Empecé enfrentando modelos al mus con un Elo y acabé en un benchmark de órdagos con respuesta exacta. Los fallos por el camino, por qué lo hice así, y los primeros resultados."
+    },
+    {
+      "title": "How to reconcile transparency with Article 17 of the GDPR",
+      "url": "https://diegoatencia.dev/blog/transparency-gdpr-art-17.html",
+      "date": "2026-11-09",
+      "tags": [
+        "GDPR",
+        "SOC 2",
+        "compliance",
+        "privacy"
+      ],
+      "excerpt": "Retention laws force banks to keep the records behind their decisions; Article 17 gives clients the right to erasure. Envelope encryption and crypto-shredding reconcile the two."
+    },
+    {
+      "title": "Teaching LLMs to wink",
+      "url": "https://diegoatencia.dev/blog/mus-against-the-machine.html",
+      "date": "2026-09-14",
+      "tags": [
+        "multi-agent",
+        "games"
+      ],
+      "excerpt": "Two AI teams play mus — partners speak only through facial gestures. Updated December 2026 with the benchmark: 15 players, 5,700 decisions, and why the strong models are the ones that fold."
+    },
+    {
+      "title": "Bayesian Consensus Algorithm for Multi-Class Data Labeling",
+      "url": "https://diegoatencia.dev/blog/proposal-for-consensus-algorithm.html",
+      "date": "2025-11-20",
+      "tags": [
+        "bayesian",
+        "labeling"
+      ],
+      "excerpt": "A Bayesian approach to recover the true label of an example from several noisy annotators. Still in progress."
+    },
+    {
+      "title": "Can the Collatz map be read as linear algebra?",
+      "url": "https://diegoatencia.dev/blog/exploring-collatz-conjecture-using-linear-algebra.html",
+      "date": "2025-11-02",
+      "tags": [
+        "mathematics",
+        "open question"
+      ],
+      "excerpt": "Representing 3n+1 and n/2 as a sparse linear operator, and asking whether spectral structure explains why orbits fall to 1."
+    },
+    {
+      "title": "Master Thesis: Reinforcement Learning Applications",
+      "url": "https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html",
+      "date": "2025-10-15",
+      "tags": [
+        "reinforcement learning"
+      ],
+      "excerpt": "Soft Actor-Critic and continuous control — the thesis write-up."
+    },
+    {
+      "title": "Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials",
+      "url": "https://diegoatencia.dev/blog/kan-implementation-pytorch-taylor.html",
+      "date": "2025-01-20",
+      "tags": [
+        "deep learning",
+        "pytorch"
+      ],
+      "excerpt": "KANs with Taylor polynomials in place of B-splines, implemented in PyTorch."
+    }
+  ]
+}

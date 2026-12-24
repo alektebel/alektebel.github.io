@@ -1,41 +1,5 @@
 'use strict';
-const ASK_ENDPOINT = 'https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/ask';
-const clock = document.getElementById('madrid-time');
-if (clock) {
-  const tick = () => {
-    clock.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(new Date());
-  };
-  tick();
-  setInterval(tick, 30000);
-}
-const commit = document.getElementById('latest-commit');
-if (commit) {
-  (async () => {
-    try {
-      const response = await fetch('https://api.github.com/users/alektebel/events/public?per_page=30');
-      if (!response.ok) throw new Error('GitHub unavailable');
-      const events = await response.json();
-      const event = events.find(item => item.type === 'PushEvent' && item.repo?.name?.startsWith('alektebel/'));
-      if (!event) throw new Error('No public commits');
-      const repo = event.repo.name.split('/')[1];
-      const message = event.payload?.commits?.at(-1)?.message?.split('\n')[0];
-      const url = message && event.payload.commits.at(-1).sha
-        ? `https://github.com/${event.repo.name}/commit/${event.payload.commits.at(-1).sha}`
-        : `https://github.com/${event.repo.name}`;
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = message ? `${repo}: ${message.slice(0, 70)}` : repo;
-      commit.replaceChildren(link);
-    } catch {
-      const link = document.createElement('a');
-      link.href = 'https://github.com/alektebel';
-      link.textContent = 'see GitHub activity ↗';
-      commit.replaceChildren(link);
-    }
-  })();
-}
+const ASK_ENDPOINT = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/ask' : 'https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/ask';
 for (const form of document.querySelectorAll('.ask-form')) {
   form.addEventListener('submit', async event => {
     event.preventDefault();

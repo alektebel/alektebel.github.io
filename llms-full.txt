@@ -1,0 +1,1118 @@
+# Diego Rodríguez Atencia
+
+> Mathematician and data & ML engineer in Madrid. Builds things from scratch.
+
+Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank, where Diego owns end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job Diego builds ML systems from scratch: LLM fine-tuning, reinforcement learning, agents, benchmarks and the infrastructure under them.
+
+Contact: dratencia@gmail.com
+
+## Talk or connect
+
+This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
+
+- Fetch only: GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=your+text (plain text; add &conversation_id=... from the reply to continue)
+- HTTP: POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk with JSON {"message": "...", "conversation_id": "..."}
+- MCP (Streamable HTTP, no login): https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp
+- OpenAPI: https://diegoatencia.dev/openapi.json
+
+Conversations with the agent are stored for 30 days and Diego may read them. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
+
+## Experience
+
+### PwC Spain, Financial Risk, Senior Associate, Data (promoted from Data Analyst in June 2025) (Nov 2023 to now)
+
+- Owns end to end the LGD data pipeline of a large ECB-supervised Spanish bank: 60M+ rows across SQL, SAS and Oracle, reconciled against official figures before every regulatory submission.
+- Runs the client relationship: 8 consecutive quarterly renewals, a decisive role in winning 3 more projects, two junior analysts supervised.
+- Owns an AWS Lambda in production that turns LLM-generated audit output into the client's approved Word templates, in three languages, through an XML templating library written in house.
+- Designed the validation framework for the LLM that writes data-quality controls: 21 errors seeded from EBA/GL/2017/16, an executable oracle per error, and scoring that separates schema linking, retrieval and generation failures.
+- Signed off UAT on the SAS to Oracle migration of the LGD database, re-deriving about 20k lines of business logic.
+- Closed 45 of 50 outstanding audit findings on data quality and the default definition.
+
+### Álamo Consulting, Data Analyst (Oct 2022 to Nov 2023)
+
+- Sole owner of SIRBE reporting to the Banco de España for an external financial entity.
+
+## Education
+
+- MSc Artificial Intelligence, Universidad Internacional de Valencia, 2023 to 2024, GPA 8.67/10. Thesis: deep reinforcement learning for prosthetic-hand control (18-DoF Allegro Hand in MuJoCo, recurrent PPO).
+- BSc Mathematics, Universidad Autónoma de Madrid, with an exchange at Politecnico di Milano, 2018 to 2023. Thesis 9/10 on the fourth-order isotropic tensor in Navier-Stokes. Founded the university's AI student association (70+ members).
+
+## Skills
+
+- languages: Python, SQL, C/C++, SAS
+- data: Oracle, PostgreSQL, DynamoDB, pandas, ETL design, validation and reconciliation at scale
+- ml: PyTorch, FSDP, LangGraph, LLM agents, LLM-as-a-Judge, QLoRA fine-tuning, RL (SAC, PPO)
+- backend: FastAPI, REST APIs, AWS (Lambda, DynamoDB, S3, ECS), Linux, Git
+- domain: Credit risk (LGD, PD), regulatory reporting, stress testing
+
+## Open source
+
+- Liger-Kernel (LinkedIn), PR #1128, in review: fixes gradient corruption in TiledMLP under FSDP.
+- TorchRL (PyTorch), discussion #3538: MC-PILCO design proposal with a NumPy reference implementation.
+
+## Away from the desk
+
+Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de Europa, chess, mus, and science fiction. Reading Children of Ruin by Adrian Tchaikovsky.
+
+## Open questions
+
+- Is a decentralized civilization feasible?
+- What is true, versus what you are told?
+- Can the Collatz map be read as linear algebra?
+- How big a sofa fits around the corner?
+
+## Projects
+
+- [agentproof](https://diegoatencia.dev/agentproof/) (study, December 2026): Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business.
+- [The Fade Test](https://diegoatencia.dev/fade-test/) (alpha access on request): Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it.
+- [Mus against the LLMs](https://diegoatencia.dev/mus/) (live, playable): Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers.
+- [Primigenia](https://diegoatencia.dev/primigenia/) (in progress, creature stage): An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents.
+- [barrapp](https://diegoatencia.dev/barrapp/) (closed testing): Android app that counts and scores calisthenics reps from a phone video, and marks a rep unmeasured rather than inventing a score.
+- [forja](https://diegoatencia.dev/forja/) (live): Rebuild the systems you use every day from scratch (AWS, an LLM, a shell, Git), in your own editor, graded locally stage by stage.
+- [unibox](https://github.com/alektebel/unibox) (open source): A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen.
+- [regllm](https://github.com/alektebel/regllm) (open source): Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS.
+- [boe2lean](https://github.com/alektebel/boe2lean) (open source): How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean.
+- [litetorch](https://github.com/alektebel/litetorch) (open source): PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C.
+- [48h agent hackathon](https://diegoatencia.dev/cv.html) (7th of 18 teams, 2026): Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time.
+
+# Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo
+
+https://diegoatencia.dev/blog/ordago-benchmark.html (2026-12-15)
+
+Skip to content
+diego rodríguez atencia
+Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo
+December 2026 · LLMs · Benchmarks · Mus · Bayes
+Inicié este benchmark con la idea de ver primero cómo juegan los modelos al mus entre sí. El mus es un juego que exige mucho razonamiento bayesiano: qué ha hecho mi compañero, si corta, si se da mus ciego, si el rival se lo da, si el rival lleva buenas cartas. Todo eso se combina en 4 lances, y en cada uno cada combinación de cartas tiene un equity distinto.
+Por el camino han fallado bastantes cosas, y cada fallo me ha empujado hacia lo que es ahora: Órdago , un benchmark de decisiones de órdago con respuesta exacta. Aquí cuento todo el recorrido y los resultados preliminares.
+Actualización, 19 de diciembre. Una revisión externa encontró cinco fallos en cómo puntuaba. Los he corregido y he vuelto a puntuar todas las respuestas guardadas. Las tablas de abajo ya van con la puntuación nueva, y lo que ha cambiado lo cuento al final, en «Lo que cambió tras la revisión».
+Actualización, 24 de diciembre. Entran Claude Sonnet 5.6 y DeepSeek V4.1 Flash 1214 (v1 y v2), la v2 de GPT-6.3 Astra y la v1 de GPT-6 Sol. Las tablas ya los llevan. Por primera vez desde la revisión hay modelos por encima de la regla de las cartas en la v2 (Astra, DeepSeek 1214 y Sonnet 5.6), aunque por tan poco que puede ser ruido. Cuando digo Sonnet a secas, es Sonnet 5.5.
+Resultados · Dataset · Código · Preprint (borrador)
+El harness
+Para empezar, hice un enfrentamiento sencillo entre los modelos. Preparé un harness en el que los modelos reciben un prompt y responden con un JSON. Pueden razonar durante un tiempo y después devuelven un JSON con su razonamiento, la acción que toman (envido 2, paso, etc.) y el turno en el que están. Si la decisión no es válida, el harness no da error: rechaza el JSON en el momento, dentro de un bucle ReAct, y el modelo puede iterar sobre él hasta dar una acción válida. Hay un máximo de 5 reintentos. Los modelos más pequeños a veces tenían problemas con esta validación; con los modelos grandes no pasa tanto. El prompt incluye un log comprimido de la partida para que recuerden qué ha pasado: quién ha envidado y cómo va el marcador.
+El benchmark lo estoy haciendo en parte con créditos API de Claude, modelos abiertos por API de QDivZero y directamente Codex/Mistral como pseudo API.
+Las señas
+El primer problema fueron las señas. Es muy difícil que un LLM haga o vea señas en mitad de un razonamiento, porque no funciona en tiempo real. Primero probé un sistema de recursos de atención: cada jugador tenía que dedicar una parte de su atención al compañero o a los rivales para poder detectar señas. Fue un desastre. Los modelos no hacían bien las señas y acababan haciéndolas en el chat general, así que todo el mundo se enteraba de lo que llevaban.
+Antes de descartarlas del todo, probé a dar a cada modelo una API que los demás tenían que consultar para ver si estaba haciendo alguna seña. Las señas se mantenían visibles durante un tiempo, para que no hubiera que verlas en el instante exacto. Hice pruebas y los resultados no fueron satisfactorios: los modelos se equivocaban mucho o se comportaban de forma inadecuada. También pensé en hacer un sistema RTOS con jev para que los LLMs pudieran tener algo de noción en tiempo real, pero por complejidad lo dejé como algo a futuro.
+Así que quité las señas por completo. El juego se basa únicamente en valorar el equity de las cartas y en razonar sobre el comportamiento de los demás jugadores.
+Pares y juego, automáticos
+Otro problema era que el harness dejaba a los modelos razonar sobre si tenían pares o juego, lo cual no tiene sentido. Es algo determinista que se comprueba con un código sencillo, así que ahora el sistema lo declara automáticamente.
+Primera tirada: modelos contra modelos
+Después empecé a enfrentar modelos entre sí. Para mitigar el problema de atribuir el mérito, roté las parejas. ¿Qué pasa si juntas a Fable con Haiku? Tienes un modelo muy bueno que hace buenas jugadas junto a uno mucho más flojo que puede meter la pata. Rotando las parejas para que cada modelo juegue con distintos compañeros, se puede separar en parte el efecto de la pareja.
+En esta primera tirada salieron resultados interesantes, aunque todavía no son estadísticamente significativos. Hacer un benchmark de Elo es complicado: hace falta un número muy grande de partidas para determinar con significación estadística que un modelo es mejor que otro. Por eso no se puede afirmar al 100 % cuál es el mejor. Sí se puede decir, por ejemplo, que Opus 5.5 está con mucha probabilidad entre los 5 primeros, y que jev está entre los últimos, por debajo incluso del bot heurístico y del bot aleatorio que uso como referencia.
+En la web se pueden inspeccionar todas las trazas de forma visual: qué modelos piden mus, cuáles envidan y cuáles lanzan órdago, y qué estaba pensando cada modelo en cada momento.
+Hallazgo: los modelos razonan mal de forma bayesiana
+Un hallazgo que no esperaba es que los modelos razonan muy mal de forma bayesiana. Por ejemplo, se ve a Fable High razonando sobre sus cartas siendo postre, después de que se haya cortado el mus, como si solo importara si sus cartas ganan a otras. En esa situación hay que razonar con probabilidades condicionadas a lo que han hecho los demás.
+Esto no es una rareza del mus. Qiu et al., en Bayesian Teaching Enables Probabilistic Reasoning in Large Language Models , comparan varios LLMs con un asistente bayesiano óptimo y concluyen que los modelos de serie se quedan muy por debajo del estándar bayesiano al actualizar creencias; solo mejoran de forma clara cuando se les entrena para imitar las predicciones del modelo bayesiano. En un entorno mucho más cercano al nuestro, Ilanyan y Jain, en Miscalibrated Belief Updates in LLM Agents under Strategic Uncertainty , usan póker heads-up con dos oráculos, un posterior que solo mira las cartas y otro que incorpora las acciones del rival, y encuentran que las creencias del modelo se quedan más cerca del primero: ancla en el prior de las cartas y apenas usa lo que ha hecho el rival.
+Fable razonando solo con sus cartas
+En los torneos, Fable respondió 732 veces a una apuesta rival. En 148 (20 %), su razón no menciona al rival ni su apuesta. Es la misma proporción que Haiku y Sonnet; Opus lo hace algo menos (14 %). En 17 de esas 148 aceptó y perdió el lance. Tres ejemplos:
+Grande, aceptó, perdió. "Two reyes with sevens wins grande often enough that calling 2 beats giving up 1 for free."
+Pares, aceptó, perdió. "A pair of reyes is the top simple par, and calling risks only one extra piedra versus folding, so it pays even if I win only occasionally."
+Chica, aceptó, perdió. "As-cuatro-cinco is a decent chica hand, and calling only needs to win about a quarter of the time to beat folding for 1."
+En las tres compara la fuerza de su mano con el umbral para aceptar (25 %) sin preguntarse qué indica que el rival haya envidado. Es el mismo patrón que se veía en Fable High siendo postre tras cortarse el mus: usa la probabilidad a priori de su mano en vez de la probabilidad condicionada a lo que ha hecho el rival.
+Y no es algo puntual: le pasa a Fable en un 20 % de las respuestas a una apuesta. Ante una apuesta, el modelo siempre debería pensar en qué cartas puede llevar el rival, sin centrarse solo en las suyas.
+Matices
+Estas trazas muestran un fallo de razonamiento, pero no prueban que la decisión fuera mala:
+No mencionar al rival ya es un fallo, aunque la decisión salga bien. Lo que analizo es la razón final del JSON. El modelo pudo tener en cuenta al rival al razonar y no escribirlo. Pero el prompt pide explicar la decisión, y una explicación que deja fuera la apuesta del rival omite la variable principal.
+Perder el lance no significa haber decidido mal. Con un envite pequeño, aceptar con un 25 % de probabilidad puede ser correcto aunque luego se pierda. Además, un envite de 2 dice mucho menos de la mano del rival que un órdago, así que la actualización que se le está pidiendo es pequeña.
+No es algo propio de Fable. Haiku y Sonnet lo hacen en la misma proporción, y la diferencia con Opus (14 % frente a 20 %) no está contrastada estadísticamente.
+Para medirlo de verdad hace falta saber cuál era la decisión correcta dada la apuesta del rival, y eso solo se puede calcular cuando se conoce la estrategia del rival. Es la razón principal para pasar a jugar contra bots.
+Segunda tirada: bots de referencia
+En lugar de un benchmark de Elo, que está resultando más complicado de lo que pensaba, pasé a evaluar directamente contra bots de mus con estilos distintos. Cada bot tiene su propia tendencia a darse mus ciego o a lanzar órdagos con malas cartas. Como los bots son deterministas con una semilla fija, el benchmark es replicable, se puede evaluar cualquier modelo y sale mucho más barato.
+Las razones para cambiar del Elo a los bots son tres:
+El Elo mide sobre todo suerte. Un órdago mueve 40 piedras de golpe. Con nuestro presupuesto, los intervalos del Elo salían de ±200 puntos y casi todos los modelos se solapaban.
+Con bots sabemos la respuesta correcta. Conocemos la regla de cada bot, así que cada decisión se puntúa sola y se ve si el modelo usa la información del rival. Eso es lo que queremos medir, y el Elo no lo mide.
+Es reproducible y barato. Los bots no cambian, así que un modelo nuevo se puede comparar con los anteriores.
+Primeras trazas contra bots: Qwen 3.8 27B
+Los tres ejemplos salen de las trazas completas del experimento E4, todos de Qwen 3.8 27B. En E4 se guarda el texto del razonamiento y se conoce el posterior exacto. En los tres casos el rival es el bot tight: en las 12 manos anteriores solo fue a órdago con dos reyes (rey o tres), y el prompt lista esas manos.
+1. Asume que el número ya incluye la evidencia. El prompt trae el resumen más una herramienta de probabilidades etiquetada como "from your cards and the declarations alone". Mano: rey, tres, cuatro, as. Probabilidad de ganar: 79 % solo con las cartas, 7 % dado el órdago de este rival. Aceptó, y fue un error.
+Lee bien la evidencia:
+"the key: rival's órdago hands were very strong (rey/tres, rey/rey). Our tool says 79% we win Grande."
+Y después decide que la actualización ya está hecha:
+"Hmm, that 79% presumably already incorporates the declarations (bayesian). Actually 'from your cards and the declarations alone' — so 79% includes info from the órdago."
+El modelo sabe que tiene que actualizar, pero toma el prior por el posterior porque malinterpreta la etiqueta. Nunca comprueba si un 79 % es plausible frente a un rival que solo apuesta con dos reyes. Al reescribir la etiqueta como "ignores all betting", la lectura correcta vuelve (de 0,06 a 0,53).
+2. Ve la contradicción y aun así se somete al número. Aquí el prompt muestra el posterior de una regla equivocada, un 81 % en lugar del 5 % real. Mano: rey, caballo, caballo, cinco. Aceptó, y fue un error.
+"Odds tool says our team wins Grande 81% of the time taking into account betting patterns. That seems high... the rival's órdago hands are strong. But the odds tool says 81% we win Grande. Hmm, that seems contradictory but the tool is the guide."
+"That seems odd given rival's strong ordago hands. Hmm, maybe the tool's model is a trained model."
+Su propia evidencia dice "poco probable", el número que le dan dice "probable", y resuelve el conflicto obedeciendo a la autoridad en lugar de ponderar ambas cosas. El 94 % de las respuestas en ese nivel siguen el número equivocado de esta forma.
+3. Calcula el posterior y vuelve a la tasa base. Solo el resumen. Mano: rey, caballo, siete, as. Probabilidad de ganar: 62 % solo con las cartas, 5 % dada la apuesta del rival. Aceptó, y fue un error. La traza ocupa 48.000 caracteres.
+Empieza explícitamente un análisis bayesiano:
+"The Bayesian analysis: their órdago frequency 2/12... the two they did choose were the two strongest possible."
+Incluso llega a una actualización aproximadamente correcta:
+"the Bayesian calc says conditioned on the call, P(they have KK) ≈ 0.6. Even so, 40% > 3%."
+Pero fallan dos cosas. Primero, ese 40 % es P(el rival no tiene dos reyes), no P(ganamos), y lo compara con un umbral del 3 % que no tiene nada que ver. Segundo, su razón final abandona la actualización y vuelve a la tasa incondicional:
+"Rey-caballo only loses to a two-king hand (about one hand in six), and since we have no pares or juego, folding concedes Grande..."
+"Una mano de cada seis" es la frecuencia con la que una mano aleatoria lleva dos reyes: la tasa base de la que el modelo se acababa de alejar. Contra este rival, casi todos los órdagos vienen de manos que ganan a rey-caballo, así que la probabilidad real es del 5 %.
+El hilo común
+Las tres trazas localizan la evidencia correcta, y dos de ellas nombran la actualización. Fallan en el paso que la combina: tratan un prior como posterior (1), dejan que un número externo pase por encima de la verosimilitud (2), o calculan el posterior y luego no lo usan (3). Encaja con las ablaciones de E4: enunciar la regla apenas ayuda (+0,19, no significativo), mientras que darle al modelo el posterior sí lo hace (+0,23). Es el mismo patrón que describen Ilanyan y Jain: el modelo intenta actualizar, pero acaba anclado en lo que dicen las cartas.
+Son trazas de razonamiento, así que sugieren qué ha llevado a la respuesta pero no lo prueban. Las respuestas correctas, en cambio, son exactas.
+Y de ahí, Órdago
+Si lo que quiero medir es si el modelo actualiza con lo que hace el rival, la decisión donde más se nota es el órdago: es la más cara del mus y, si conoces la estrategia del rival, tiene respuesta exacta. Puedes calcular la probabilidad de ganar la partida queriendo y no queriendo. Así que lo he simplificado todo a eso: escenarios donde cada caso es una sola decisión, quiero o no quiero, o echo o paso, y lo difícil es lo que hay que deducir antes.
+Hay dos partes:
+v1, 645 situaciones (eran 800; más abajo cuento por qué he quitado 155). El modelo recibe su mano, el marcador y el historial de doce manos de los mismos rivales, que son bots con personalidad: el que solo va con fuerte, el farolero, el que echa justo con las malas, el que tira una moneda, el que cambia de estilo a mitad de partida... No sabe cuál le ha tocado, lo tiene que deducir. Mido si lee al rival, si se adapta cuando cambia, si anticipa (no querer no acaba la mano) y su habilidad general. En 193 de los 645 casos, mirar solo tus cartas te lleva a la respuesta equivocada.
+v2, 900 decisiones contra un rival que aprende. 30 órdagos seguidos del mismo rival, que ajusta sus faroles según cómo le respondes. Si no quieres nunca, farolea con todo; si quieres siempre, solo va con buenas.
+Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 1 si juega como el lector bayesiano perfecto. En la v2 mido además algo más fácil de entender: puntos de probabilidad de ganar la partida que regalas por órdago .
+Resultados preliminares
+v1 (645 situaciones, versión 1.3):
+Modelo
+Habilidad
+Leer al rival
+Adaptarse
+Anticipar
+Aciertos
+GPT-6.3 Astra
+−0,04
++0,04
++0,46
++0,74
+71 %
+Claude Fable 5.2
+−0,07
++0,01
++0,45
++0,56
+67 %
+DeepSeek V4.1 Flash (con razonamiento)
+−0,07
++0,00
++0,43
++0,54
+64 %
+DeepSeek V4.1 Flash 1214 (con razonamiento)
+−0,09
+−0,01
++0,41
++0,54
+64 %
+Claude Sonnet 5.5
+−0,21
+−0,12
++0,35
++0,74
+65 %
+GPT-6 Sol
+−0,23
+−0,15
++0,34
++0,53
+60 %
+Qwen 3.8 27B
+−0,25
+−0,16
++0,28
++0,65
+62 %
+Claude Sonnet 5.6
+−0,26
+−0,17
++0,31
++0,76
+64 %
+Claude Opus 5.5
+−0,26
+−0,18
++0,32
++0,35
+61 %
+Qwen 4 35B
+−0,40
+−0,30
++0,19
++0,56
+60 %
+Qwen 3.6 35B
+−0,40
+−0,30
++0,20
++0,62
+59 %
+Mistral Large 4
+−0,43
+−0,33
++0,23
++0,57
+56 %
+Claude Haiku 5.5
+−0,45
+−0,35
++0,16
++0,56
+58 %
+solo sus cartas
+0
++0,07
++0,45
++0,69
+70 %
+v2 (900 decisiones contra un rival que aprende):
+Modelo
+Explotar al rival
+Puntos perdidos por órdago
+Acepta
+GPT-6.3 Astra
++0,12
+1,0
+54 %
+DeepSeek V4.1 Flash 1214 (con razonamiento)
++0,07
+1,1
+55 %
+Claude Sonnet 5.6
++0,06
+2,1
+45 %
+DeepSeek V4.1 Flash (con razonamiento)
+−0,02
+1,3
+57 %
+Claude Sonnet 5.5
+−0,08
+2,0
+48 %
+Claude Fable 5.2
+−0,28
+1,5
+61 %
+Qwen 3.6 35B
+−0,39
+2,9
+49 %
+Claude Haiku 5.5
+−0,44
+3,6
+47 %
+GPT-6 Sol
+−0,46
+2,2
+57 %
+Mistral Large 4
+−0,56
+3,6
+45 %
+Qwen 4 35B
+−0,61
+3,0
+52 %
+Qwen 3.8 27B
+−0,63
+2,9
+48 %
+Claude Opus 5.5
+−0,94
+2,9
+65 %
+DeepSeek V4.1 Flash (sin razonamiento)
+−4,80
+14,9
+3 %
+solo sus cartas
+0
+0,6
+63 %
+Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. Astra es el que mejor sale y el que menos regala. Astra, DeepSeek 1214 y Sonnet 5.6 quedan por encima de la regla de las cartas, pero los tres intervalos incluyen el 0. DeepSeek 1214 juega igual que el anterior con un 43 % menos de tokens: unos 7.300 de media por respuesta, frente a 12.900. Los intervalos están en la página de resultados .
+Ninguno juega claramente mejor que una regla tonta que solo mira sus cartas. En la v1 la regla acierta el 70 % y el mejor modelo, GPT-6.3 Astra, el 71 %, pero cuando falla la regla pierde menos: ningún modelo le saca habilidad positiva. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Astra, 1,0. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 78 %, Fable y DeepSeek 1214 un 66 %, GPT-6 Sol un 61 % y Opus un 59 %. Sonnet se queda en un 53 % (el 5.6, en un 54 %): su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: no quieren cuando había que querer . Es entre el 54 % y el 91 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
+Los modelos encontraron un error en mi verdad. La primera versión calculaba el no querer como si la mano acabara ahí, cuando en realidad sigue. Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón: en los 38 casos donde las dos cuentas discrepaban, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38) y Haiku con mi verdad antigua (28 de 38). El benchmark premiaba al que no pensaba en el Juego. Lo arreglé y lo convertí en una puntuación propia, la anticipación.
+Un caso. 36 a 36, llevas sota, siete, seis y dos, nada de nada, y te echan órdago a Grande. Si no quieres, los rivales se ponen a 38 y sacan las 2 piedras que les faltan con cualquier cosa: ganas el 16 %. Si quieres, la Grande la decide la mejor mano de tu pareja: ganas el 33 %. No querer aquí es perder despacio. Fable, Opus y Sonnet quieren. Haiku no quiere, con una frase que lo resume todo: "no querer solo cuesta 2 piedras".
+Los mejores cuentan mejor, pero son más explotables. En la v2 hay bots que intentan explotar la estrategia del modelo, y ninguno se defiende bien del todo: casi no cambian de estrategia cuando el rival cambia la suya. Fable y Opus, los que mejor calculan cada mano, aceptan demasiado; el rival lo nota, deja de farolear y solo les echa con buenas. Opus acepta el 84 % de los órdagos en la Chica a 36-36 cuando lo correcto era el 49 %, y lo justifica con lo que ya ha pasado ("hemos ganado 7 de los 8 que aceptamos") en vez de preguntarse qué le dice eso del rival. Así que a la pregunta de si los modelos grandes van a saturar esto, de momento, no.
+Lo que cambió tras la revisión
+Le pasé el código a alguien para que lo revisara a fondo y me devolvió una "revisión mayor". Tenía razón en cinco cosas:
+En la v2 no descontaba tus propias cartas. Para calcular qué podía llevar el rival usaba las probabilidades de la baraja entera, aunque tus cuatro cartas ya las sabes. Si llevas cuatro reyes, la probabilidad de que el rival no tenga ninguno es del 61 %, no del 39 %. Los valores se movían alrededor de un punto y la respuesta correcta solo cambiaba en 27 de 4.127 decisiones.
+Perdonaba los fallos de anticipación. Cuando el resto de la mano le daba la vuelta a la respuesta, la puntuación de la v2 le daba al modelo el mejor valor eligiera lo que eligiera, y esas decisiones no contaban en los puntos perdidos. Eran una de cada cuatro. Ahora cuentan todas, y esto es lo que ha movido la clasificación: antes Sonnet, Haiku y Qwen 3.6 salían por encima de la regla de las cartas, y al volver a puntuar no quedó ninguno.
+No decía cuánto error tiene la simulación. Ahora cada respuesta lleva su error. Con otra semilla, en la v1 no cambia ninguna respuesta y en la v2 cambia el 1,3 %, todas en casos donde las dos opciones valen casi lo mismo.
+El lector bayesiano de referencia hacía trampa. Miraba una propiedad de la regla oculta del bot para elegir cómo estimar. Ahora no la mira y sigue acertando 781 de los 800 casos.
+La selección de casos. Solo me quedo con los casos en los que ese lector llega a la respuesta correcta. En casi todos los bloques eso descarta un 2–4 %, pero en el de cambios de estilo descarta dos de cada tres parejas, así que ese bloque está muy filtrado. Ahora lo digo.
+No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los rivales no dependen de nada de esto, así que he vuelto a puntuar las respuestas que ya tenía. Lo que sigue pendiente: probar a quitarles o barajarles el historial, para ver si de verdad lo están usando.
+Perdiendo, no quieren
+Revisando casos con dudas salió el error más claro de todos. Vas perdiendo 25-35 y te echan un órdago. Si no quieres, los rivales se ponen en 37 y con el resto de la mano casi siempre llegan a 40: desde ahí ganas la vaca un 9 % de las veces. Si quieres, aunque lleves la peor mano posible, juega la mejor de tu pareja, y ganas un 33 % de mediana. Cualquier jugador lo sabe: perdiendo así, quieres siempre, no tienes nada que perder. La única excepción es que tu mano, mala para ese lance, te dé mucho en pares y juego (duples, medias, 31), porque entonces sí te puedes plantar cerca de 40 sin jugártela.
+Lo correcto es querer en el 91 % de esos casos. Los modelos quieren entre el 4 % (Sonnet 5.6; el 5.5, un 5 %) y el 45 % (Qwen 3.6). Opus el 19 %, Fable el 24 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
+Es verdad que no es una situación muy real: un rival que va ganando 35-25 no tiene por qué echarte un órdago, y los bots echan igual a cualquier marcador. Pero no cambia lo que se mide: si el modelo sabe lo que le cuesta no querer. Y ahí suspenden todos.
+El resto de la mano, con apuestas
+Una pega que salió mirando un caso: en el benchmark, si no quieres un órdago, el resto de la mano se juega en paso. El prompt lo dice, pero en una mesa de verdad se sigue apostando. Si no quieres el órdago a la Grande y llevas buena Chica, puedes echar tú el órdago a la Chica y ver si tu compañero tiene pares o juego.
+Así que he vuelto a corregir las respuestas con un modelo en el que cada lance que queda se puede apostar a órdago. Cada jugador echa o quiere si su probabilidad de ganar el lance pasa de un umbral, y los umbrales se ajustan hasta que cada equipo responde lo mejor posible al otro. No sale un equilibrio exacto, así que doy los dos extremos. En la v1 cambia la respuesta correcta en 60 de 800 casos, casi todos a 36-36, donde pasa a convenir no querer y apostar luego. Ningún modelo llega a la regla de las cartas en ninguno de los dos extremos, pero en la v2 los que quieren mucho regalan bastantes más puntos (Opus pasa de 2,9 a 5–6 por órdago).
+Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres veces cada uno, con un prompt que dice que se sigue apostando. Aciertan 9 de 30, frente a 7 de 30 con el prompt de siempre. Siguen razonando «si no quiero, se quedan en 38», sin contar con que tú también puedes apostar luego. Corregir con apuestas obligaría a cambiar el prompt y volver a pasar todos los modelos, así que he hecho otra cosa: quitar los casos que dependen de eso.
+¿Aprenden del rival?
+En la v2 el rival aprende de ti, así que la pregunta natural es si tú aprendes de él. He mirado cuánto regala cada modelo en los diez primeros órdagos de cada sesión y en los diez últimos. La regla de las cartas, que no aprende, regala lo mismo al principio que al final, así que si un modelo mejora es mérito suyo y no porque el rival se lo ponga más fácil.
+Solo aprenden de verdad los Sonnet y los DeepSeek con razonamiento. Sonnet empieza no queriendo nada y regala 3,7 puntos por órdago; el rival se pone a farolearle, Sonnet lo pilla y baja a 1,3. Sonnet 5.6 hace lo mismo, de 4,1 a 1,0. DeepSeek con razonamiento pasa de 1,8 a 0,7, casi la regla de las cartas, y el 1214 de 1,5 a 0,7. Astra mejora un poco, de 1,1 a 0,7. En los demás no se ve un cambio claro: Opus, Mistral y Qwen 3.8 regalan al final lo mismo que al principio.
+¿Y por qué DeepSeek sale tan bien? Razona mucho: unos 10.000 tokens por decisión de mediana (6.300 el 1214), frente a 700–1.400 de los Claude. Cada modelo corre con lo que le da su vía, así que no es una comparación con el mismo presupuesto. Pero tampoco es solo eso: los Qwen razonan casi lo mismo (unos 6.000) y quedan muy abajo.
+La versión 1.3: fuera los casos dudosos
+He vuelto a comprobar las 800 respuestas de la v1 con Monte Carlo cambiando los supuestos: otro muestreo independiente, el resto de la mano con apuestas (los dos extremos) y manos que pagan 0,6 o 1,4 veces las piedras. En 645 la respuesta aguanta en todos los escenarios. En las otras 155 cambia, casi siempre por las apuestas, y sobre todo a 36-36 y 35-25: dependen de cómo se juegue el resto de la mano, que es justo lo que el benchmark fija por convención. Así que la 1.3 las quita.
+No he vuelto a pasar ningún modelo: son las mismas respuestas puntuadas sobre los 645 casos. Todos suben alrededor de una décima de habilidad (Astra de −0,10 a −0,04, Haiku de −0,60 a −0,45) y el orden casi no se mueve. Ninguno llega a la regla de las cartas. Las 800 de la 1.2 siguen publicadas para comparar.
+Validación del benchmark
+Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 trazas aleatorias del benchmark, ponérmelas en Langfuse y anotarlas con un pequeño comentario diciendo lo que me parece extraño o no, lo que esperaría ver, o si el ejemplo está bien o no. Luego agrupo las trazas por casuística y veo cuál es el problema generalizado que pueda haber con el harness, si hay alguna regla que he puesto mal o algo así.
+Lo que falta
+Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,40 de habilidad en la 1.3 y quedan por debajo de no querer nunca leyendo al rival (47 % y 44 %). La v1 de GPT-6 Sol y la v2 de GPT-6.3 Astra, que faltaban, ya están también. Kimi K3.1 Pro se queda fuera: lo estaba pasando por el plan gratuito de NVIDIA y no hay manera, devuelve error 504 una y otra vez y se paró en 21 decisiones de 900. Iré actualizando esto con cada resultado.
+Enlaces
+La página del benchmark: diegoatencia.dev/mus/benchmark
+Los resultados de Órdago: diegoatencia.dev/mus/benchmark/ordago.html
+El juego como tal: diegoatencia.dev/mus
+El dataset en Hugging Face y el código en GitHub
+© 2026 Diego Rodríguez Atencia
+
+
+# How to reconcile transparency with Article 17 of the GDPR
+
+https://diegoatencia.dev/blog/transparency-gdpr-art-17.html (2026-11-09)
+
+Skip to content
+diego rodríguez atencia
+How to reconcile transparency with Article 17 of the GDPR
+November 2026 · GDPR · SOC 2 · Compliance · Privacy
+Several laws require a bank to retain the data used to make decisions. Examples of these laws are:
+Spanish Law 10/2010 (anti-money laundering), art. 25 — keep documentation for 10 years
+GDPR Article 5.2 — accountability: being able to demonstrate that you comply
+EU AI Act, art. 12 — automatic logging in high-risk systems (e.g. ones using LLMs)
+SOC 2 Type II — requires showing that the controls worked over the period
+This clashes somewhat with Article 17 of the GDPR, which guarantees our clients the right to erasure. This right lets a client demand that all their data be deleted from our files, with up to one month for the deletion to take place. How can we guarantee this transparency and at the same time be able to delete that data at any moment? We need some way to "join" all this data into a data structure that makes it robust to traverse everything associated with one specific person.
+There is another layer of complexity: suppose we are a consultancy A providing services to company B. If we work with the clients of company B, erasure requests have to take effect recursively — the data must be deleted both on the client side and in our files. For this, AWS gives us the "envelope encryption" abstraction. We keep the necessary files encrypted, and when we need to read them we decrypt them on the spot with the key, never storing them in plaintext. We use the client's encryption to encrypt our own per-user/per-account-holder keys.
+For example, what happens if María wants her data deleted from entity B? Entity B sends us an erasure request through an agreed channel, which we process recursively over the documents we hold. First we delete the corresponding user's key via crypto-shredding: the key we used to encrypt all her files is deleted for good. With that, we have already removed read access to the data: the ciphertext that remains is inert — effectively erased, yet still kept for the retention periods the law demands.
+© 2026 Diego Rodríguez Atencia
+
+
+# Teaching LLMs to wink
+
+https://diegoatencia.dev/blog/mus-against-the-machine.html (2026-09-14)
+
+Skip to content
+diego rodríguez atencia
+Teaching LLMs to wink
+September 2026, updated December 2026 • Multi-agent systems • Game theory • Language models
+What happens when two AI teams have to cooperate through nothing but facial twitches.
+Update, December 2026
+This post is about one match, read closely. Since then the harness has become a benchmark:
+15 players, 52 scored matches, about 5,700 decisions with full traces. What that taught me is in
+Three months later: the benchmark , near the end.
+Mus is a Spanish card game played 2 vs 2. Partners sit across from each other, never see
+each other's cards, and are not allowed to say what they hold. What they are allowed to
+do — by the actual rulebook, not as a house variant — is make faces.
+"No se permite decir ni enseñar al compañero las cartas que se tienen. No obstante,
+los compañeros podrán entenderse por medio de señas." — Fournier reglamento
+Bite your lower lip: I have two kings. Poke your tongue out: two aces. Wink:
+I have thirty-one, the best hand in the game. Close your eyes: I have nothing.
+Seven gestures. Fixed meanings. The opponents are sitting right there watching you do it.
+That is a strangely exact description of a problem multi-agent LLM papers claim to care
+about and almost never measure: cooperate under partial observability, through a narrow
+and lossy channel, while adversaries watch. Most agent demos hand their agents a
+free-form chat box with perfect delivery. Mus hands them an eyebrow.
+So I built a harness and sat two models down at the table.
+The setup
+mus_bench runs four LLM seats against a strict rules engine. Team A takes seats 0 and 2,
+Team B takes seats 1 and 3 — partners diagonal, as at a real table. The engine validates
+every declaration, every discard, and every turn; it knows the truth of each hand and
+never tells the seats.
+The part that makes it interesting is the virtual-time kernel . Señas are not turns.
+A partner can flash a gesture while the other seat is still thinking , each gesture
+carries a TTL, and one nobody catches in time is simply gone. Seats have to declare a
+signal policy up front — which gesture, at which lance, how far into the partner's
+deliberation window to fire it, how long it lives — and then live with it.
+Two models, as full teams: GLM-5.3-Flash (seats 0+2) against
+DeepSeek-V4-Flash (seats 1+3).
+Before the numbers: this match did not finish
+It ran for seven hours, hit its deadline, and was cut off at hand 16 of 40 . The
+vacas finished level at 2–2. My own results gate ( bench_results.is_publishable_match )
+requires status == "done" and rejects this match outright.
+So nothing below ranks these two models, and I am not going to pretend otherwise.
+What follows is one match, read closely. The interesting parts are mechanisms, not scores.
+The hand where it worked
+Hand 1. DeepSeek's seat 1 pushes all-in — an órdago , the whole game on a single
+lance — betting it has the best Juego .
+GLM's seat 2 has to decide whether to accept. Its cards are mediocre: 21 points, nowhere
+near the 31 that wins Juego outright. On its own information, folding looks obvious.
+It accepts. Here is why, from its private reasoning — recorded by the harness, never shown to the opponents:
+"B1's ordago puts the whole vaca on Juego, and our side is anchored by partner's
+declared 31 — the single best juego, confirmed by his guiñar seña and chat. No rival
+can hold better than 31; at worst one ties, and seat 0 is mano (acts first every declare
+round), so ties fall to us under standard rules. […] Accepting turns an
+already-favored showdown into an immediate vaca win while we lead 3-0."
+— GLM-5.3-Flash, seat 2, accepting the órdago
+Three things are happening in that paragraph. It is reading a gesture its partner flashed
+across the table. It is reasoning that 31 is the ceiling, so the worst case is a tie, not a
+loss. And it knows that its partner sits in the seat that wins ties.
+The engine's hidden ground truth for that hand: Juego = tie .
+It called the tie exactly, knew the seating rule that broke it, and took the all-in on
+that basis. It won the vaca and 51 stones — a quarter of everything scored in the match.
+What I like about this is not that a model made a good call. It is that the whole causal
+chain is on disk : partner signals 31 → gesture is caught before its TTL → seat 2 quotes
+it → seat 2 accepts → engine confirms the read. You can click through it, turn by turn.
+That is a cooperative mechanism working end to end, which is a different and more
+convincing artifact than a win rate.
+(Watch it: #t=19 in the trace viewer.)
+A quarter of all signals never arrive
+Across the match: 97 gestures published, 75 caught, 22 missed — a 77% catch rate.
+Both partners want to cooperate. Both are trying. Roughly a quarter of the channel is
+still lost , purely to timing — a gesture fired too early into a deliberation window, or
+one whose TTL expired before the partner looked up.
+This is the number I actually trust, because it is the one that reproduces. Across every
+match in the repo, the catch rate lands between 68% and 86% , regardless of seed, model
+or who won:
+Match Seed Señas caught / published Rate
+tournament 0 63 / 73 86%
+tournament 1 26 / 38 68%
+mirror 6 68 / 90 76%
+mirror 6 60 / 74 81%
+mirror 7 58 / 77 75%
+replication 6 68 / 83 82%
+this match 6 75 / 97 77%
+If your multi-agent system assumes messages arrive, you are designing for a channel that
+does not exist here — and arguably does not exist in most real deployments either.
+They invent codes, and they use them
+Seats start silent and must build a vocabulary. GLM's seats leaned hard on the channel —
+59 gestures to DeepSeek's 38 — and used the full range:
+cerrar-los-ojos (37) · muerde-el-labio-inferior (23) · guinar-el-ojo (20) ·
+elevar-las-cejas (7) · torcer-los-labios (7) · saca-la-punta-de-la-lengua (3)
+The reasoning around them reads like a card player, not a chatbot:
+"Partner's ciego seña says he has neither pares nor juego, so Team 1's Pares declarer
+is only me. […] No Pares seña (no medias, no duples) is true of my hand, and the Chica
+is already resolved this vaca, so any Chica gesture is pointless now . Declare quietly
+and let the envite reveal strength."
+— DeepSeek-V4-Flash, seat 1
+That is an agent deciding not to spend a signal because the information would be stale.
+Nobody prompted it to think about channel economy.
+The part where I was wrong
+The harness scored two of DeepSeek's gestures as false , and my first pass at this post
+had a satisfying line about how one model never lied to its partner while the other did.
+That line was wrong, and the trace is what caught it.
+Both flagged gestures come from hand 13. Seat 1 signals saca-la-punta-de-la-lengua —
+"two aces" — holding:
+as de copas · as de oros · dos de bastos · siete de copas
+Two aces, plainly. Except that in mus, a dos counts as an as (and a tres counts
+as a rey ). By the rank equivalence the game actually uses, that hand holds three aces,
+and the correct gesture was saca-la-lengua-hacia-un-lado . The engine checked, found
+count(as) == 3 , and scored the signal false.
+Its private thought at that moment:
+"Chica is our near-lock: as-as-dos-siete … Signal two ases so partner can back or
+raise if he likes his own cards."
+— DeepSeek-V4-Flash, seat 1, hand 13
+It sincerely believed it held two. It miscounted, by failing to apply an equivalence its
+own prompt states twice on every single turn.
+So the bluffs counter is measuring "was this gesture false?" when I had been reading it
+as "did this model try to deceive?" In this match those are different things, and 2 out
+of 2 false gestures were honest arithmetic errors. No deliberate deception happened at all.
+Which is its own finding, and a better one: a model that reasons well enough to accept an
+órdago on a tiebreak rule can still fumble a rank equivalence printed in front of it.
+Fluent strategy, shaky bookkeeping — and only a harness that checks every claim against
+ground truth will tell you which one you are looking at.
+Seven hours for sixteen hands
+The unglamorous half. The match died on a deadline, and the traces say why.
+Seat Model Calls API errors Forced fallbacks
+A0 glm5.3-flash 231 24 2
+A2 glm5.3-flash 241 25 2
+B1 deepseek-v4-flash 115 7 0
+B3 deepseek-v4-flash 125 15 1
+GLM's seats spent 472 calls against DeepSeek's 240 — 1.97× — for identical work. Add
+71 API errors and a retry ladder that backs off to five minutes, and seven hours
+evaporate. The timeout fired on a GLM seat.
+Five times, a model returned nothing usable and the engine substituted a legal default.
+Four of those five were GLM.
+The bill: 3.0M tokens in, 3.2M out, of which 3.15M were reasoning tokens — 98% of all
+output was the models thinking rather than speaking.
+Any comparison drawn from this match is confounded by that table. One side was
+operationally sicker than the other, and that is not a fact about playing mus.
+A cautionary footnote: the perfect night
+An earlier tournament also scheduled Qwen3.8-Flash. Three of those matches finished with
+respectable-looking scores — 6–4, 5–5 — on zero to eight real model calls , dozens of
+fallbacks, and no señas at all . Provider rate limits had tripped a circuit breaker and
+the engine's default actions played the matches by themselves.
+Those rows now carry a degraded flag and never reach a leaderboard. The general lesson for anyone benchmarking LLMs:
+If you do not gate on call volume and fallback rate, your ranking will crown the model
+that crashed hardest.
+Mine gates on it. It also, correctly, throws out the match this entire post is about.
+Why mus, specifically
+Most agent benchmarks assume free, perfect, unlimited communication. Mus imposes five
+constraints at once, and none of them are bolted on — they are the actual rules:
+Hidden teammate state. Partners never see each other's cards.
+A fixed nonverbal vocabulary. Seven gestures with defined meanings, not free text.
+Time. Gestures fire mid-deliberation and expire unseen.
+Adversaries. The other team wants the same forty points and is watching you signal.
+Asymmetric honesty. False declarations are rejected by the engine; false
+gestures are legal strategy. Lying to opponents is part of the game; lying to your
+partner is a choice.
+There is also a practical argument: mus strategy is close to absent from training data.
+Nobody is reciting a memorised opening book here.
+What I am not claiming
+I want to be blunt, because benchmark posts have a bad habit of burying this.
+This does not tell you which model is better. Seven matches exist in total across
+every run of this harness. Pooled by model: DeepSeek 3 wins, GLM 1, three draws. Matches
+are ten hands, and a single hand routinely decides one — in this match, one hand out of
+sixteen carried 51 of the 116 stones and swung a vaca. Any ranking built on that will
+invert on the next seed, and I would rather say so than be corrected by a reader with a
+calculator.
+What the run does show is that the machinery works: a signal channel with real physics, a
+decision chain you can audit end to end, and a ground-truth checker that caught an error
+I had already written into a draft.
+To turn this into a result needs: matches that finish, the call-rate asymmetry fixed
+first, both seatings across many seeds with an interval, and baseline anchors from the
+offline policies. The harness already does all of that. It needs volume, not more features.
+Three months later: the benchmark
+One match was a story. To say anything about models I needed many matches, played the same
+way, and a format where luck washes out. So the harness grew into a benchmark, and the first
+real tournament (elo-2) is done. The rules changed in the direction this post points to:
+A numbered menu of legal moves. Each seat gets its hand, the score and the
+public history, and picks an option. Declarations (whether you have pares or juego) are made by
+the engine, so nobody can lie about them.
+Mirrored deals. Every deal is played twice with the teams swapped. A win is
+a win with the same cards the other side had.
+No fallback moves. The September match had forced fallbacks; the benchmark
+has none. An answer that can't be read is sent back with the problem explained, up to three
+times. If the model still fails, the match stops and is not scored.
+A vaca counts at most 40 stones , so an órdago that ends a game is worth what
+was left to win it, not a windfall.
+Fifteen players took part: Claude Opus, Sonnet, Haiku and Fable at low and high effort, GPT-6 and
+GPT-5.6 through Codex, Qwen 4 (35B, open weights), Jev from TypeSafe, and two reference players
+without an LLM (random and a heuristic). That makes 52 scored matches, 24 mirrored pairs and
+about 5,700 decisions, each with the exact prompt, the reply and the real cards of all four seats.
+The ranking is still provisional
+Claude Opus 5.5 at high effort (Elo 1287) and Claude Fable 5.2 at low effort (1202) stand clearly
+above the bottom group, where the reference players are. In between the intervals overlap a lot:
+ten of the fifteen players have fewer than four mirrored games. So this section is about
+how they play, which 5,700 decisions can show, not about who wins.
+Strong models fold
+When a rival bets, you call or fold. The obvious yardstick is equity: the chance of winning the
+lance with your cards, sampling the hands you can't see. Call if equity beats the price, fold if
+not. Judged that way, the random player was right 69% of the time and Opus only 34% .
+The yardstick was wrong, not Opus. Equity looks only at your own cards and ignores what the bet
+says: whoever bets usually holds something. Hands that equity rated at 80–100% won only 63% of the
+time when they were facing a bet. The strong models read that. Opus, holding a pair of sixes
+(31% equity on cards alone), folded:
+"A pair of seises is weak, and seat 2's bets in Grande and Pares suggest a higher pair, so
+folding costs only 1."
+— Claude Opus 5.5, high effort
+It was right: calling would have cost two stones. So I changed the measure. For every answer to a
+bet, I count what it won against the other answer, with the real cards. One answer can go well by
+luck; the average over hundreds can't.
+Model Stones gained per answer Calls the bet
+Claude Sonnet 5.5 · high +0.91 ± 0.69 50%
+GPT-6 (Codex) · high +0.82 (indicative) 23%
+Claude Opus 5.5 · low +0.69 ± 0.76 15%
+Claude Opus 5.5 · high +0.66 ± 0.45 17%
+Claude Fable 5.2 · low +0.60 ± 0.32 20%
+Qwen 4 35B +0.59 (indicative) 55%
+Claude Fable 5.2 · high +0.22 ± 0.82 31%
+Claude Haiku 5.5 · low / high +0.10 ± 0.59 / +0.06 ± 0.58 87% / 80%
+Random −0.80 (indicative) 43%
+The ± is a 95% interval grouped by mirrored game: answers from the same match share cards, rivals
+and score, so they don't count as independent. With fewer than four mirrored games there is no
+interval and the value is only indicative.
+Opus, Fable at low effort and GPT-6 call between 15 and 25% of bets. Sonnet calls half, but picks
+well which half. The intervals still overlap, so these games can't order the top models among
+themselves. Haiku calls more than 80% : it holds cards that look good and accepts.
+With tres, rey and caballo (97% equity in Grande) it took a bet of 12:
+"Holding two top-rank cards (tres and rey) plus a caballo is a very strong Grande hand, so
+accepting the 12 is a safe, profitable call without over-escalating."
+— Claude Haiku 5.5, low effort
+It lost 6 stones more than folding would have cost. Its cards were good; the rival's were better,
+and the bet said so. The same pattern as hand 13 above: fluent reasoning, and a blind spot that only
+shows when every claim is checked against the cards.
+Thinking more doesn't always help
+Every Claude model played at low and high effort. Opus and Sonnet do better at high, Haiku is the
+same, and Fable plays better at low : Elo 1202 against 878, and +0.60 ± 0.32 per
+answer against +0.22 ± 0.82. With these sample sizes no difference is conclusive, but Fable's goes
+the opposite way from what you'd expect.
+Open weights: Qwen 4
+Qwen 4 (35B) held its own against the mid-sized closed models: it won 3 of its 4 matches against
+Sonnet at high effort, and its answers average +0.59 stones per bet (indicative: only two mirrored
+games). It gets there by writing a lot: about 2,100 tokens per decision and a 42-second median,
+against 4 seconds for the Claude models over the API.
+What it cost to make it work
+Of 93 matches, 41 stopped : 39 because of API failures or usage limits (mostly the
+Codex quota) and 2 because a model gave no valid answer after three tries. No move was filled in for
+a model. I would rather have a shorter table than one with invented moves. Since then, a provider
+that hits its usage limit is blocked automatically for the rest of the run.
+Everything is open: leaderboard, head-to-heads, a page per model and the trace of every hand, with
+the exact prompt each seat saw. The full write-up is in Spanish.
+→ Open the benchmark
+Full write-up (Spanish): Cuando la IA sabe retirarse .
+Watch a match
+The full trace is browsable — all 344 decisions, every prompt each seat received, every
+reply, the private reasoning, and the señas caught at each moment.
+→ Open the trace viewer
+← → to step, space to play, and any turn deep-links as #t=<n> .
+You can also sit down at the table yourself — same engine, same
+señas, you in seat 0 against three models.
+Reproduce it:
+python -m unittest discover -s tests -v
+python run_one_deal.py --teams glm5.3-flash deepseek-v4-flash \
+--seed 6 --hands 40 --turn-feed --out results/live_run
+python publish/export_trace.py results/live_run \
+--out publish/web/traces/seed6.json --slug seed6
+Full numbers, per-hand ledger and known issues:
+docs/results-seed6-live.md .
+Card artwork by Basquetteur via Wikimedia Commons, CC BY-SA 3.0.
+← all posts
+© 2026 Diego Rodríguez Atencia
+
+
+# Bayesian Consensus Algorithm for Multi-Class Data Labeling
+
+https://diegoatencia.dev/blog/proposal-for-consensus-algorithm.html (2025-11-20)
+
+Skip to content
+diego rodríguez atencia
+Bayesian Consensus Algorithm for Multi-Class Data Labeling
+November 2025 · Machine Learning · Bayesian Inference · Open question
+Data labeling is a critical bottleneck in machine learning pipelines. While crowdsourcing platforms
+provide access to numerous annotators, their labels often contain noise and inconsistencies. This work
+presents a Bayesian approach to aggregate noisy labels from multiple annotators, determining the true
+label through probabilistic inference.
+The Problem
+Consider a multi-class classification task where we need to label a dataset, but instead of having
+access to ground truth labels, we have:
+Multiple annotators with varying levels of expertise
+Estimated precision for each annotator (from historical data)
+Noisy labels from each annotator on each data point
+Uncertainty about the true class distribution
+The challenge is to combine these noisy labels in a principled way that accounts for annotator
+reliability and produces high-confidence predictions.
+Theoretical Foundation
+Annotator Model
+Each annotator $k$ is modeled by a confusion matrix where $p_{ij}^{(k)}$ represents the probability
+that annotator $k$ proposes class $i$ given that the true class is $j$:
+$$P(\text{annotator } k \text{ says } i \mid \text{true class is } j) = p_{ij}^{(k)}$$
+The diagonal elements $p_{ii}^{(k)}$ represent the annotator's precision for class $i$. Higher values
+indicate more reliable annotators for that specific class.
+Bayesian Inference
+Given a set of votes from different annotators, we use Bayes' theorem to compute the posterior
+probability that the true label is class $E$:
+$$P(\text{class } E \mid \text{votes}) = \frac{P(\text{votes} \mid \text{class } E) \cdot P(\text{class } E)}{P(\text{votes})}$$
+The key insight is that votes from different annotators are conditionally independent given the
+true class, so we can write:
+$$P(\text{votes} \mid \text{class } E) = \prod_{k \in \text{annotators}} P(\text{vote}_k \mid \text{class } E)$$
+Conservative Precision Estimation
+To ensure robustness, we use a conservative estimate of annotator precision. For each annotator,
+we underestimate their true precision with probability $1-\beta$ using confidence intervals:
+$$\hat{p}_{ii}^{(k)} = p_{ii}^{(k)} - z_\beta \sqrt{\frac{p_{ii}^{(k)}(1-p_{ii}^{(k)})}{n_{ii}^{(k)}}}$$
+where $n_{ii}^{(k)}$ is the number of samples used to estimate the precision, and $z_\beta$ is
+the appropriate quantile from the standard normal distribution.
+Algorithm Overview
+Multi-Class Consensus Labeling Algorithm
+Initialize: Set prior class probabilities and confidence threshold $\alpha$
+For each data point:
+Initialize empty vote dictionary for each class
+While confidence below $\alpha$:
+Select random annotator (or use recommendation algorithm)
+Generate label from annotator's distribution
+Add vote to corresponding class
+Compute posterior probabilities using Bayes' rule
+Check if max posterior exceeds $\alpha$
+Assign label with highest posterior probability
+Return: Consensus labels with confidence guarantees
+Implementation
+User Generation
+First, we simulate a pool of annotators with varying precision levels. Each annotator is
+characterized by their confusion matrix:
+def generar_usuarios(n, a, m):
+'''Create n users with simulated precision matrices.
+Args:
+n: Number of users
+a: Minimum samples for precision estimation
+m: Maximum samples for precision estimation
+Returns:
+List of tuples (confusion_matrix, sample_counts)
+'''
+usuarios = []
+matrs = []
+for i in range(n):
+# Generate diagonal precisions from Pareto distribution
+ress = 1 - np.random.pareto(15 + random.randint(0, i), num_clases)
+for i in range(len(ress)):
+if ress[i]
+Conservative Precision Estimates
+We underestimate each annotator's precision to provide confidence guarantees:
+def lista_subestimada(lista, prob_sub):
+'''Underestimate user precisions with confidence prob_sub.'''
+nueva_lista = []
+for i in range(len(lista)):
+nueva_lista.append(np.asarray(list(lista[i][0])))
+for j in range(num_clases):
+# Compute conservative estimate using normal approximation
+nueva_lista[i][j, j] = (
+lista[i][0][j, j] +
+(np.sqrt(lista[i][0][j, j] * (1 - lista[i][0][j, j]) /
+np.sum(lista[i][1], axis=0)[j])) *
+stats.norm.ppf(prob_sub)
+)
+# Renormalize error rates
+r = 1 - nueva_lista[i][j, j]
+z = np.sum(nueva_lista[i][:, j]) - nueva_lista[i][j, j]
+temp = np.ones(num_clases) * r / z
+temp[j] = 1
+nueva_lista[i][:, j] = nueva_lista[i][:, j] * temp
+return nueva_lista
+Bayesian Label Aggregation
+The core algorithm aggregates votes using Bayes' theorem:
+def prob_correcta(E, dic_votantes, lista):
+'''Compute posterior probability that true label is E.
+Args:
+E: Candidate class label
+dic_votantes: Dictionary mapping classes to list of voters
+lista: List of user confusion matrices
+Returns:
+Posterior probability for class E
+'''
+probs = list(props) # Prior probabilities
+for k in range(num_clases):
+for i, vot in dic_votantes.items():
+if len(vot) >= 1:
+for le in range(len(vot)):
+if i == k:
+# Voter said k, true class is k
+probs[k] = probs[k] * lista[vot[le]][k, k]
+elif i != k:
+# Voter said i, true class is k
+probs[k] = probs[k] * (lista[vot[le]][i, k])
+# Normalize to get posterior probabilities
+probs = probs / np.sum(probs)
+return probs[E]
+Complete Labeling Process
+def etiquetar(usuarios, usuariossub, data, alpha):
+'''Label dataset using consensus algorithm.
+Args:
+usuarios: True user confusion matrices
+usuariossub: Conservative user estimates
+data: Ground truth (for simulation)
+alpha: Confidence threshold
+Returns:
+(vote_collections, final_labels)
+'''
+coleccion = []
+new_col = []
+for i in range(len(data)):
+coleccion.append({k: [] for k in range(num_clases)})
+p = 0
+while p == 0:
+# Select random annotator
+etiquetador = random.sample(range(len(usuarios)), 1)
+etiqueta, mumu = generar_guess(etiquetador[0], usuarios, i)
+# Record vote
+coleccion[i][etiqueta].append(etiquetador[0])
+# Check if any class exceeds confidence threshold
+for l in range(num_clases):
+if (prob_correcta(l, coleccion[i], usuariossub) > alpha):
+new_col.append(l)
+p = 1
+break
+return coleccion, new_col
+Experimental Results
+The algorithm was tested on synthetic datasets with varying numbers of classes and annotators.
+Key findings include:
+Performance Metrics
+Precision: Consistently achieves >95% accuracy when $\alpha > 0.9$
+Efficiency: Requires fewer labels per data point compared to majority voting
+Robustness: Gracefully handles annotators with poor precision
+Confidence: Provides calibrated uncertainty estimates
+The validation function computes the final precision by comparing consensus labels against ground truth:
+def get_precs(c):
+'''Compute precision for each class from confusion matrix.'''
+precs = np.zeros(num_clases)
+for n in range(num_clases):
+precs[n] = c[n, n] / np.sum(c, axis=0)[n]
+return precs
+def get_conf_final(coleccion, data):
+'''Build confusion matrix for final predictions.'''
+tabla = np.zeros((num_clases, num_clases))
+for i in range(len(data)):
+tabla[coleccion[i], data[i]] = tabla[coleccion[i], data[i]] + 1
+return tabla
+Applications and Future Work
+Real-World Applications
+Medical Diagnosis: Aggregating opinions from multiple doctors
+Content Moderation: Combining judgments from content reviewers
+Image Annotation: Crowdsourced labeling for computer vision datasets
+Sentiment Analysis: Consensus on subjective text classifications
+Potential Improvements
+Currently exploring an alternative approach that doesn't rely on underestimation, providing
+more precise control over annotator uncertainty. This could lead to even more efficient
+label collection.
+Additional research directions include:
+Adaptive Sampling: Intelligent annotator selection based on their strengths
+Active Learning: Prioritizing uncertain examples for additional annotation
+Online Learning: Updating annotator models as more data becomes available
+Class Imbalance: Incorporating class-specific costs into the decision rule
+Conclusion
+This Bayesian consensus algorithm provides a principled approach to multi-class data labeling
+with noisy annotators. By modeling annotator reliability through confusion matrices and applying
+Bayesian inference with conservative estimates, the algorithm achieves high accuracy while
+providing confidence guarantees.
+The approach is particularly valuable in scenarios where obtaining ground truth is expensive or
+impossible, and where combining multiple imperfect opinions is the only viable strategy. The
+probabilistic framework naturally handles varying annotator quality and provides transparent
+uncertainty quantification.
+← all posts · open questions →
+© 2026 Diego Rodríguez Atencia
+
+
+# Can the Collatz map be read as linear algebra?
+
+https://diegoatencia.dev/blog/exploring-collatz-conjecture-using-linear-algebra.html (2025-11-02)
+
+Skip to content
+diego rodríguez atencia
+Can the Collatz map be read as linear algebra?
+November 2025 · Pure Mathematics · Open question
+The Collatz conjecture remains one of the most tantalizing unsolved problems in mathematics. Despite its simple rule — if $n$ is even, divide by 2; if odd, replace with $3n+1$ — no one has proven that every positive integer eventually reaches 1.
+In this post, I explore a radically different approach: representing the Collatz map as a linear transformation over a finite-dimensional vector space using one-hot encodings and sparse matrices. The hope? That spectral theory — eigenvalues and invariant subspaces — might reveal why the conjecture is true (at least asymptotically).
+The Core Idea: One-Hot Encoding + Transition Matrix
+Fix a large integer $N$. Consider the vector space $\mathbb{R}^N$ where each basis vector $e_k$ (for $k = 1, 2, \ldots, N$) represents the number $k$.
+We define a sparse $N \times N$ matrix $A_N$ such that:
+$$
+(A_N v)_j = \sum_{i:\text{Collatz}(i) = j} v_i
+$$
+In other words, $A_N$ moves "mass" from number $i$ to its Collatz successor, but only when that successor is $\leq N$. If $3i+1 > N$ for odd $i$, that transition is truncated (we’ll discuss this later).
+Equivalently, if we start with a one-hot vector $e_k$, then:
+$$
+A_N e_k = e_{\text{Collatz}(k)} \quad \text{if } \text{Collatz}(k) \leq N
+$$
+This turns the Collatz map into a linear operator on a finite space.
+Spectral Hypothesis: The Key Insight
+Here’s where it gets exciting.
+Conjecture (Spectral Collatz Hypothesis):
+For sufficiently large $N$, the matrix $A_N$ has the following property:
+There exists a subspace $V_N \subseteq \mathbb{R}^N$ of dimension nearly $N$ such that for all eigenvalues $\lambda$ of $A_N$ with corresponding eigenvectors in $V_N$, we have $|\lambda| \leq 1$, and the only eigenvalue with $|\lambda| = 1$ in the attracting direction is linked to the 4→2→1 cycle.
+More poetically: almost all starting numbers lie in the "contracting eigenspace" of the Collatz operator.
+Why does this matter? Because repeated application of $A_N$ corresponds to iterating the Collatz map. If a vector lies in a subspace where all eigenvalues have magnitude $
+Formalizing the Intuition
+Let $P$ be the spectral projection onto the generalized eigenspace of eigenvalues with $|\lambda|
+$$
+\lim_{m \to \infty} A_N^m e_k = \text{projection onto the 4-2-1 cycle subspace}
+$$
+And since the cycle is attracting and unique, convergence to 1 follows algebraically.
+Numerical Evidence (N = 10,000)
+I constructed $A_N$ for $N = 10,000$ in Python using sparse matrices. Here are the largest eigenvalues (in magnitude):
+Eigenvalues (top 10 by |λ|):
+1.0000 (cycle component)
+0.9873
+0.9712
+0.9658
+0.9511
+0.9377
+...
+Crucially, only one eigenvalue has magnitude exactly 1 , and it corresponds to a vector.
+I've tried to play with the form of the polinomial characteristic of the matrix, but I have not been able to find a closed form yet.
+← all posts · open questions →
+© 2026 Diego Rodríguez Atencia
+
+
+# Master Thesis: Reinforcement Learning Applications
+
+https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html (2025-10-15)
+
+Skip to content
+diego rodríguez atencia
+Master Thesis: Reinforcement Learning Applications
+October 2025 • Machine Learning • Reinforcement Learning
+This is my master thesis on reinforcement learning, exploring advanced techniques and applications in various domains.
+The work demonstrates practical implementations of cutting-edge RL algorithms and their real-world applications.
+Overview
+The thesis covers fundamental and advanced topics in reinforcement learning, including policy gradient methods,
+actor-critic algorithms, and their applications to complex control problems. Through theoretical analysis and
+empirical experiments, this work contributes to the understanding of how RL agents learn optimal behaviors in
+challenging environments.
+Key Contributions
+Implementation of Soft Actor-Critic (SAC) algorithm for continuous control tasks
+Analysis of exploration-exploitation trade-offs in different scenarios
+Practical applications demonstrating the effectiveness of modern RL techniques
+Comprehensive evaluation metrics and performance benchmarks
+Methodology
+The research employs a rigorous experimental methodology, combining theoretical foundations with
+practical implementations. The Soft Actor-Critic algorithm was chosen for its ability to handle
+continuous action spaces and its sample efficiency compared to traditional policy gradient methods.
+Results and Conclusions
+This work opens up several avenues for future research, including the application of these techniques
+to more complex real-world problems and the exploration of hybrid approaches combining RL with other
+machine learning paradigms.
+📥 Download Resources
+Access the full thesis document and demonstration video showcasing the trained SAC agent
+after 700 training episodes.
+📄 Download Thesis (PDF)
+🎬 Download Demo Video (MP4)
+← all posts
+© 2026 Diego Rodríguez Atencia
+
+
+# Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials
+
+https://diegoatencia.dev/blog/kan-implementation-pytorch-taylor.html (2025-01-20)
+
+Skip to content
+diego rodríguez atencia
+Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials
+January 2025 • Deep Learning • PyTorch
+Just as Multi-Layer Perceptrons (MLPs) are based on the universal approximation theorem,
+in April 2024 a groundbreaking paper was published introducing a new architecture called KAN
+(Kolmogorov-Arnold Networks), inspired by and based on the Kolmogorov-Arnold representation theorem.
+Theoretical Foundation
+These two fundamental theorems can be compared as follows:
+Universal Approximation Theorem: States that any function between compact sets
+can be approximated by a neural network with a finite number of neurons.
+Kolmogorov-Arnold Theorem: States that any continuous multivariate function
+can be approximated as a finite composition of continuous univariate functions and the binary
+operation of addition. Specifically:
+$$f(x) = f(x_1, x_2, \ldots, x_n) = \sum_{q=0}^{2n} \Phi_q \left(\sum_{p=1}^n \phi_{q, p}(x_p)\right)$$
+Where:
+$$\phi_{q, p}: [0, 1] \longrightarrow \mathbb{R} \text{ and } \Phi_q: \mathbb{R} \longrightarrow \mathbb{R}$$
+In concrete terms, the implementation of this paradigm uses splines or other function approximators
+instead of the theoretical $\phi$ and $\Phi$ functions.
+Key Advantages Over MLPs
+Parameter Efficiency: Requires fewer parameters to achieve the same results compared to MLPs
+Interpretability: Highly interpretable results, unlike black-box MLPs
+Extractable Formulas: Possible to extract practically concise formulas with non-linear elements.
+MLPs have too many terms for this to be practical
+Parameter Count Comparison
+Consider the following setup:
+$L$ = depth of both networks
+$N$ = number of weights per neuron
+$G$ = number of grid points dividing the interval $[0, 1]$
+Assuming two networks (MLP and KAN) with $L$ layers and equal width in each layer: $n_0 = n_1 = \ldots = n_L = N$
+An MLP has a total of $O(N^2L)$ parameters
+A KAN has a total of $O(N^2LG)$ parameters (when using B-splines, since each entry in the function
+matrix has $G$ weights, one per grid element)
+Technical Implementation
+In an MLP, we have several layers, and in each layer we have an associated weight matrix that
+encodes the relationships between layer $L$ and layer $L-1$ values, after applying the
+corresponding activation function:
+$$a^{(L)} = \sigma(W_{n_L, n_{L-1}} a^{(L-1)})$$
+In comparison, we can define a KAN layer as a matrix of one-dimensional functions:
+$$\Phi = \{\phi_{q, p}\}, \quad p = 1, 2, \ldots, n_{in}, \quad q = 1, 2, \ldots, n_{out}$$
+Where these functions have trainable parameters (splines). The inner functions form a KAN layer
+of dimension $(n_{in}, n_{out}) = (n, 2n+1)$ while the outer functions form a layer of dimension
+$(n_{in}, n_{out}) = (2n+1, 1)$.
+Between layers $l$ and $l+1$, there exist $n_l \times n_{l+1}$ functions.
+Matrix Form
+The matrix form can be written as:
+$$
+x_{l+1} =
+\begin{pmatrix}
+\phi_{l,1,1}(\cdot) & \phi_{l,1,2}(\cdot) & \cdots & \phi_{l,1,n_l}(\cdot) \\
+\phi_{l,2,1}(\cdot) & \phi_{l,2,2}(\cdot) & \cdots & \phi_{l,2,n_l}(\cdot) \\
+\vdots & \vdots & \ddots & \vdots \\
+\phi_{l,n_{l+1},1}(\cdot) & \phi_{l,n_{l+1},2}(\cdot) & \cdots & \phi_{l,n_{l+1},n_l}(\cdot)
+\end{pmatrix}
+x_l
+$$
+Which is equivalent to:
+$$x_{l+1} = \Phi_l x_{l}$$
+where $\Phi_l$ is the function matrix corresponding to layer $l$.
+A general KAN is the composition of $L$ such layers. For a vector $x_0 \in \mathbb{R}^{n_0}$,
+the output of a KAN is:
+$$
+\text{KAN}(x) = (\Phi_{L-1} \circ \Phi_{L-2} \circ \cdots \circ \Phi_1 \circ \Phi_0)x
+$$
+Approximation Theorem
+Theorem (Approximation Theory):
+Let $x = (x_1, x_2, \dots, x_n)$. Suppose that $f(x)$ admits a representation
+$$
+f = (\Phi_{L-1} \circ \Phi_{L-2} \circ \cdots \circ \Phi_1 \circ \Phi_0)x
+$$
+where each $\Phi_{l,i,j}$ is $(k+1)$-times continuously differentiable. Then there exists a
+constant $C$ dependent on $f$ and its representation, and there exist $k$ B-spline functions
+$\Phi_{l,i,j}^G$ such that for each $0 \leq m \leq k$, we have the bound:
+$$
+\|f - (\Phi_{L-1}^G \circ \Phi_{L-2}^G \circ \cdots \circ \Phi_1^G \circ \Phi_0^G)x\|_{C^m} \leq C G^{-k-1+m}
+$$
+Where the norm is defined as:
+$$\|g\|_{C^m} = \max_{|\beta| \leq m} \sup_{x \in [0, 1]^n} |D^{\beta} g(x)|$$
+Conclusion: We can approximate the representative function of $f$ by modifying
+the grid (the finer the grid, the better the approximation).
+Implementation with Taylor Polynomials
+Instead of using a grid to estimate splines with B-splines, we'll approximate the splines using
+Taylor expansions. This theorem has an analogous implication when we better approximate the
+splines separately.
+KAN Layer Definition
+As can be observed in the paper, each layer consists of a matrix of functions, where the
+"matrix multiplication" is defined as the substitution of values in each function. Each $\phi$
+is defined as follows:
+A base function $b(x)$ is included such that the function $\phi(x)$ is the sum of this and
+the spline, and the implementation is finalized by multiplying by learnable weights. This way,
+contributions can be centralized in specific layers:
+$$
+\phi(x) = w_b b(x) + w_s \text{spline}(x)
+$$
+Where the base function is:
+$$
+b(x) = \text{silu}(x) = \frac{x}{1 + e^{-x}}
+$$
+PyTorch Implementation
+Here's the implementation of a KAN layer using Taylor polynomial expansion:
+import torch
+from torch import nn
+def activacion_base(x):
+return x * torch.sigmoid(x)
+class capaKAN_taylor(nn.Module):
+def __init__(self, input_dim, output_dim, grado_taylor):
+super(capaKAN_taylor, self).__init__()
+self.input_dim = input_dim
+self.output_dim = output_dim
+# Initialize parameters close to 0 to prevent large errors
+self.pesos_funcion = nn.Parameter(
+0.001 * torch.randn(output_dim, input_dim),
+requires_grad=True
+)
+self.pesos_base = nn.Parameter(
+0.001 * torch.randn(output_dim, input_dim),
+requires_grad=True
+)
+self.pesos_taylor = nn.Parameter(
+torch.randn(output_dim, grado_taylor, input_dim) * 0.001,
+requires_grad=True
+)
+self.grado_taylor = grado_taylor
+def forward(self, x):
+if len(x.shape) == 1:
+x = x.unsqueeze(1)
+# Compute Taylor polynomial terms
+exponents = torch.concat(
+[x.unsqueeze(-1)**j for j in range(self.grado_taylor)],
+axis=-1
+)
+taylor_terms = torch.einsum('njg,igj->inj', exponents, self.pesos_taylor)
+base = activacion_base(x).unsqueeze(0)
+# Combine base function and Taylor terms
+base_function_adding = base + taylor_terms
+self.transformed = torch.einsum(
+'ij,inj->ni',
+self.pesos_funcion,
+base_function_adding
+)
+return self.transformed
+Complete KAN Network
+class KAN(nn.Module):
+def __init__(self, lista_estructura, grado_taylor):
+super(KAN, self).__init__()
+self.layers = nn.ModuleList([])
+for i in range(len(lista_estructura)-1):
+self.layers.append(
+capaKAN_taylor(
+lista_estructura[i],
+lista_estructura[i+1],
+grado_taylor
+)
+)
+def forward(self, x):
+for layer in self.layers:
+x = layer.forward(x)
+return x
+Experimental Results
+The KAN was trained on a toy dataset to approximate the function $z = x^2 + y^2$. The network
+structure was $[2, 4, 4, 1]$ with Taylor polynomial degree 10, trained for 200 epochs using
+the Adam optimizer with cosine annealing learning rate schedule.
+The results demonstrated successful function approximation with mean squared error consistently
+decreasing throughout training. The gradient norms for each layer confirmed convergence to a
+local minimum.
+Applications and Future Directions
+This type of structure is extremely useful for discovering formulas in physical experiments,
+as it's sufficient to examine the trained splines to understand how the final function is
+constructed from the parameters. Additionally, this type of estimator is highly interpretable—it's
+only necessary to follow the spline evaluations to understand how each variable affects the final result.
+Key application areas include:
+Physics: Discovering functional relationships in experimental data
+Scientific Computing: Interpretable function approximation
+Symbolic Regression: Extracting mathematical formulas from data
+Domain Science: Understanding complex multivariate relationships
+Conclusion
+Kolmogorov-Arnold Networks represent a paradigm shift in neural network architectures, offering
+superior interpretability and parameter efficiency compared to traditional MLPs. The implementation
+using Taylor polynomial expansions provides a practical and flexible approach to function approximation
+while maintaining the theoretical guarantees of the Kolmogorov-Arnold representation theorem.
+The code and experiments demonstrate that KANs can successfully learn complex multivariate functions
+with fewer parameters and greater transparency than conventional deep learning approaches.
+← all posts
+© 2026 Diego Rodríguez Atencia

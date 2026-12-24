@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "dev.diegoatencia/site",
+  "title": "Diego Rodríguez Atencia",
+  "version": "1.0.0",
+  "websiteUrl": "https://diegoatencia.dev/agents/",
+  "description": "Diego's profile, projects and writing, and a conversation with Diego's agent.",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp",
+      "supportedProtocolVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26"
+      ]
+    }
+  ]
+}

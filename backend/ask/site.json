@@ -1,0 +1,87 @@
+{
+  "name": "Diego Rodríguez Atencia",
+  "headline": "Mathematician and data & ML engineer in Madrid. Builds things from scratch.",
+  "url": "https://diegoatencia.dev/",
+  "location": "Madrid, Spain",
+  "languages": ["Spanish (native)", "English (professional)"],
+  "links": {
+    "github": "https://github.com/alektebel",
+    "linkedin": "https://linkedin.com/in/diego-rodríguez-atencia-45a249190",
+    "x": "https://twitter.com/didacum333",
+    "cv": "https://diegoatencia.dev/cv.html",
+    "cv_pdf": "https://diegoatencia.dev/assets/personal/cv.pdf"
+  },
+  "summary": "Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank, where Diego owns end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job Diego builds ML systems from scratch: LLM fine-tuning, reinforcement learning, agents, benchmarks and the infrastructure under them.",
+  "experience": [
+    {
+      "company": "PwC Spain, Financial Risk",
+      "role": "Senior Associate, Data (promoted from Data Analyst in June 2025)",
+      "period": "Nov 2023 to now",
+      "highlights": [
+        "Owns end to end the LGD data pipeline of a large ECB-supervised Spanish bank: 60M+ rows across SQL, SAS and Oracle, reconciled against official figures before every regulatory submission.",
+        "Runs the client relationship: 8 consecutive quarterly renewals, a decisive role in winning 3 more projects, two junior analysts supervised.",
+        "Owns an AWS Lambda in production that turns LLM-generated audit output into the client's approved Word templates, in three languages, through an XML templating library written in house.",
+        "Designed the validation framework for the LLM that writes data-quality controls: 21 errors seeded from EBA/GL/2017/16, an executable oracle per error, and scoring that separates schema linking, retrieval and generation failures.",
+        "Signed off UAT on the SAS to Oracle migration of the LGD database, re-deriving about 20k lines of business logic.",
+        "Closed 45 of 50 outstanding audit findings on data quality and the default definition."
+      ]
+    },
+    {
+      "company": "Álamo Consulting",
+      "role": "Data Analyst",
+      "period": "Oct 2022 to Nov 2023",
+      "highlights": ["Sole owner of SIRBE reporting to the Banco de España for an external financial entity."]
+    }
+  ],
+  "education": [
+    "MSc Artificial Intelligence, Universidad Internacional de Valencia, 2023 to 2024, GPA 8.67/10. Thesis: deep reinforcement learning for prosthetic-hand control (18-DoF Allegro Hand in MuJoCo, recurrent PPO).",
+    "BSc Mathematics, Universidad Autónoma de Madrid, with an exchange at Politecnico di Milano, 2018 to 2023. Thesis 9/10 on the fourth-order isotropic tensor in Navier-Stokes. Founded the university's AI student association (70+ members)."
+  ],
+  "skills": {
+    "languages": "Python, SQL, C/C++, SAS",
+    "data": "Oracle, PostgreSQL, DynamoDB, pandas, ETL design, validation and reconciliation at scale",
+    "ml": "PyTorch, FSDP, LangGraph, LLM agents, LLM-as-a-Judge, QLoRA fine-tuning, RL (SAC, PPO)",
+    "backend": "FastAPI, REST APIs, AWS (Lambda, DynamoDB, S3, ECS), Linux, Git",
+    "domain": "Credit risk (LGD, PD), regulatory reporting, stress testing"
+  },
+  "open_source": [
+    "Liger-Kernel (LinkedIn), PR #1128, in review: fixes gradient corruption in TiledMLP under FSDP.",
+    "TorchRL (PyTorch), discussion #3538: MC-PILCO design proposal with a NumPy reference implementation."
+  ],
+  "away_from_desk": "Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de Europa, chess, mus, and science fiction. Reading Children of Ruin by Adrian Tchaikovsky.",
+  "open_questions": [
+    "Is a decentralized civilization feasible?",
+    "What is true, versus what you are told?",
+    "Can the Collatz map be read as linear algebra?",
+    "How big a sofa fits around the corner?"
+  ],
+  "projects": [
+    {"name": "agentproof", "status": "study, December 2026", "url": "https://diegoatencia.dev/agentproof/", "summary": "Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business."},
+    {"name": "The Fade Test", "status": "alpha access on request", "url": "https://diegoatencia.dev/fade-test/", "summary": "Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it."},
+    {"name": "Mus against the LLMs", "status": "live, playable", "url": "https://diegoatencia.dev/mus/", "repo": "https://github.com/alektebel/mus-benchmark", "summary": "Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers."},
+    {"name": "Primigenia", "status": "in progress, creature stage", "url": "https://diegoatencia.dev/primigenia/", "repo": "https://github.com/alektebel/primigenia", "summary": "An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents."},
+    {"name": "barrapp", "status": "closed testing", "url": "https://diegoatencia.dev/barrapp/", "summary": "Android app that counts and scores calisthenics reps from a phone video, and marks a rep unmeasured rather than inventing a score."},
+    {"name": "forja", "status": "live", "url": "https://diegoatencia.dev/forja/", "summary": "Rebuild the systems you use every day from scratch (AWS, an LLM, a shell, Git), in your own editor, graded locally stage by stage."},
+    {"name": "unibox", "status": "open source", "url": "https://github.com/alektebel/unibox", "summary": "A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen."},
+    {"name": "regllm", "status": "open source", "url": "https://github.com/alektebel/regllm", "summary": "Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS."},
+    {"name": "boe2lean", "status": "open source", "url": "https://github.com/alektebel/boe2lean", "summary": "How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean."},
+    {"name": "litetorch", "status": "open source", "url": "https://github.com/alektebel/litetorch", "summary": "PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C."},
+    {"name": "48h agent hackathon", "status": "7th of 18 teams, 2026", "url": "https://diegoatencia.dev/cv.html", "summary": "Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time."}
+  ],
+  "pages": [
+    {"path": "/", "title": "Home"},
+    {"path": "/cv.html", "title": "CV"},
+    {"path": "/working-on/", "title": "Working on: current projects, live from GitHub"},
+    {"path": "/skill-tree.html", "title": "Skill tree: papers and maths behind modern AI"},
+    {"path": "/papers.html", "title": "AI papers reading list"},
+    {"path": "/learn/", "title": "Learn from scratch: exercises graded in the browser"},
+    {"path": "/agentproof/", "title": "Agentproof study"},
+    {"path": "/fade-test/", "title": "The Fade Test"},
+    {"path": "/mus/", "title": "Mus live table"},
+    {"path": "/primigenia/", "title": "Primigenia"},
+    {"path": "/barrapp/", "title": "barrapp"},
+    {"path": "/forja/", "title": "forja"},
+    {"path": "/blog/blog.html", "title": "Blog"},
+    {"path": "/agents/", "title": "For agents"}
+  ]
+}

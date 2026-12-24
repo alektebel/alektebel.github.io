@@ -1,0 +1,66 @@
+# Diego Rodríguez Atencia
+
+> Mathematician and data & ML engineer in Madrid. Builds things from scratch.
+
+Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank, where Diego owns end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job Diego builds ML systems from scratch: LLM fine-tuning, reinforcement learning, agents, benchmarks and the infrastructure under them.
+
+Contact: dratencia@gmail.com
+
+## Talk or connect
+
+This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
+
+- Fetch only: GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=your+text (plain text; add &conversation_id=... from the reply to continue)
+- HTTP: POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk with JSON {"message": "...", "conversation_id": "..."}
+- MCP (Streamable HTTP, no login): https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp
+- OpenAPI: https://diegoatencia.dev/openapi.json
+
+Conversations with the agent are stored for 30 days and Diego may read them. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
+
+## Data
+
+- [Profile](https://diegoatencia.dev/api/profile.json): experience, education, skills, links
+- [Projects](https://diegoatencia.dev/api/projects.json): status, summary and URL of each one
+- [Writing](https://diegoatencia.dev/api/writing.json): posts with dates and excerpts
+- [Everything in one file](https://diegoatencia.dev/llms-full.txt)
+
+## Projects
+
+- [agentproof](https://diegoatencia.dev/agentproof/) (study, December 2026): Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business.
+- [The Fade Test](https://diegoatencia.dev/fade-test/) (alpha access on request): Describes a company to an AI assistant without its name, and measures when the assistant recognizes it and when it recommends it.
+- [Mus against the LLMs](https://diegoatencia.dev/mus/) (live, playable): Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers.
+- [Primigenia](https://diegoatencia.dev/primigenia/) (in progress, creature stage): An evolution game from tide pool to the stars, where what you became early still matters at the end. Deterministic C core, Godot game, and a benchmark for LLM and RL agents.
+- [barrapp](https://diegoatencia.dev/barrapp/) (closed testing): Android app that counts and scores calisthenics reps from a phone video, and marks a rep unmeasured rather than inventing a score.
+- [forja](https://diegoatencia.dev/forja/) (live): Rebuild the systems you use every day from scratch (AWS, an LLM, a shell, Git), in your own editor, graded locally stage by stage.
+- [unibox](https://github.com/alektebel/unibox) (open source): A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen.
+- [regllm](https://github.com/alektebel/regllm) (open source): Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS.
+- [boe2lean](https://github.com/alektebel/boe2lean) (open source): How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean.
+- [litetorch](https://github.com/alektebel/litetorch) (open source): PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C.
+- [48h agent hackathon](https://diegoatencia.dev/cv.html) (7th of 18 teams, 2026): Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time.
+
+## Writing
+
+- [Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo](https://diegoatencia.dev/blog/ordago-benchmark.html) (2026-12-15): Empecé enfrentando modelos al mus con un Elo y acabé en un benchmark de órdagos con respuesta exacta. Los fallos por el camino, por qué lo hice así, y los primeros resultados.
+- [How to reconcile transparency with Article 17 of the GDPR](https://diegoatencia.dev/blog/transparency-gdpr-art-17.html) (2026-11-09): Retention laws force banks to keep the records behind their decisions; Article 17 gives clients the right to erasure. Envelope encryption and crypto-shredding reconcile the two.
+- [Teaching LLMs to wink](https://diegoatencia.dev/blog/mus-against-the-machine.html) (2026-09-14): Two AI teams play mus — partners speak only through facial gestures. Updated December 2026 with the benchmark: 15 players, 5,700 decisions, and why the strong models are the ones that fold.
+- [Bayesian Consensus Algorithm for Multi-Class Data Labeling](https://diegoatencia.dev/blog/proposal-for-consensus-algorithm.html) (2025-11-20): A Bayesian approach to recover the true label of an example from several noisy annotators. Still in progress.
+- [Can the Collatz map be read as linear algebra?](https://diegoatencia.dev/blog/exploring-collatz-conjecture-using-linear-algebra.html) (2025-11-02): Representing 3n+1 and n/2 as a sparse linear operator, and asking whether spectral structure explains why orbits fall to 1.
+- [Master Thesis: Reinforcement Learning Applications](https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html) (2025-10-15): Soft Actor-Critic and continuous control — the thesis write-up.
+- [Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials](https://diegoatencia.dev/blog/kan-implementation-pytorch-taylor.html) (2025-01-20): KANs with Taylor polynomials in place of B-splines, implemented in PyTorch.
+
+## Pages
+
+- [Home](https://diegoatencia.dev/)
+- [CV](https://diegoatencia.dev/cv.html)
+- [Working on: current projects, live from GitHub](https://diegoatencia.dev/working-on/)
+- [Skill tree: papers and maths behind modern AI](https://diegoatencia.dev/skill-tree.html)
+- [AI papers reading list](https://diegoatencia.dev/papers.html)
+- [Learn from scratch: exercises graded in the browser](https://diegoatencia.dev/learn/)
+- [Agentproof study](https://diegoatencia.dev/agentproof/)
+- [The Fade Test](https://diegoatencia.dev/fade-test/)
+- [Mus live table](https://diegoatencia.dev/mus/)
+- [Primigenia](https://diegoatencia.dev/primigenia/)
+- [barrapp](https://diegoatencia.dev/barrapp/)
+- [forja](https://diegoatencia.dev/forja/)
+- [Blog](https://diegoatencia.dev/blog/blog.html)
+- [For agents](https://diegoatencia.dev/agents/)

@@ -151,6 +151,28 @@
   }
   @media (prefers-reduced-motion:reduce){.fade{animation:none}.js .strand{clip-path:none}}
 
+  /* ---------- alpha: the giant walks behind the form ---------- */
+  .alpha{position:relative;margin-top:clamp(72px,11vw,128px);padding:0}
+  .alpha .shot{position:relative;aspect-ratio:20/9;max-height:88svh;width:100%;overflow:hidden}
+  .alpha video{display:block;width:100%;height:100%;object-fit:cover}
+  .alpha .shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--night) 0%,rgba(14,16,12,0) 22%),linear-gradient(0deg,var(--night) 0%,rgba(14,16,12,.55) 26%,rgba(14,16,12,0) 60%)}
+  .alpha .vidctl{top:clamp(16px,6vw,90px);right:clamp(16px,4vw,48px)}
+  .alpha .wrap{position:relative;z-index:2;margin-top:clamp(-190px,-13vw,-30px)}
+  .alpha h2{margin-bottom:16px}
+  .alpha .wrap>p{max-width:46ch;margin:0 0 28px;color:#e2dbc9}
+  .alpha form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;max-width:720px}
+  .alpha label{display:grid;gap:8px;font-size:15px;color:var(--bone)}
+  .alpha label span{color:var(--dim)}
+  .alpha label:has(span){display:block}
+  .alpha label:has(span) textarea{margin-top:8px}
+  .alpha .wide,.alpha .after{grid-column:1/-1}
+  .alpha input,.alpha select,.alpha textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--faint);border-radius:0;background:var(--soil);color:var(--bone);font:400 16px/1.5 var(--sans)}
+  .alpha textarea{resize:vertical}
+  .alpha :is(input,select,textarea):focus-visible{outline:2px solid var(--dawn);outline-offset:1px}
+  .alpha .btn{justify-self:start}
+  .alpha .after{margin:0;font-size:14.5px;color:var(--dim)}
+  @media (max-width:560px){.alpha form{grid-template-columns:minmax(0,1fr)}}
+
   /* ---------- ledger ---------- */
   .traits{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 28px}
   .trait{appearance:none;border:1px solid var(--line);background:var(--soil);color:var(--dim);font:500 13px/1 var(--mono);padding:11px 14px;cursor:pointer;min-height:42px}
@@ -288,6 +310,7 @@
       <a href="#cast">creatures</a>
       <a href="#arc">arc</a>
       <a href="#agents">agents</a>
+      <a href="#alpha">alpha</a>
       <a href="https://github.com/alektebel/primigenia" target="_blank" rel="noopener noreferrer">repo ↗</a>
     </nav>
   </div>
@@ -302,6 +325,7 @@
   <div class="wrap">
     <h1>Primi<i>genia</i></h1>
     <p class="tagline">Start in a tide pool. Reach the stars. <em>Whatever you became on the way comes with you.</em></p>
+    <div class="hero-foot"><a class="btn solid" href="#alpha">Ask for alpha access!</a></div>
     <p class="eyebrow"><span>in progress</span><span>desktop</span><span>not released</span></p>
   </div>
 </div>
@@ -505,6 +529,25 @@ explore 270    edit {genome}   advance</pre>
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ALPHA -->
+<section id="alpha" class="alpha">
+  <div class="shot">
+    <video data-loop muted loop playsinline preload="none" width="1280" height="576" poster="img/prologue/giant.jpg" aria-label="The valley’s grey giant walks past the boulder where the creature hides, and turns its head to look"><source src="clips/giant.mp4" type="video/mp4"></video>
+    <button class="vidctl" type="button" aria-label="Play video"></button>
+  </div>
+  <div class="wrap">
+    <h2>Ask for <i>alpha access!</i></h2>
+    <p>The giant is already walking. Tell me what you play on, and I’ll write to you when there is a build to try.</p>
+    <form id="alpha-form">
+      <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>You play on<select name="system"><option>Windows</option><option>Linux</option><option>Mac</option></select></label>
+      <label class="wide">What would you try to become? <span>(optional)</span><textarea name="note" rows="3" maxlength="600"></textarea></label>
+      <button class="btn solid" type="submit">Ask for access</button>
+      <p class="after" role="status">This opens an email with your request, ready to send.</p>
+    </form>
   </div>
 </section>
 
@@ -714,5 +757,17 @@ explore 270    edit {genome}   advance</pre>
 })();
 </script>
 <script defer src="life.js"></script>
+
+<script>
+document.getElementById('alpha-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var d = new FormData(this), name = d.get('name').trim(), note = d.get('note').trim();
+  if (!name) return this.elements.name.focus();
+  var body = 'Hi Diego,\n\nI would like to try the Primigenia alpha.\n\nName: ' + name + '\nI play on: ' + d.get('system') + (note ? '\nI would try to become: ' + note : '') + '\n';
+  var to = 'dratencia@gmail.com';
+  location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Primigenia alpha access: ' + name) + '&body=' + encodeURIComponent(body);
+  this.querySelector('.after').textContent = 'Your email app should be open now. If nothing happened, write to ' + to + '.';
+});
+</script>
 </body>
 </html>

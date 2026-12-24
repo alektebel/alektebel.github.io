@@ -1,0 +1,179 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diego Rodríguez Atencia",
+    "version": "1.0.0",
+    "description": "Public profile data and a conversation with Diego's agent. No login."
+  },
+  "servers": [
+    {
+      "url": "https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com"
+    }
+  ],
+  "paths": {
+    "/api/profile.json": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Diego's profile",
+        "servers": [
+          {
+            "url": "https://diegoatencia.dev"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/projects.json": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "Public projects",
+        "servers": [
+          {
+            "url": "https://diegoatencia.dev"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/writing.json": {
+      "get": {
+        "operationId": "listWriting",
+        "summary": "Blog posts",
+        "servers": [
+          {
+            "url": "https://diegoatencia.dev"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/talk": {
+      "get": {
+        "operationId": "talkByFetch",
+        "summary": "Talk with Diego's agent, plain text",
+        "parameters": [
+          {
+            "name": "message",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The agent's reply",
+            "content": {
+              "text/plain": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "talk",
+        "summary": "Talk with Diego's agent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "conversation_id": {
+                    "type": "string"
+                  },
+                  "your_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The agent's reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "conversation_id": {
+                      "type": "string"
+                    },
+                    "turn": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or expired conversation"
+          },
+          "429": {
+            "description": "Hourly limit reached"
+          }
+        }
+      }
+    }
+  }
+}

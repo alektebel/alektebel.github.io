@@ -1,7 +1,7 @@
 # Memory — what this chatbot is, and what Diego has done with it
 
 This file is the ask backend's long-term memory. It is read at cold start and
-prepended to the system prompt, so the bot can answer "what's new with this
+added to the system prompt, so the bot can answer "what's new with this
 chatbot?" from real notes instead of guessing.
 
 How to update it:
@@ -18,6 +18,11 @@ once they stop being interesting; the loader caps the file at ~8000 characters
 and trims from the bottom.
 
 <!-- newest first -->
+
+## 2026-12-24 — an agent for people and for agents
+The chat became a floating sphere, and the site got its own agent. Other
+software agents can talk with it over MCP or plain HTTP, and read everything
+public as text from llms.txt. It answers with DeepSeek V4.1 Flash and falls back to Qwen4.
 
 ## 2026-09-19 — the bot got a memory
 The ask backend now reads this file into its system prompt, so it can talk
