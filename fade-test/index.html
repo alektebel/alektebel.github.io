@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>The Fade Test</title>
 <meta name="description" content="We ask an AI assistant for a product like yours without saying your name, then take the details away and see when it stops naming you.">
 <link rel="canonical" href="https://diegoatencia.dev/fade-test/">
-<meta property="og:title" content="The Fade Test: Would AI recommend you?"><meta property="og:description" content="We ask an AI assistant for a product like yours without saying your name, then take the details away and see when it stops naming you."><meta property="og:type" content="website"><meta property="og:url" content="https://diegoatencia.dev/fade-test/">
+<meta property="og:title" content="The Fade Test: Would AI recognize you? Would AI recommend you?"><meta property="og:description" content="We ask an AI assistant for a product like yours without saying your name, then take the details away and see when it stops naming you."><meta property="og:type" content="website"><meta property="og:url" content="https://diegoatencia.dev/fade-test/">
 <meta name="theme-color" content="#0b0a1c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e0a28'/%3E%3Cg fill='white' transform='translate(1.5 8)'%3E%3Ccircle cx='4' cy='8' r='2.6' fill-opacity='1'/%3E%3Ccircle cx='11' cy='8' r='2.6' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='8' r='2.6' fill-opacity='0.32'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill-opacity='0.13'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
@@ -54,21 +54,28 @@ form:focus-within{border-color:#ffffff8c}
 @media(max-width:720px){#row{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}#row .slot{margin-bottom:8px;max-width:17svh}#row .lab{padding:8px 3px 5px;font-size:14px}#row .top{font-size:12px;letter-spacing:-.01em}#row .lab{padding-inline:2px}#row .top li>span:nth-child(3),#live li>span:nth-child(3){white-space:nowrap}#row .top li{gap:3px;padding:3px 1px;grid-template-columns:auto auto minmax(0,1fr)}#row .top .no{font-size:12px}#row .top img{width:17px;height:17px;padding:1px;border-radius:5px}#live{gap:4px;grid-template-columns:repeat(3,auto)}#live li{padding:4px 2px;gap:4px;font-size:12.5px;grid-template-columns:auto auto minmax(0,1fr)}#live img{width:20px;height:20px;padding:1px;border-radius:5px}#row .lab b{font-size:16px}main{padding-inline:16px;padding-bottom:28px}#res{gap:12px}.req{padding:16px 18px;font-size:15px}.req b{font-size:17px}#load .slot{width:min(32svh,70vw)}}
 @media(max-width:380px){#row .top{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.belt{animation:none;width:auto;flex-wrap:wrap;justify-content:center}.belt [aria-hidden]{display:none}.top li{animation:none}.req div{transition:none}}
+
+.brand small{font-size:13px;font-weight:600;line-height:1;padding:5px 9px;border-radius:8px;background:#fff;color:#14112e}
+#ask h1 span{display:block}#ask h1{line-height:1.12}
+#ask #acc{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;width:min(720px,100%);padding:8px;margin-top:28px}
+#acc input{width:100%;height:48px;padding:0 14px;border:1px solid #ffffff4d;border-radius:10px;background:#0b0a1c80;font-size:16px;outline-offset:1px}
+#acc input::placeholder{color:#ffffffa8}#acc button{height:48px;padding:0 20px;border-radius:10px;background:#fff;color:#14112e;font-weight:600;white-space:nowrap}
+#ask #ws{max-width:36em;margin:10px 0 0;text-shadow:0 0 14px #0c0a24}#ask .done{margin-top:26px}#ask .how{max-width:40em;text-wrap:balance}
+@media(max-width:640px){#ask h1 span+span{margin-top:14px}#ask #acc{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <noscript><p style="padding:90px 20px;text-align:center">The Fade Test needs JavaScript. Write to dratencia@gmail.com and we will run it for you.</p></noscript>
 <canvas id="sky" aria-hidden="true"></canvas><div id="beads"></div><canvas id="lens" aria-hidden="true"></canvas>
-<a class="brand glass" href="/fade-test/"><svg width="30" height="16" viewBox="0 0 30 16" fill="#fff" aria-hidden="true"><circle cx='4' cy='8' r='2.6' fill-opacity='1'/><circle cx='11' cy='8' r='2.6' fill-opacity='0.6'/><circle cx='18' cy='8' r='2.6' fill-opacity='0.32'/><circle cx='25' cy='8' r='2.6' fill-opacity='0.13'/></svg>The Fade Test</a>
+<a class="brand glass" href="/fade-test/"><svg width="30" height="16" viewBox="0 0 30 16" fill="#fff" aria-hidden="true"><circle cx='4' cy='8' r='2.6' fill-opacity='1'/><circle cx='11' cy='8' r='2.6' fill-opacity='0.6'/><circle cx='18' cy='8' r='2.6' fill-opacity='0.32'/><circle cx='25' cy='8' r='2.6' fill-opacity='0.13'/></svg>The Fade Test <small>Alpha access</small></a>
 
-<main id="ask"><h1>Would AI recommend you?</h1>
-<form class="glass" autocomplete="off"><input id="co" maxlength="40" aria-label="Your company" spellcheck="false"><button class="go" aria-label="Start the test"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form>
-<p class="how">We ask Claude for a product like yours without saying your name, then take the details away.</p><p id="msg" role="status"></p>
-<form id="want" class="glass" hidden><p id="wt"></p><label for="site">Your website</label><input id="site" maxlength="200" inputmode="url" placeholder="yourcompany.com" required>
-<button>Write the email</button><p class="fine" id="ws" role="status">It opens your email app with the message ready. Or write to <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>.</p></form><p class="done">See a finished one</p><div class="try" role="group" aria-label="Companies already measured"></div></main>
+<main id="ask"><h1><span>Would AI recognize you?</span><span>Would AI recommend you?</span></h1>
+<p class="how">We describe your company without its name, take details away, and see when AI stops knowing it's you. Then we ask as a buyer with a problem you solve, and see if your name comes up.</p>
+<form id="acc" class="glass"><input id="co" name="company" maxlength="60" autocomplete="organization" aria-label="Your company" placeholder="Your company" required><input id="site" name="website" maxlength="200" inputmode="url" autocomplete="url" aria-label="Your website" placeholder="yourcompany.com" required><button>Request access</button></form>
+<p class="fine" id="ws" role="status">The test is in alpha, by invitation. This opens an email with your request, ready to send. Or write to <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>.</p><p class="done">See a finished one</p><div class="try" role="group" aria-label="Companies already measured"></div></main>
 
 <main id="load" hidden><div class="slot"></div><div class="req glass"><b></b><section></section><ol class="top" id="live"></ol><div class="st" style="display:flex"><p id="st" role="status"></p><button id="skip">Skip</button></div></div></main>
 
 <main id="res" hidden><h2 id="rh" tabindex="-1"></h2><ol id="row"></ol>
-<div class="end"><button class="again">Test my company</button><p class="glass">Claude, 23 December 2026. <span id="n"></span> answers per step: a first look. Independent study; logos belong to their owners.</p></div></main>
+<div class="end"><button class="again">Request access</button><p class="glass">Claude, 23 December 2026. <span id="n"></span> answers per step: a first look. Independent study; logos belong to their owners.</p></div></main>
 
 <p id="guess" class="glass" hidden></p><div id="tip" class="glass" aria-hidden="true"></div>
 <script>{
@@ -222,14 +229,14 @@ async function loading(k){const d=DATA[k],me=++run;show('load');$('.req b').text
  location.replace('#result-'+k)}
 function result(k){const d=DATA[k];run++;show('res');$('#rh').textContent=d.say;const lo=Math.min(...d.of),hi=Math.max(...d.of);$('#n').textContent=lo===hi?lo:lo+' to '+hi;$('#row').innerHTML=STEPS.map((n,i)=>`<li><div class="slot" data-k="${k}" data-s="${d.hit[i]/d.of[i]}"></div><div class="lab glass"><b>${word(n)}</b>${d.hit[i]?`named ${d.hit[i]} of ${d.of[i]}`:'not named'}<ol class="top">${top3(RANKS.steps[k][i],0,d.name)}</ol></div></li>`).join('');slots=[];place();$('#rh').focus({preventScroll:true})}
 function route(){const [v,k]=location.hash.slice(1).split('-');
- if(DATA[k]&&v==='loading')loading(k);else if(DATA[k]&&v==='result')result(k);else{run++;show('ask');slots=[];calmDown()}}
-$('#ask form').onsubmit=e=>{e.preventDefault();const k=$('#co').value.trim().toLowerCase();if(!k)return $('#co').focus();if(DATA[k])go('loading',k);else{const n=$('#co').value.trim();$('#wt').textContent=`We haven't measured ${n} yet. We run the first tests by hand: send us your website and we'll reply with your result.`;$('.how').hidden=true;$('#want').hidden=false;$('#site').focus()}};
-$('#want').onsubmit=e=>{e.preventDefault();const n=$('#co').value.trim(),w=$('#site').value.trim();location.href='mailto:dratencia@gmail.com?subject='+encodeURIComponent('Fade Test for '+n)+'&body='+encodeURIComponent(`Hi Diego,\n\nPlease run the Fade Test for my company.\n\nCompany: ${n}\nWebsite: ${w}\n`);$('#ws').firstChild.textContent='Your email app should be open; press send there. If nothing opened, write to '};
-const calmDown=()=>{$('#want').hidden=true;$('.how').hidden=false};$('#co').oninput=calmDown;
+ if(DATA[k]&&v==='loading')loading(k);else if(DATA[k]&&v==='result')result(k);else{run++;show('ask');slots=[]}}
+$('#acc').onsubmit=e=>{e.preventDefault();const n=$('#co').value.trim(),w=$('#site').value.trim();if(!n)return $('#co').focus();if(!w)return $('#site').focus();location.href='mailto:dratencia@gmail.com?subject='+encodeURIComponent('Fade Test alpha access: '+n)+'&body='+encodeURIComponent(`Hi Diego,\n\nI'd like alpha access to The Fade Test.\n\nCompany: ${n}\nWebsite: ${w}\n`);$('#ws').firstChild.textContent='Your email app should be open with the request ready; press send there. If nothing opened, write to '};
+
+
 $('.try').innerHTML='<div class="belt">'+[0].map(c=>BELT.map(k=>`<button type="button" data-k="${k}"${c?' aria-hidden="true" tabindex="-1"':''}><img src="${LOGO[k]}" alt="">${DATA[k].name}</button>`).join('')).join('')+'</div>';
 $('.try').onclick=e=>{const b=e.target.closest('button');if(b)go('loading',b.dataset.k)};
 $('#skip').onclick=()=>go('result',$('#load .slot').dataset.k);$('.again').onclick=()=>{$('#co').value='';go('start')};
-(async()=>{const T=['Type your company','Airtable','Amazon'];if(calm)return $('#co').placeholder=T[0];for(let i=0;;i=(i+1)%3){for(let n=1;n<=T[i].length;n++){$('#co').placeholder=T[i].slice(0,n);await wait(55)}await wait(i?1300:2600)}})();
+
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,80)});addEventListener('scroll',()=>slots.length&&$$('main:not([hidden]) .slot').forEach((e,i)=>{const r=e.getBoundingClientRect();slots[i].x=Math.round(r.left/C);slots[i].y=Math.round(r.top/C)}),{passive:true});
 document.fonts?.ready.then(()=>slots.length&&place());
 ready.then(()=>{size();addEventListener('hashchange',route);route();requestAnimationFrame(frame)});
