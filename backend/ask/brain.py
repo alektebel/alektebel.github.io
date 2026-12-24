@@ -5,7 +5,7 @@ so when the plan's DeepSeek allowance runs out the free ones take over. The pay-
 refused unless ALLOW_METERED=1, so a typo cannot start a bill.
 The provider never receives the contact address: the model writes [email] and it is filled in here.
 
-Env: LLM_BASE_URL, LLM_MODELS (comma-separated, tried in order), LLM_API_KEY (local only) or SECRET_ARN.
+Env: LLM_BASE_URL, LLM_MODELS (comma-separated, tried in order), LLM_API_KEY (local only) or CONFIG_PARAMETER.
 """
 import json
 import os
@@ -62,9 +62,9 @@ def secret():
     """{"api_key": ..., "google": {...} or null}. Locally: LLM_API_KEY, and GOOGLE_FILE from tools/google_calendar.py."""
     global _secret
     if _secret is None:
-        if os.environ.get("SECRET_ARN"):
+        if os.environ.get("CONFIG_PARAMETER"):
             import boto3
-            _secret = json.loads(boto3.client("secretsmanager").get_secret_value(SecretId=os.environ["SECRET_ARN"])["SecretString"])
+            _secret = json.loads(boto3.client("ssm").get_parameter(Name=os.environ["CONFIG_PARAMETER"], WithDecryption=True)["Parameter"]["Value"])
         else:
             path = os.environ.get("GOOGLE_FILE")
             _secret = {"api_key": os.environ.get("LLM_API_KEY", ""), "google": json.load(open(path)) if path else None}

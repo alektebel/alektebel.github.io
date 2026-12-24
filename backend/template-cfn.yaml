@@ -1,6 +1,7 @@
 # Plain CloudFormation (no SAM transform) for the ask-this-site backend.
 # The deploy IAM user lacks permission on the Serverless transform, so this
-# template uses raw resources: Secret + Role + Function + FunctionUrl.
+# template uses raw resources. The LLM key and the Google access are one encrypted Parameter Store
+# entry, /ask-site/config: {"api_key": "...", "google": {...} or null}. It is made by hand, not here.
 AWSTemplateFormatVersion: '2010-09-09'
 Description: diegoatencia.dev backend - site chat, Diego's agent for other agents, MCP server
 
@@ -19,15 +20,6 @@ Parameters:
     Type: String
     Default: subscription:deepseek/deepseek-v4.1-flash-1214,unlimited:qwen/qwen4-35b,unlimited:qwen/qwen-3.8-27b
     Description: Tried in order. Pay-as-you-go "public:" routes are refused on QDivZero.
-  ApiKeyValue:
-    Type: String
-    NoEcho: true
-    Description: LLM API key, stored in Secrets Manager (never in env vars).
-  GoogleJson:
-    Type: String
-    NoEcho: true
-    Default: 'null'
-    Description: The file tools/google_calendar.py writes. Without it, meetings stay closed.
   NotifyEmail:
     Type: String
     NoEcho: true
@@ -51,13 +43,6 @@ Conditions:
   HasDomain: !Not [!Equals [!Ref ApiDomain, '']]
 
 Resources:
-  ApiKeySecret:
-    Type: AWS::SecretsManager::Secret
-    Properties:
-      Name: ask-site/llm-api-key
-      Description: LLM API key for the portfolio ask backend
-      SecretString: !Sub '{"api_key":"${ApiKeyValue}","google":${GoogleJson}}'
-
   AskRole:
     Type: AWS::IAM::Role
     Properties:
@@ -75,8 +60,8 @@ Resources:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
-                Action: secretsmanager:GetSecretValue
-                Resource: !Ref ApiKeySecret
+                Action: ssm:GetParameter
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/ask-site/config'
         - PolicyName: conversations
           PolicyDocument:
             Version: '2012-10-17'
@@ -124,7 +109,7 @@ Resources:
           LLM_BASE_URL: !Ref LlmBaseUrl
           LLM_MODELS: !Ref LlmModels
           TABLE: !Ref TalkTable
-          SECRET_ARN: !Ref ApiKeySecret
+          CONFIG_PARAMETER: /ask-site/config
           NOTIFY_TOPIC: !If [HasNotify, !Ref MeetingRequests, '']
           ALLOWED_ORIGIN: !Ref AllowedOrigin
 
