@@ -56,6 +56,8 @@ a.tile:focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:inset 0 0
 /* The text keeps the page's left edge; the picture runs off the right one. */
 .live-in{--side:max(clamp(16px,4vw,48px),calc((100cqw - 1240px)/2 + 48px));padding:clamp(56px,8vw,96px) 0 clamp(56px,8vw,96px) var(--side);display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:40px clamp(32px,5vw,80px);align-items:stretch}
 .live-head{display:contents}
+/* Fixed places, so nothing jumps when the uptime figures arrive. */
+@media(min-width:821px){.live-in{grid-template-rows:minmax(140px,auto) auto}.live h2{grid-area:1/1}.nines{grid-area:1/2}.live-list{grid-area:2/1}.live-stage{grid-area:2/2}}
 .live h2{margin:0;align-self:end;text-wrap:balance;font-size:clamp(30px,4.2vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.03em}
 .live-list{list-style:none;margin:0;padding:0;border-top:1px solid #33457c}
 .live-list li{border-bottom:1px solid #33457c}
@@ -145,7 +147,7 @@ a.tile:focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:inset 0 0
 .rank-row.rule i::before{background:var(--ink)}
 .rank small{font-size:13px;color:#33405f}
 .tile.rank:hover i::before,.tile.rank:focus-visible i::before{animation:grow .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*30ms)}
-@media(max-width:1080px){.tile.rank{padding:9px 16px 8px}.rank b{font-size:15px}.rank-row{font-size:12px;line-height:1.1}.rank-row i{height:8px}.rank small{display:none}}
+@media(max-width:1080px){.tile.rank{width:560px;padding:9px 16px 8px}.rank b{font-size:15px}.rank-rows{column-gap:20px}.rank-row{font-size:12px;line-height:1.1;grid-template-columns:154px minmax(0,1fr) 22px}.rank-row i{height:8px}.rank small{display:none}}
 @media(prefers-reduced-motion:reduce){.tile.rank i::before{animation:none!important}}
 /* The mus tile: a hand that opens. */
 .tile.fan{background:#1c3a8f}
@@ -164,7 +166,7 @@ a.tile:focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:inset 0 0
 .heads video{display:block;width:100%;height:100%;object-fit:cover}
 
 /* Órdago: one measure, one colour; the rule to beat is the dark bar on top. */
-.ordago{max-width:1240px;margin:0 auto;padding:96px clamp(16px,4vw,48px) 60px}
+.ordago{max-width:1240px;margin:0 auto;padding:64px clamp(16px,4vw,48px) 60px}
 .ordago>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px clamp(32px,6vw,88px);align-items:start}
 .ordago h2{margin:0 0 20px;font-size:clamp(30px,3.6vw,46px);font-weight:500;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
 .ordago p{margin:0;max-width:52ch;font-size:17px;line-height:1.55;color:#33405f}
@@ -202,3 +204,14 @@ a.tile:focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:inset 0 0
   .live-item,.live-stage>*,.tile-name,.flip,.tile .fan-cards img{transition:none}
   .live-stage *,.beats s,.nine,.nines{animation:none!important}
 }
+/* A book without a cover picture: mist and a line of metal. */
+.plain-cover{display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;width:100%;aspect-ratio:2/3;padding:22px 18px;color:#eef1fa;text-align:center;border:1px solid #dcd2b8;background:radial-gradient(120% 40% at 20% 72%,#b9c4e066,transparent 70%),radial-gradient(110% 34% at 85% 58%,#8e9cc455,transparent 70%),linear-gradient(#0c1738,#33426f)}
+.plain-cover span:first-child{font-size:clamp(24px,2.4vw,32px);font-weight:500;letter-spacing:-.02em}
+.plain-cover span:last-child{font-size:15px}
+.plain-cover i{align-self:center;width:2px;height:38%;background:linear-gradient(#f7f1e1,#9aa6c8)}
+.rank-tag{display:inline-block;margin-right:4px;padding:2px 8px;border-radius:4px;background:var(--ink);color:#fff;font:500 13px/1.4 'IBM Plex Mono',monospace;letter-spacing:0;text-decoration:none;white-space:nowrap}
+.ordago .rank-tag{margin-bottom:8px}
+.stars a{margin-left:4px;font:500 14px/1 'IBM Plex Mono',monospace;color:#33405f;text-decoration:none;white-space:nowrap}
+.stars a:hover{color:#2f55d4}
+.rank-less{font-size:.86em;font-weight:600;color:#2446b8;white-space:nowrap}
+.tile .rank-less{margin-left:6px}
