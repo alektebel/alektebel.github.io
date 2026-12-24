@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The Fade Test</title>
 <meta name="description" content="We ask an AI assistant for a product like yours without saying your name, then take the details away and see when it stops naming you.">
-<link rel="canonical" href="https://diegoatencia.dev/fade-test/">
+<script>try{if(location.pathname==='/fade-test/'&&!localStorage.fadeLang&&/^es/i.test(navigator.language))location.replace('/fade-test/es/'+location.hash)}catch{}</script><link rel="alternate" hreflang="en" href="https://diegoatencia.dev/fade-test/"><link rel="alternate" hreflang="es" href="https://diegoatencia.dev/fade-test/es/"><link rel="alternate" hreflang="x-default" href="https://diegoatencia.dev/fade-test/"><link rel="canonical" href="https://diegoatencia.dev/fade-test/">
 <meta property="og:title" content="The Fade Test: Would AI recognize you? Would AI recommend you?"><meta property="og:description" content="We ask an AI assistant for a product like yours without saying your name, then take the details away and see when it stops naming you."><meta property="og:type" content="website"><meta property="og:url" content="https://diegoatencia.dev/fade-test/">
 <meta name="theme-color" content="#0b0a1c"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e0a28'/%3E%3Cg fill='white' transform='translate(1.5 8)'%3E%3Ccircle cx='4' cy='8' r='2.6' fill-opacity='1'/%3E%3Ccircle cx='11' cy='8' r='2.6' fill-opacity='0.6'/%3E%3Ccircle cx='18' cy='8' r='2.6' fill-opacity='0.32'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill-opacity='0.13'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -92,11 +92,15 @@ form:focus-within{border-color:#ffffff8c}
 #door input::placeholder{color:#ffffffa8}#door .go2{width:100%;min-height:50px;margin-top:12px;border-radius:10px;background:#fff;color:#14112e;font-weight:600}#door .go2:disabled{background:#ffffff2b;color:#ffffffc4}#door .shut{position:absolute;right:10px;top:10px;width:44px;height:44px;font-size:24px;line-height:1;color:#ffffffc4}#door .say{min-height:1.45em;color:#ffd58a}#door .say:empty{min-height:0;margin:0}
 #door .mk{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 0;padding:4px;border:1px solid #ffffff59;border-radius:12px;background:#0b0a1c}#door .mk[hidden]{display:none}#door .mk legend{font-size:14px;padding:0 4px}#door .mk label{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;font-size:16px;color:#ffffffd8}#door .mk label:has(:checked){background:#fff;color:#14112e;font-weight:600}#door .mk label:has(:focus-visible){outline:2px solid #ffd58a;outline-offset:2px}#door .mk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 @media(prefers-reduced-motion:reduce){#door[open]{animation:none}}
+
+.lang{position:absolute;z-index:2;top:18px;right:20px;display:flex;gap:2px;padding:4px;font-weight:600;font-size:15px}.lang a,.lang b{display:grid;place-items:center;min-width:44px;min-height:36px;padding:0 10px;border-radius:9px;color:#fff;text-decoration:none;font-weight:600}.lang b{background:#fff;color:#14112e}.lang a:hover{background:#ffffff26}
+@media(max-width:720px){.brand{left:12px;transform:none;padding:0 12px;gap:8px}.brand svg{display:none}.lang{right:12px;padding:0}.lang b{display:none}.lang a{min-height:46px}}
 </style></head><body>
 <noscript><p style="padding:90px 20px;text-align:center">The Fade Test needs JavaScript. Write to dratencia@gmail.com and we will run it for you.</p></noscript>
 <canvas id="sky" aria-hidden="true"></canvas><div id="beads"></div>
 <a class="brand glass" href="/fade-test/"><svg width="30" height="16" viewBox="0 0 30 16" fill="#fff" aria-hidden="true"><circle cx='4' cy='8' r='2.6' fill-opacity='1'/><circle cx='11' cy='8' r='2.6' fill-opacity='0.6'/><circle cx='18' cy='8' r='2.6' fill-opacity='0.32'/><circle cx='25' cy='8' r='2.6' fill-opacity='0.13'/></svg>The Fade Test <small>Alpha access</small></a>
 
+<nav class="lang glass" aria-label="Language"><a href="/fade-test/es/" hreflang="es" lang="es" aria-label="ES: Versión en español" onclick="try{localStorage.fadeLang='es'}catch{};this.href='/fade-test/es/'+location.hash">ES</a><b aria-current="true">EN</b></nav>
 <main id="ask"><h1><span>Would AI recognize you?</span><span>Would AI recommend you?</span></h1>
 <p class="how">We describe your company without its name, take details away, and see when AI stops knowing it's you. Then we ask as a buyer with a problem you solve, and see if your name comes up.</p>
 <form id="acc" class="glass"><label for="co">Company name<input id="co" name="company" maxlength="60" autocomplete="organization" placeholder="e.g. Airtable" required></label><label for="site">Company website<input id="site" name="website" maxlength="200" inputmode="url" autocomplete="url" placeholder="e.g. airtable.com" required></label><button>Start my test</button></form>
@@ -195,7 +199,7 @@ const lights=$$('#stars button');let open=-1,over=-1,tick=0;
 FINDS.forEach((f,i)=>{f.b=lights[i];f.a=0;f.wait=calm?0:900+i*650;f.b.onpointerenter=()=>over=i;f.b.onpointerleave=()=>{if(over===i)over=-1};f.b.onfocus=()=>{if(f.b.matches(':focus-visible'))over=i};f.b.onblur=()=>{if(over===i)over=-1};f.b.onclick=()=>open===i?shut():reveal(i)});
 const hits=(a,b,m)=>a.left<b.right+m&&a.right>b.left-m&&a.top<b.bottom+m&&a.bottom>b.top-m;
 // wide screens: the stars stand around the text, and one that would touch it stays out. Narrow ones: a strip of sky of their own.
-function spread(){if(mode!=='ask')return;const text=['h1','.how','#acc','#ws','.done','.try','.brand'].map(q=>$(q).getBoundingClientRect());
+function spread(){if(mode!=='ask')return;const text=['h1','.how','#acc','#ws','.done','.try','.brand','.lang'].map(q=>$(q).getBoundingClientRect());
  const box=f=>{const x=f.u*innerWidth,y=f.v*innerHeight;return{left:x-34,right:x+34,top:y-34,bottom:y+34}},free=FINDS.map(f=>innerWidth>=900&&!text.some(r=>hits(box(f),r,8))),near=free.filter(Boolean).length<4;
  sky.classList.toggle('near',near);sky.classList.toggle('far',!near);const r=sky.getBoundingClientRect();
  FINDS.forEach((f,i)=>{const e=EASY.indexOf(i);f.on=near?e>=0:free[i];f.x=near?r.left+r.width*SPOTX[e]:f.u*innerWidth;f.y=near?r.top+r.height*SPOTY[e]:f.v*innerHeight;f.b.hidden=!f.on;f.b.style.transform=`translate(${f.x}px,${f.y}px)`});

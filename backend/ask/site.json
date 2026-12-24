@@ -78,6 +78,7 @@
     {"path": "/learn/", "title": "Learn from scratch: exercises graded in the browser"},
     {"path": "/agentproof/", "title": "Agentproof study"},
     {"path": "/fade-test/", "title": "The Fade Test"},
+    {"path": "/fade-test/es/", "title": "The Fade Test (español)"},
     {"path": "/mus/", "title": "Mus live table"},
     {"path": "/primigenia/", "title": "Primigenia"},
     {"path": "/barrapp/", "title": "barrapp"},

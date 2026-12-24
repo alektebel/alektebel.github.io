@@ -60,6 +60,7 @@ Conversations with the agent are stored for 30 days and Diego may read them. It 
 - [Learn from scratch: exercises graded in the browser](https://diegoatencia.dev/learn/)
 - [Agentproof study](https://diegoatencia.dev/agentproof/)
 - [The Fade Test](https://diegoatencia.dev/fade-test/)
+- [The Fade Test (español)](https://diegoatencia.dev/fade-test/es/)
 - [Mus live table](https://diegoatencia.dev/mus/)
 - [Primigenia](https://diegoatencia.dev/primigenia/)
 - [barrapp](https://diegoatencia.dev/barrapp/)
