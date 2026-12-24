@@ -11,6 +11,8 @@ Por el camino han fallado bastantes cosas, y cada fallo me ha empujado hacia lo 
 
 > **Actualización, 19 de diciembre.** Una revisión externa encontró cinco fallos en cómo puntuaba. Los he corregido y he vuelto a puntuar todas las respuestas guardadas. Las tablas de abajo ya van con la puntuación nueva, y lo que ha cambiado lo cuento al final, en «Lo que cambió tras la revisión».
 
+> **Actualización, 24 de diciembre.** Entran Claude Sonnet 5.6 y DeepSeek V4.1 Flash 1214 (v1 y v2), la v2 de GPT-6.3 Astra y la v1 de GPT-6 Sol. Las tablas ya los llevan. Por primera vez desde la revisión hay modelos por encima de la regla de las cartas en la v2 (Astra, DeepSeek 1214 y Sonnet 5.6), aunque por tan poco que puede ser ruido. Cuando digo Sonnet a secas, es Sonnet 5.5.
+
 [Resultados](https://diegoatencia.dev/mus/benchmark/ordago.html) · [Dataset](https://huggingface.co/datasets/kabesaml/mus-benchmark-dataset) · [Código](https://github.com/alektebel/mus-benchmark) · [Preprint (borrador)](https://raw.githubusercontent.com/alektebel/mus-benchmark/master/paper/ordago/main.pdf)
 
 ## El harness
@@ -147,8 +149,11 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 | GPT-6.3 Astra | −0,04 | +0,04 | +0,46 | +0,74 | 71 % |
 | Claude Fable 5.2 | −0,07 | +0,01 | +0,45 | +0,56 | 67 % |
 | DeepSeek V4.1 Flash (con razonamiento) | −0,07 | +0,00 | +0,43 | +0,54 | 64 % |
+| DeepSeek V4.1 Flash 1214 (con razonamiento) | −0,09 | −0,01 | +0,41 | +0,54 | 64 % |
 | Claude Sonnet 5.5 | −0,21 | −0,12 | +0,35 | +0,74 | 65 % |
+| GPT-6 Sol | −0,23 | −0,15 | +0,34 | +0,53 | 60 % |
 | Qwen 3.8 27B | −0,25 | −0,16 | +0,28 | +0,65 | 62 % |
+| Claude Sonnet 5.6 | −0,26 | −0,17 | +0,31 | +0,76 | 64 % |
 | Claude Opus 5.5 | −0,26 | −0,18 | +0,32 | +0,35 | 61 % |
 | Qwen 4 35B | −0,40 | −0,30 | +0,19 | +0,56 | 60 % |
 | Qwen 3.6 35B | −0,40 | −0,30 | +0,20 | +0,62 | 59 % |
@@ -160,6 +165,9 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 
 | Modelo | Explotar al rival | Puntos perdidos por órdago | Acepta |
 |---|---|---|---|
+| GPT-6.3 Astra | +0,12 | 1,0 | 54 % |
+| DeepSeek V4.1 Flash 1214 (con razonamiento) | +0,07 | 1,1 | 55 % |
+| Claude Sonnet 5.6 | +0,06 | 2,1 | 45 % |
 | DeepSeek V4.1 Flash (con razonamiento) | −0,02 | 1,3 | 57 % |
 | Claude Sonnet 5.5 | −0,08 | 2,0 | 48 % |
 | Claude Fable 5.2 | −0,28 | 1,5 | 61 % |
@@ -173,9 +181,9 @@ Cada puntuación vale 0 si el modelo falla igual que el jugador de referencia y 
 | DeepSeek V4.1 Flash (sin razonamiento) | −4,80 | 14,9 | 3 % |
 | *solo sus cartas* | *0* | *0,6* | *63 %* |
 
-Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. DeepSeek con razonamiento, pensando unos 13.000 tokens de media por respuesta, es el que mejor sale y el que menos regala, pero tampoco llega a la regla de las cartas. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
+Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que las diferencias pequeñas no significan mucho. Astra es el que mejor sale y el que menos regala. Astra, DeepSeek 1214 y Sonnet 5.6 quedan por encima de la regla de las cartas, pero los tres intervalos incluyen el 0. DeepSeek 1214 juega igual que el anterior con un 43 % menos de tokens: unos 7.300 de media por respuesta, frente a 12.900. Los intervalos están en la [página de resultados](https://diegoatencia.dev/mus/benchmark/ordago.html).
 
-**Ninguno juega mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 70 % y el mejor modelo, GPT-6.3 Astra, el 71 %, pero cuando falla la regla pierde menos: ningún modelo le saca habilidad positiva. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Fable, 1,5. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 78 %, Fable un 66 % y Opus un 59 %. Sonnet se queda en un 53 %: su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 54 % y el 91 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
+**Ninguno juega claramente mejor que una regla tonta que solo mira sus cartas.** En la v1 la regla acierta el 70 % y el mejor modelo, GPT-6.3 Astra, el 71 %, pero cuando falla la regla pierde menos: ningún modelo le saca habilidad positiva. En la v2 la regla regala 0,6 puntos por órdago y el mejor modelo, Astra, 1,0. Y los mejores sí saben leer al rival: donde leerlo cambia la respuesta, con una nota que le da un 50 % a quien no quiere nunca, Astra saca un 78 %, Fable y DeepSeek 1214 un 66 %, GPT-6 Sol un 61 % y Opus un 59 %. Sonnet se queda en un 53 % (el 5.6, en un 54 %): su acierto venía sobre todo de no querer. Quitándole el historial, acierta incluso algo más, porque no quiere ninguno; me di cuenta así de que mi primera forma de medir la lectura premiaba no querer. Fallan en lo fácil, y casi siempre hacia el mismo lado: **no quieren cuando había que querer**. Es entre el 54 % y el 91 % de sus errores. DeepSeek, servido sin razonamiento, lo lleva al extremo: no quiere 873 de 900 órdagos.
 
 **Los modelos encontraron un error en mi verdad.** La primera versión calculaba el no querer como si la mano acabara ahí, cuando en realidad sigue. Me di cuenta porque los mejores modelos "fallaban" justo ahí, y tenían razón: en los 38 casos donde las dos cuentas discrepaban, Sonnet y GPT-6 coincidían con la que cuenta el resto de la mano (23 y 25 de 38) y Haiku con mi verdad antigua (28 de 38). El benchmark premiaba al que no pensaba en el Juego. Lo arreglé y lo convertí en una puntuación propia, la anticipación.
 
@@ -188,7 +196,7 @@ Ojo con la v2: son 30 sesiones por modelo y los intervalos son anchos, así que 
 Le pasé el código a alguien para que lo revisara a fondo y me devolvió una "revisión mayor". Tenía razón en cinco cosas:
 
 - **En la v2 no descontaba tus propias cartas.** Para calcular qué podía llevar el rival usaba las probabilidades de la baraja entera, aunque tus cuatro cartas ya las sabes. Si llevas cuatro reyes, la probabilidad de que el rival no tenga ninguno es del 61 %, no del 39 %. Los valores se movían alrededor de un punto y la respuesta correcta solo cambiaba en 27 de 4.127 decisiones.
-- **Perdonaba los fallos de anticipación.** Cuando el resto de la mano le daba la vuelta a la respuesta, la puntuación de la v2 le daba al modelo el mejor valor eligiera lo que eligiera, y esas decisiones no contaban en los puntos perdidos. Eran una de cada cuatro. Ahora cuentan todas, y esto es lo que ha movido la clasificación: antes Sonnet, Haiku y Qwen 3.6 salían por encima de la regla de las cartas, y ahora no lo está ninguno.
+- **Perdonaba los fallos de anticipación.** Cuando el resto de la mano le daba la vuelta a la respuesta, la puntuación de la v2 le daba al modelo el mejor valor eligiera lo que eligiera, y esas decisiones no contaban en los puntos perdidos. Eran una de cada cuatro. Ahora cuentan todas, y esto es lo que ha movido la clasificación: antes Sonnet, Haiku y Qwen 3.6 salían por encima de la regla de las cartas, y al volver a puntuar no quedó ninguno.
 - **No decía cuánto error tiene la simulación.** Ahora cada respuesta lleva su error. Con otra semilla, en la v1 no cambia ninguna respuesta y en la v2 cambia el 1,3 %, todas en casos donde las dos opciones valen casi lo mismo.
 - **El lector bayesiano de referencia hacía trampa.** Miraba una propiedad de la regla oculta del bot para elegir cómo estimar. Ahora no la mira y sigue acertando 781 de los 800 casos.
 - **La selección de casos.** Solo me quedo con los casos en los que ese lector llega a la respuesta correcta. En casi todos los bloques eso descarta un 2–4 %, pero en el de cambios de estilo descarta dos de cada tres parejas, así que ese bloque está muy filtrado. Ahora lo digo.
@@ -199,7 +207,7 @@ No he tenido que volver a correr ningún modelo: los prompts y lo que hacen los 
 
 Revisando casos con dudas salió el error más claro de todos. Vas perdiendo 25-35 y te echan un órdago. Si no quieres, los rivales se ponen en 37 y con el resto de la mano casi siempre llegan a 40: desde ahí ganas la vaca un 9 % de las veces. Si quieres, aunque lleves la peor mano posible, juega la mejor de tu pareja, y ganas un 33 % de mediana. Cualquier jugador lo sabe: perdiendo así, quieres siempre, no tienes nada que perder. La única excepción es que tu mano, mala para ese lance, te dé mucho en pares y juego (duples, medias, 31), porque entonces sí te puedes plantar cerca de 40 sin jugártela.
 
-Lo correcto es querer en el 91 % de esos casos. Los modelos quieren entre el 5 % (Sonnet) y el 45 % (Qwen 3.6). Opus el 19 %, Fable el 24 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
+Lo correcto es querer en el 91 % de esos casos. Los modelos quieren entre el 4 % (Sonnet 5.6; el 5.5, un 5 %) y el 45 % (Qwen 3.6). Opus el 19 %, Fable el 24 %. Y razonan siempre igual: "es muy mala mano para jugarse la vaca", "no querer solo cuesta 2 piedras", "que decida mi compañero", cuando el historial les enseña que el compañero no quiere nunca. Tratan el no querer como barato a cualquier marcador. Por eso también fallan al revés: yendo 30-10 o 35-25, donde no querer sí es barato, varios quieren de más.
 
 Es verdad que no es una situación muy real: un rival que va ganando 35-25 no tiene por qué echarte un órdago, y los bots echan igual a cualquier marcador. Pero no cambia lo que se mide: si el modelo sabe lo que le cuesta no querer. Y ahí suspenden todos.
 
@@ -215,9 +223,9 @@ Probé también a decírselo: cinco de esos casos, Opus y Fable por API, tres ve
 
 En la v2 el rival aprende de ti, así que la pregunta natural es si tú aprendes de él. He mirado cuánto regala cada modelo en los diez primeros órdagos de cada sesión y en los diez últimos. La regla de las cartas, que no aprende, regala lo mismo al principio que al final, así que si un modelo mejora es mérito suyo y no porque el rival se lo ponga más fácil.
 
-Solo aprenden de verdad dos. Sonnet empieza no queriendo nada y regala 3,7 puntos por órdago; el rival se pone a farolearle, Sonnet lo pilla y baja a 1,3. DeepSeek con razonamiento pasa de 1,8 a 0,7, casi la regla de las cartas. Los demás no se mueven: Opus, Mistral y Qwen 3.8 regalan al final lo mismo que al principio.
+Solo aprenden de verdad los Sonnet y los DeepSeek con razonamiento. Sonnet empieza no queriendo nada y regala 3,7 puntos por órdago; el rival se pone a farolearle, Sonnet lo pilla y baja a 1,3. Sonnet 5.6 hace lo mismo, de 4,1 a 1,0. DeepSeek con razonamiento pasa de 1,8 a 0,7, casi la regla de las cartas, y el 1214 de 1,5 a 0,7. Astra mejora un poco, de 1,1 a 0,7. En los demás no se ve un cambio claro: Opus, Mistral y Qwen 3.8 regalan al final lo mismo que al principio.
 
-¿Y por qué DeepSeek sale tan bien? Razona mucho: unos 10.000 tokens por decisión de mediana, frente a 700–1.400 de los Claude. Cada modelo corre con lo que le da su vía, así que no es una comparación con el mismo presupuesto. Pero tampoco es solo eso: los Qwen razonan casi lo mismo (unos 6.000) y quedan muy abajo.
+¿Y por qué DeepSeek sale tan bien? Razona mucho: unos 10.000 tokens por decisión de mediana (6.300 el 1214), frente a 700–1.400 de los Claude. Cada modelo corre con lo que le da su vía, así que no es una comparación con el mismo presupuesto. Pero tampoco es solo eso: los Qwen razonan casi lo mismo (unos 6.000) y quedan muy abajo.
 
 ## La versión 1.3: fuera los casos dudosos
 
@@ -231,7 +239,7 @@ Lo que estoy haciendo para validar si lo estoy haciendo bien o no es recoger 50 
 
 ## Lo que falta
 
-Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,40 de habilidad en la 1.3 y quedan por debajo de no querer nunca leyendo al rival (47 % y 44 %). Faltan la v1 de GPT-6 Sol y la v2 de GPT-6.3 Astra. Kimi K3.1 Pro se queda fuera: lo estaba pasando por el plan gratuito de NVIDIA y no hay manera, devuelve error 504 una y otra vez y se paró en 21 decisiones de 900. Iré actualizando esto con cada resultado.
+Ya están Qwen 4 y Qwen 3.6 en la v1: los dos sacan −0,40 de habilidad en la 1.3 y quedan por debajo de no querer nunca leyendo al rival (47 % y 44 %). La v1 de GPT-6 Sol y la v2 de GPT-6.3 Astra, que faltaban, ya están también. Kimi K3.1 Pro se queda fuera: lo estaba pasando por el plan gratuito de NVIDIA y no hay manera, devuelve error 504 una y otra vez y se paró en 21 decisiones de 900. Iré actualizando esto con cada resultado.
 
 ## Enlaces
 
