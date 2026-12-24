@@ -4,6 +4,7 @@
   GET  /talk  ?message=&conversation_id=&name=               agent to agent, plain text, for agents that can only fetch
   POST /talk  {"message", "conversation_id"?, "your_name"?}  the same, JSON
   POST /mcp                                                  MCP, see mcp_server.py
+  GET/POST /meetings                                         free times and meeting requests, see meetings.py
   GET  /health                                               no model call
   GET  /status                                               measured uptime, see monitor.py
 
@@ -15,10 +16,12 @@ import json
 import os
 import re
 import secrets
+import urllib.parse
 
 import brain
 import knowledge
 import mcp_server
+import meetings
 import monitor
 import store
 
@@ -27,6 +30,7 @@ ORIGINS = [o.strip() for o in os.environ.get(
 PER_HOUR = int(os.environ.get("CALLS_PER_HOUR", "60"))   # model calls per network address
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "40"))       # messages from the other agent in one conversation
 LOCAL = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$")
+MEETINGS_PER_HOUR = 3
 DOWN = "Diego's agent is not answering right now."
 
 
@@ -40,6 +44,23 @@ def _limit(event):
     who = event.get("requestContext", {}).get("http", {}).get("sourceIp", "unknown")
     if not store.hit(who, PER_HOUR):
         raise Refused(429, f"That is more than {PER_HOUR} messages this hour. Try again later, or write to {knowledge.CONTACT}.")
+
+
+def meet(event, payload=None):
+    """The free times, or with a payload, a request for one of them."""
+    http = event.get("requestContext", {})
+    try:
+        if payload is None:
+            return meetings.listing()
+        if not store.hit("meet|" + http.get("http", {}).get("sourceIp", "unknown"), MEETINGS_PER_HOUR):
+            raise Refused(429, "Too many meeting requests this hour. Try again later.")
+        host = http.get("domainName")
+        return meetings.request(payload, "https://" + host if host else "http://localhost:8765")
+    except meetings.Invalid as exc:
+        raise Refused(400, str(exc)) from exc
+    except meetings.Closed as exc:
+        print("meetings closed:", exc)
+        raise Refused(503, f"Meetings cannot be requested here right now. Write to {knowledge.CONTACT}.") from exc
 
 
 def ask(payload):
@@ -91,7 +112,13 @@ def _mcp(event, method, origin, known, raw, given, headers):
         except RuntimeError as exc:
             print("talk error:", repr(exc))
             raise mcp_server.ToolError(DOWN + " The other tools still work.") from exc
-    return _respond(*mcp_server.handle(raw, given, counted), headers)
+
+    def met(args):
+        try:
+            return meet(event, args)
+        except Refused as exc:
+            raise mcp_server.ToolError(str(exc)) from exc
+    return _respond(*mcp_server.handle(raw, given, counted, met), headers)
 
 
 def _route(event, method, path, raw, headers):
@@ -99,6 +126,13 @@ def _route(event, method, path, raw, headers):
         return _respond(200, {"ok": True, "agent": "Diego's agent", "mcp": mcp_server.MODERN + mcp_server.LEGACY}, headers)
     if method == "GET" and path == "/status":
         return _respond(200, monitor.summary(), {**headers, "Cache-Control": "public, max-age=60"})
+    if path == "/meetings/review" and method in ("GET", "POST"):
+        q = event.get("queryStringParameters") or {}
+        choice = urllib.parse.parse_qs(raw).get("choice", [""])[0] if method == "POST" else ""
+        status, page = meetings.review(method, q.get("slot") or "", q.get("key") or "", choice)
+        return _respond(status, page, {**headers, "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}, "text/html")
+    if method == "GET" and path == "/meetings":
+        return _respond(200, meet(event), headers)
     if method == "GET" and path == "/talk":
         q = event.get("queryStringParameters") or {}
         message = (q.get("message") or "").strip()[:2000]
@@ -109,7 +143,7 @@ def _route(event, method, path, raw, headers):
         _limit(event)
         out = talk(message, (q.get("conversation_id") or "")[:64], (q.get("name") or "")[:80])
         return _respond(200, out["text"], headers, "text/plain")
-    if method != "POST" or path not in ("/ask", "/talk"):
+    if method != "POST" or path not in ("/ask", "/talk", "/meetings"):
         raise Refused(404, "not found")
     try:
         payload = json.loads(raw or "{}")
@@ -117,6 +151,8 @@ def _route(event, method, path, raw, headers):
         raise Refused(400, "body is not valid JSON") from None
     if not isinstance(payload, dict):
         raise Refused(400, "body must be a JSON object")
+    if path == "/meetings":
+        return _respond(200, meet(event, payload), headers)
     if path == "/ask":
         _limit(event)
         return _respond(200, ask(payload), headers)

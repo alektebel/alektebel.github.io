@@ -51,7 +51,7 @@
     "domain": "Credit risk (LGD, PD), regulatory reporting, stress testing"
   },
   "open_source": [
-    "Liger-Kernel (LinkedIn), PR #1128, in review: fixes gradient corruption in TiledMLP under FSDP.",
+    "Liger-Kernel (LinkedIn), PR #1128, in review: makes TiledMLP work with FSDP. Diego found and proposed the fix (one autograd.grad per tile) and wrote the FSDP tests; a collaborator, Alireza Akbary, wrote the final implementation.",
     "TorchRL (PyTorch), discussion #3538: MC-PILCO design proposal with a NumPy reference implementation."
   ],
   "away_from_desk": "Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de Europa, chess, mus, and science fiction. Reading Children of Ruin by Adrian Tchaikovsky.",

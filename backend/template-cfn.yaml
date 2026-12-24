@@ -23,6 +23,16 @@ Parameters:
     Type: String
     NoEcho: true
     Description: LLM API key, stored in Secrets Manager (never in env vars).
+  GoogleJson:
+    Type: String
+    NoEcho: true
+    Default: 'null'
+    Description: The file tools/google_calendar.py writes. Without it, meetings stay closed.
+  NotifyEmail:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Where meeting requests are announced. AWS sends a confirmation link there first.
   AllowedOrigin:
     Type: String
     Description: Comma-separated list of allowed CORS origins.
@@ -37,6 +47,7 @@ Parameters:
     Description: ACM certificate for ApiDomain, issued in this region.
 
 Conditions:
+  HasNotify: !Not [!Equals [!Ref NotifyEmail, '']]
   HasDomain: !Not [!Equals [!Ref ApiDomain, '']]
 
 Resources:
@@ -45,7 +56,7 @@ Resources:
     Properties:
       Name: ask-site/llm-api-key
       Description: LLM API key for the portfolio ask backend
-      SecretString: !Sub '{"api_key":"${ApiKeyValue}"}'
+      SecretString: !Sub '{"api_key":"${ApiKeyValue}","google":${GoogleJson}}'
 
   AskRole:
     Type: AWS::IAM::Role
@@ -71,8 +82,24 @@ Resources:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
-                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:BatchGetItem]
                 Resource: !GetAtt TalkTable.Arn
+        - !If
+          - HasNotify
+          - PolicyName: tell-diego
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: sns:Publish
+                  Resource: !Ref MeetingRequests
+          - !Ref AWS::NoValue
+
+  MeetingRequests:
+    Type: AWS::SNS::Topic
+    Condition: HasNotify
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref NotifyEmail }]
 
   # Agent conversations (30 days) and hourly counters (2 hours).
   TalkTable:
@@ -98,6 +125,7 @@ Resources:
           LLM_MODELS: !Ref LlmModels
           TABLE: !Ref TalkTable
           SECRET_ARN: !Ref ApiKeySecret
+          NOTIFY_TOPIC: !If [HasNotify, !Ref MeetingRequests, '']
           ALLOWED_ORIGIN: !Ref AllowedOrigin
 
   # Function URLs are unusable in this account (anonymous calls get 403
@@ -172,6 +200,20 @@ Resources:
     Properties:
       ApiId: !Ref HttpApi
       RouteKey: 'GET /status'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  MeetingsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'ANY /meetings'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
+  MeetingReviewRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'ANY /meetings/review'
       Target: !Sub 'integrations/${HttpIntegration}'
 
   UptimeSchedule:

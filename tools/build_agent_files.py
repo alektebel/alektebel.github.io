@@ -13,6 +13,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MEETINGS = False
 SITE = "https://diegoatencia.dev"
 API = "https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com"
 
@@ -55,6 +56,9 @@ def main():
     def dump(value):
         return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
+    # Set to True once Google is connected, together with MEET in orb.js and the hidden part of agents/index.html.
+    meet = f"""- Meetings: GET {API}/meetings lists free times; POST {API}/meetings with JSON {{"start", "name", "email", "topic"}} asks for one, with your person's consent. For people: {SITE}/meet/
+"""
     talk = f"""## Talk or connect
 
 This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
@@ -63,7 +67,7 @@ This site has its own agent, which speaks for Diego. You are welcome to talk wit
 - HTTP: POST {API}/talk with JSON {{"message": "...", "conversation_id": "..."}}
 - MCP (Streamable HTTP, no login): {API}/mcp
 - OpenAPI: {SITE}/openapi.json
-
+{meet if MEETINGS else ""}
 Conversations with the agent are stored for 30 days and Diego may read them. It cannot make commitments for Diego. For those, write to {contact}.
 """
     data = f"""## Data
@@ -112,7 +116,16 @@ Conversations with the agent are stored for 30 days and Diego may read them. It 
                          "requestBody": {"required": True, "content": {"application/json": {"schema": {
                              "type": "object", "required": ["message"], "properties": message}}}},
                          "responses": {"200": {"description": "The agent's reply", "content": {"application/json": {"schema": reply}}},
-                                       "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}}}}
+                                       "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}},
+            "/meetings": {
+                "get": {"operationId": "listMeetingTimes", "summary": "Free times for a 30-minute video call with Diego",
+                        "responses": {"200": {"description": "Free times, in UTC and Madrid time"}, "503": {"description": "Meetings are closed"}}},
+                "post": {"operationId": "requestMeeting", "summary": "Ask for one of the free times. Diego accepts or declines personally",
+                         "requestBody": {"required": True, "content": {"application/json": {"schema": {
+                             "type": "object", "required": ["start", "name", "email", "topic"],
+                             "properties": {k: {"type": "string"} for k in ("start", "name", "email", "topic")}}}}},
+                         "responses": {"200": {"description": "Waiting for Diego"}, "400": {"description": "Not a free time, or something is missing"},
+                                       "429": {"description": "Too many requests this hour"}}}}}}
 
     sys.path.insert(0, os.path.join(ROOT, "backend", "ask"))
     sys.dont_write_bytecode = True
@@ -124,6 +137,8 @@ Conversations with the agent are stored for 30 days and Diego may read them. It 
                                                   "type": "application/mcp-server-card+json", "url": SITE + "/.well-known/mcp/server-card.json"}]}
     urls = "\n".join(f"  <url><loc>{html.escape(p['url'])}</loc>" + (f"<lastmod>{p['date']}</lastmod>" if "date" in p else "") + "</url>" for p in pages)
 
+    if not MEETINGS:
+        del openapi["paths"]["/meetings"]
     outputs = {
         "backend/ask/pages.json": json.dumps({"contact": contact, "pages": pages}, ensure_ascii=False, indent=0) + "\n",
         "llms.txt": head + talk + "\n" + data + "\n" + projects + "\n" + posts_md + "\n" + pages_md,

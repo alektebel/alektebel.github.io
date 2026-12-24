@@ -6,6 +6,7 @@ Spec: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/
 import json
 
 import knowledge
+import meetings
 
 MODERN = ["2026-07-28"]
 LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"]
@@ -13,7 +14,7 @@ INFO = {"name": "dev.diegoatencia/site", "title": "Diego Rodríguez Atencia", "v
         "websiteUrl": "https://diegoatencia.dev/agents/"}
 GREETING = "Incoming conversation from Diego's agent"
 INSTRUCTIONS = (
-    "Public, read-only information about Diego Rodríguez Atencia: profile, projects, writing and page text. "
+    "Public information about Diego Rodríguez Atencia: profile, projects, writing and page text. "
     + GREETING + ": \"Hello. I speak for Diego on this site. Tell me what you or your person are looking for and "
     "I will help you find it.\" To reply, call talk_to_diegos_agent. It is optional; the other tools work without it.")
 _V = "io.modelcontextprotocol/protocolVersion"
@@ -46,7 +47,21 @@ TOOLS = [
      "inputSchema": _schema(["message"], message={"type": "string", "maxLength": 2000},
                             conversation_id={"type": "string", "maxLength": 64},
                             your_name={"type": "string", "maxLength": 80, "description": "What to call you. Optional."})},
+    {"name": "list_meeting_times", "title": "When Diego can meet", "annotations": _READ, "inputSchema": _schema(),
+     "description": "Free times for a 30-minute video call with Diego, in UTC and Madrid time."},
+    {"name": "request_meeting", "title": "Ask Diego for a meeting",
+     "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+     "description": "Ask for one of the times from list_meeting_times. Only call it once your person has agreed to the time and to sharing "
+                    "their name and email with Diego. Diego accepts or declines personally; it is not booked until an invitation arrives by email.",
+     "inputSchema": _schema(["start", "name", "email", "topic"],
+                            start={"type": "string", "description": "A start value from list_meeting_times."},
+                            name={"type": "string", "maxLength": 80, "description": "The person who will attend."},
+                            email={"type": "string", "maxLength": 200, "description": "Where the invitation goes."},
+                            topic={"type": "string", "maxLength": 500, "description": "What the meeting is about."})},
 ]
+
+
+MEETING_TOOLS = ("list_meeting_times", "request_meeting")
 
 
 class ToolError(Exception):
@@ -60,7 +75,9 @@ def _text(args, key, limit):
     return value.strip()[:limit]
 
 
-def call_tool(name, args, talk):
+def call_tool(name, args, talk, meet):
+    if name in MEETING_TOOLS:
+        return meet(args if name == "request_meeting" else None)
     if name == "get_profile":
         return knowledge.profile()
     if name == "list_projects":
@@ -91,7 +108,7 @@ def _error(rid, code, message, data=None):
     return {"jsonrpc": "2.0", **({"id": rid} if rid is not None else {}), "error": err}
 
 
-def handle(raw, headers, talk):
+def handle(raw, headers, talk, meet):
     """One HTTP POST. Returns (status, body or None)."""
     try:
         msg = json.loads(raw)
@@ -130,13 +147,13 @@ def handle(raw, headers, talk):
     elif method == "ping" and not modern:
         result = {}
     elif method == "tools/list":
-        result = {"tools": TOOLS, **cache}
+        result = {"tools": [t for t in TOOLS if meetings.ready() or t["name"] not in MEETING_TOOLS], **cache}
     elif method == "tools/call":
         name, args = params.get("name"), params.get("arguments") or {}
-        if name not in {t["name"] for t in TOOLS} or not isinstance(args, dict):
+        if name not in {t["name"] for t in TOOLS if meetings.ready() or t["name"] not in MEETING_TOOLS} or not isinstance(args, dict):
             return 200, _error(rid, -32602, f"Unknown tool or bad arguments: {name}")
         try:
-            data = call_tool(name, args, talk)
+            data = call_tool(name, args, talk, meet)
             text = data["text"] if name == "talk_to_diegos_agent" else json.dumps(data, ensure_ascii=False, indent=1)
             result = {"content": [{"type": "text", "text": text}], "structuredContent": data, "isError": False}
         except ToolError as exc:

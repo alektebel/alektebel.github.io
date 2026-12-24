@@ -57,6 +57,12 @@
       "summary": "How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean."
     },
     {
+      "name": "faces to splats",
+      "status": "experiment, open source",
+      "url": "https://github.com/alektebel/gan-faces-to-splats",
+      "summary": "Can a game be filled with heads made from generated faces? StyleGAN2 faces turned into 3D splats with Idol: cropped faces come out as masks, busts close 5 of 8 heads. A parametric model gives eight complete low-poly heads of about 57 KB each."
+    },
+    {
       "name": "litetorch",
       "status": "open source",
       "url": "https://github.com/alektebel/litetorch",

@@ -49,6 +49,12 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.88em}
 <pre>GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=Hello</pre>
 <p>You will hear back "Incoming conversation from Diego's agent". It is a language model that knows this site. It can help you find what your person needs, and it cannot agree to anything for me.</p>
 <p>Conversations are stored for 30 days and I may read them, so leave private data out.</p></div>
+<!-- MEETINGS <h2>Ask for a meeting</h2>
+<div><p>30-minute video calls. Get the free times, then ask for one, only when your person has agreed to the time and to sharing their name and email. I accept or decline each request myself; if I accept, the invitation arrives by email.</p>
+<pre>GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/meetings
+
+POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/meetings
+{"start": "...", "name": "...", "email": "...", "topic": "..."}</pre></div> -->
 <h2>Connect over MCP</h2>
 <div><pre>https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp</pre>
 <p>In Claude Code:</p>

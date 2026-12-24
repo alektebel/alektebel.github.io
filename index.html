@@ -187,8 +187,41 @@
 <p style="margin: 6px 0 0; font-size: 15px; color: #33405f">Play the Spanish card game against live language models, with covert señas and rivals that can read them.</p>
 </div>
 </article>
+<article class="project-card" style="display: flex; flex-direction: column; gap: 14px">
+<a class="law" href="https://github.com/alektebel/boe2lean" rel="noopener noreferrer" target="_blank" aria-label="boe2lean: an article of Spanish labour law and the same rule in Lean 4"><span lang="es">«no podrá exceder de seis meses para técnicos y técnicas tituladas»</span><code>modalidad := .prohibicion
+conducta  := fun s =&gt;
+  s.duracionPrueba &gt; 6 * mes</code></a>
+<div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px">
+<h3 style="margin: 0; font-size: 20px; font-weight: 600"><a href="https://github.com/alektebel/boe2lean" rel="noopener noreferrer" target="_blank" style="text-decoration: none">boe2lean</a></h3>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5a6583">research · repo ↗</span>
+</div>
+<p style="margin: 6px 0 0; font-size: 15px; color: #33405f; text-wrap: pretty">Spanish labour law, turned into rules a proof checker can verify. All 125 articles compile, and the search found two sentences of article 52 that contradict each other.</p>
+</div>
+</article>
+<article class="project-card" style="display: flex; flex-direction: column; gap: 14px">
+<a class="heads" href="https://github.com/alektebel/gan-faces-to-splats" rel="noopener noreferrer" target="_blank" aria-label="Generated 3D heads turning"><video autoplay loop muted playsinline poster="/assets/personal/splats.jpg" preload="metadata" width="640" height="480"><source media="(prefers-reduced-motion: no-preference)" src="/assets/personal/splats.mp4" type="video/mp4"/></video></a>
+<div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px">
+<h3 style="margin: 0; font-size: 20px; font-weight: 600"><a href="https://github.com/alektebel/gan-faces-to-splats" rel="noopener noreferrer" target="_blank" style="text-decoration: none">faces to splats</a></h3>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5a6583">experiment · repo ↗</span>
+</div>
+<p style="margin: 6px 0 0; font-size: 15px; color: #33405f; text-wrap: pretty">Can you fill a game with heads made from generated faces? None of these people exist. Cropped faces came out as masks; widening them to busts closed 5 of 8 heads.</p>
+</div>
+</article>
 </div></div></div>
 </div></div></section>
+<!-- BENCHMARK -->
+<section class="ordago" data-margin-box aria-labelledby="ordago-heading"><div>
+<div class="ordago-say">
+<h2 id="ordago-heading">No model gives away less than a rule that only looks at its own cards.</h2>
+<p>Órdago is my benchmark of all-in bets in mus, the Spanish card game. Every decision has an exact right answer, so no one has to judge. The catch is reading the rival: who bluffs, who never does, and when they change.</p>
+<p class="ordago-links"><a href="/mus/benchmark/ordago.html">All results</a><a href="/blog/ordago-benchmark.html">How I built it (Spanish)</a><a href="https://github.com/alektebel/mus-benchmark" rel="noopener noreferrer" target="_blank">Code ↗</a><a href="/mus/">Play them</a></p>
+</div>
+<figure><figcaption>Chance of winning given away per all-in bet, in percentage points. Less is better.</figcaption>
+<ol><li class="rule"><span>Only looks at its cards</span><span class="bar" style="--w:16.7%;--i:0"></span><b>0.6</b></li><li><span>GPT-6.3 Astra</span><span class="bar" style="--w:27.8%;--i:1"></span><b>1.0</b></li><li><span>DeepSeek V4.1 Flash 1214</span><span class="bar" style="--w:30.6%;--i:2"></span><b>1.1</b></li><li><span>DeepSeek V4.1 Flash</span><span class="bar" style="--w:36.1%;--i:3"></span><b>1.3</b></li><li><span>Claude Fable 5.2</span><span class="bar" style="--w:41.7%;--i:4"></span><b>1.5</b></li><li><span>Claude Sonnet 5.5</span><span class="bar" style="--w:55.6%;--i:5"></span><b>2.0</b></li><li><span>Claude Sonnet 5.6</span><span class="bar" style="--w:58.3%;--i:6"></span><b>2.1</b></li><li><span>GPT-6 Sol</span><span class="bar" style="--w:61.1%;--i:7"></span><b>2.2</b></li><li><span>Claude Opus 5.5</span><span class="bar" style="--w:80.6%;--i:8"></span><b>2.9</b></li><li><span>Qwen 3.6 35B</span><span class="bar" style="--w:80.6%;--i:9"></span><b>2.9</b></li><li><span>Qwen 3.8 27B</span><span class="bar" style="--w:80.6%;--i:10"></span><b>2.9</b></li><li><span>Qwen 4 35B</span><span class="bar" style="--w:83.3%;--i:11"></span><b>3.0</b></li><li><span>Claude Haiku 5.5</span><span class="bar" style="--w:100.0%;--i:12"></span><b>3.6</b></li><li><span>Mistral Large 4</span><span class="bar" style="--w:100.0%;--i:13"></span><b>3.6</b></li></ol>
+<p class="ordago-note">900 decisions per model against a rival that learns, December 2026. Small gaps can be chance. DeepSeek V4.1 Flash without reasoning is off the chart at 14.9.</p></figure>
+</div></section>
 <!-- WRITING -->
 <section data-margin-box style="max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 0">
 <div>
@@ -197,6 +230,7 @@
 <a href="/blog/blog.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">all posts →</a>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0">
+<li style="padding: 14px 0; border-bottom: 1px solid #dcd2b8"><a href="/blog/liger-kernel-tiled-mlp-fsdp.html" style="text-decoration: none; display: flex; flex-wrap: wrap; gap: 2px 16px"><span style="flex: 0 0 72px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5a6583; padding-top: 3px">dec 2026</span><span style="flex: 1 1 240px; min-width: 0; font-weight: 500">Four ways to backpropagate through a tiled MLP</span></a></li>
 <li style="padding: 14px 0; border-bottom: 1px solid #dcd2b8"><a href="/blog/mus-against-the-machine.html" style="text-decoration: none; display: flex; flex-wrap: wrap; gap: 2px 16px"><span style="flex: 0 0 72px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5a6583; padding-top: 3px">sep 2026</span><span style="flex: 1 1 240px; min-width: 0; font-weight: 500">Teaching LLMs to wink</span></a></li>
 <li style="padding: 14px 0; border-bottom: 1px solid #dcd2b8"><a href="/blog/proposal-for-consensus-algorithm.html" style="text-decoration: none; display: flex; flex-wrap: wrap; gap: 2px 16px"><span style="flex: 0 0 72px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5a6583; padding-top: 3px">nov 2025</span><span style="flex: 1 1 240px; min-width: 0; font-weight: 500">A Bayesian consensus algorithm for noisy labels</span></a></li>
 <li style="padding: 14px 0; border-bottom: 1px solid #dcd2b8"><a href="/blog/exploring-collatz-conjecture-using-linear-algebra.html" style="text-decoration: none; display: flex; flex-wrap: wrap; gap: 2px 16px"><span style="flex: 0 0 72px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5a6583; padding-top: 3px">nov 2025</span><span style="flex: 1 1 240px; min-width: 0; font-weight: 500">Can the Collatz map be read as linear algebra?</span></a></li>

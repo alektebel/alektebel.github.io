@@ -1,6 +1,17 @@
 {
   "posts": [
     {
+      "title": "Four ways to backpropagate through a tiled MLP",
+      "url": "https://diegoatencia.dev/blog/liger-kernel-tiled-mlp-fsdp.html",
+      "date": "2026-12-24",
+      "tags": [
+        "PyTorch",
+        "distributed training",
+        "open source"
+      ],
+      "excerpt": "Tiling an MLP saves memory until you wrap it in FSDP, and then it crashes on the second tile. What I tried in Liger-Kernel, how I dropped the right idea, and how a collaborator brought it back."
+    },
+    {
       "title": "Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo",
       "url": "https://diegoatencia.dev/blog/ordago-benchmark.html",
       "date": "2026-12-15",

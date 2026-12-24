@@ -48,6 +48,57 @@ def hit(who, limit):
     return int(out["Attributes"]["n"]) <= limit
 
 
+def slots(starts):
+    """The meeting requests holding any of these times. Expired ones do not count, even before DynamoDB removes them."""
+    now, found = time.time(), {}
+    if not TABLE:
+        items = [_local.get("slot#" + s) for s in starts]
+    else:
+        items = []
+        for i in range(0, len(starts), 100):
+            out = _db().meta.client.batch_get_item(RequestItems={TABLE: {"Keys": [{"id": "slot#" + s} for s in starts[i:i + 100]], "ConsistentRead": True}})
+            if out.get("UnprocessedKeys"):
+                raise RuntimeError("could not read every held time")
+            items += out["Responses"][TABLE]
+    for item in items:
+        if item and int(item["ttl"]) > now:
+            found[item["id"][5:]] = json.loads(item["data"])
+    return found
+
+
+def _slot(start, data, until):
+    return {"id": "slot#" + start, "data": json.dumps(data, ensure_ascii=False), "ttl": until}
+
+
+def hold(start, data, until):
+    """Take a time for a request. False if somebody holds it already."""
+    if not TABLE:
+        if slots([start]):
+            return False
+        _local["slot#" + start] = _slot(start, data, until)
+        return True
+    db = _db()
+    try:
+        db.put_item(Item=_slot(start, data, until), ConditionExpression="attribute_not_exists(id) OR #t < :now",
+                    ExpressionAttributeNames={"#t": "ttl"}, ExpressionAttributeValues={":now": int(time.time())})
+    except db.meta.client.exceptions.ConditionalCheckFailedException:
+        return False
+    return True
+
+
+def settle(start, data, until):
+    item = _slot(start, data, until)
+    if TABLE:
+        _db().put_item(Item=item)
+    else:
+        _local[item["id"]] = item
+
+
+def release(start):
+    """Free the time and forget who asked."""
+    settle(start, {}, int(time.time()) - 5)
+
+
 def get_status(name):
     if not TABLE:
         return _local.get("status#" + name)

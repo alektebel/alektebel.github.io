@@ -45,7 +45,7 @@
     "domain": "Credit risk (LGD, PD), regulatory reporting, stress testing"
   },
   "open_source": [
-    "Liger-Kernel (LinkedIn), PR #1128, in review: fixes gradient corruption in TiledMLP under FSDP.",
+    "Liger-Kernel (LinkedIn), PR #1128, in review: makes TiledMLP work with FSDP. Diego found and proposed the fix (one autograd.grad per tile) and wrote the FSDP tests; a collaborator, Alireza Akbary, wrote the final implementation.",
     "TorchRL (PyTorch), discussion #3538: MC-PILCO design proposal with a NumPy reference implementation."
   ],
   "away_from_desk": "Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de Europa, chess, mus, and science fiction. Reading Children of Ruin by Adrian Tchaikovsky.",
@@ -65,6 +65,7 @@
     {"name": "unibox", "status": "open source", "url": "https://github.com/alektebel/unibox", "summary": "A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen."},
     {"name": "regllm", "status": "open source", "url": "https://github.com/alektebel/regllm", "summary": "Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS."},
     {"name": "boe2lean", "status": "open source", "url": "https://github.com/alektebel/boe2lean", "summary": "How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean."},
+    {"name": "faces to splats", "status": "experiment, open source", "url": "https://github.com/alektebel/gan-faces-to-splats", "summary": "Can a game be filled with heads made from generated faces? StyleGAN2 faces turned into 3D splats with Idol: cropped faces come out as masks, busts close 5 of 8 heads. A parametric model gives eight complete low-poly heads of about 57 KB each."},
     {"name": "litetorch", "status": "open source", "url": "https://github.com/alektebel/litetorch", "summary": "PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C."},
     {"name": "48h agent hackathon", "status": "7th of 18 teams, 2026", "url": "https://diegoatencia.dev/cv.html", "summary": "Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time."}
   ],

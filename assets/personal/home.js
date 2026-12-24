@@ -20,6 +20,13 @@
   clips.forEach(clip => seen.observe(clip));
   stop?.addEventListener('click', () => clips.forEach(clip => { seen.unobserve(clip); seen.observe(clip); }));
 
+  const bars = document.querySelector('.ordago ol');
+  if (bars) new IntersectionObserver((entries, observer) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    bars.classList.add('seen');
+  }, { threshold: .3 }).observe(bars);
+
   const band = document.querySelector('.live');
   if (!band) return;
   const make = (tag, className, text) => {

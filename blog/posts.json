@@ -1,6 +1,18 @@
 {
   "posts": [
     {
+      "slug": "liger-kernel-tiled-mlp-fsdp",
+      "title": "Four ways to backpropagate through a tiled MLP",
+      "date": "2026-12-24",
+      "dateLabel": "dec 2026",
+      "tags": [
+        "PyTorch",
+        "distributed training",
+        "open source"
+      ],
+      "excerpt": "Tiling an MLP saves memory until you wrap it in FSDP, and then it crashes on the second tile. What I tried in Liger-Kernel, how I dropped the right idea, and how a collaborator brought it back."
+    },
+    {
       "slug": "ordago-benchmark",
       "title": "Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo",
       "date": "2026-12-15",

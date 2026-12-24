@@ -35,11 +35,13 @@ Conversations with the agent are stored for 30 days and Diego may read them. It 
 - [unibox](https://github.com/alektebel/unibox) (open source): A calm Android launcher that gathers screen, sleep and pickup metrics, and folds apps, habits and the next step into one home screen.
 - [regllm](https://github.com/alektebel/regllm) (open source): Regulatory validation agent for Spanish banking: rule engine, hybrid RAG over EBA documents and a knowledge graph, QLoRA-tuned Qwen3 4B, LangGraph on AWS.
 - [boe2lean](https://github.com/alektebel/boe2lean) (open source): How much of Spanish legislation survives formalization in Lean 4: from the BOE to legal atoms to machine-checked Lean.
+- [faces to splats](https://github.com/alektebel/gan-faces-to-splats) (experiment, open source): Can a game be filled with heads made from generated faces? StyleGAN2 faces turned into 3D splats with Idol: cropped faces come out as masks, busts close 5 of 8 heads. A parametric model gives eight complete low-poly heads of about 57 KB each.
 - [litetorch](https://github.com/alektebel/litetorch) (open source): PyTorch reimplemented small enough to read, with reinforcement learning algorithms. A companion project is a neural network with backprop in plain C.
 - [48h agent hackathon](https://diegoatencia.dev/cv.html) (7th of 18 teams, 2026): Nova Talent and Causa Prima. A buy/sell negotiation agent in LangGraph with an LLM-as-a-Judge sentinel watching the system in real time.
 
 ## Writing
 
+- [Four ways to backpropagate through a tiled MLP](https://diegoatencia.dev/blog/liger-kernel-tiled-mlp-fsdp.html) (2026-12-24): Tiling an MLP saves memory until you wrap it in FSDP, and then it crashes on the second tile. What I tried in Liger-Kernel, how I dropped the right idea, and how a collaborator brought it back.
 - [Poniendo a las IAs a jugar al mus: lo que falló, lo que cambié y lo que estoy viendo](https://diegoatencia.dev/blog/ordago-benchmark.html) (2026-12-15): Empecé enfrentando modelos al mus con un Elo y acabé en un benchmark de órdagos con respuesta exacta. Los fallos por el camino, por qué lo hice así, y los primeros resultados.
 - [How to reconcile transparency with Article 17 of the GDPR](https://diegoatencia.dev/blog/transparency-gdpr-art-17.html) (2026-11-09): Retention laws force banks to keep the records behind their decisions; Article 17 gives clients the right to erasure. Envelope encryption and crypto-shredding reconcile the two.
 - [Teaching LLMs to wink](https://diegoatencia.dev/blog/mus-against-the-machine.html) (2026-09-14): Two AI teams play mus — partners speak only through facial gestures. Updated December 2026 with the benchmark: 15 players, 5,700 decisions, and why the strong models are the ones that fold.

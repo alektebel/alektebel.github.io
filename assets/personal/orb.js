@@ -19,6 +19,12 @@
         `The short version: Diego owns, end to end, the data pipeline behind a large bank's loan-loss provisions, at PwC since 2023. Outside work it is agents, benchmarks and reinforcement learning.\n\nCV: ${site('/cv.html')}\nWrite to Diego: ${CONTACT}\n\nWhat is the role about? I can tell you which part of the work fits it.`,
         `En corto: Diego lleva de principio a fin los datos que hay detrás de las provisiones de un gran banco, en PwC desde 2023. Fuera del trabajo: agentes, benchmarks y aprendizaje por refuerzo.\n\nCV: ${site('/cv.html')}\nEscríbele: ${CONTACT}\n\n¿De qué va el puesto? Te digo qué parte de su trabajo encaja.`),
     },
+    meet: {
+      ask: t('I want to meet Diego', 'Quiero hablar con Diego'),
+      say: t(
+        `Pick a free time here, for a 30-minute video call: ${site('/meet/')}\n\nDiego confirms each one personally.`,
+        `Elige aquí una hora libre para una videollamada de 30 minutos: ${site('/meet/')}\n\nDiego confirma cada una personalmente.`),
+    },
     found: {
       ask: t('Does AI recommend my company?', '¿La IA recomienda mi empresa?'),
       say: t(
@@ -48,15 +54,17 @@
     const source = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
     const came = (...names) => names.some(n => from === n || from.endsWith('.' + n) || source.includes(n.split('.')[0]));
     const link = t('Guessed from the link you came by. It stays in your browser.', 'Deducido del enlace por el que has llegado. No sale de tu navegador.');
-    if (came('linkedin.com', 'lnkd.in')) return { line: t('Here from LinkedIn? If you are hiring, I can give you the short version.', '¿Vienes de LinkedIn? Si buscas contratar, te lo cuento en corto.'), order: ['hire', 'found', 'code', 'play'], why: link };
-    if (came('github.com')) return { line: t('Coming from the code? Ask me how any of it works.', '¿Vienes del código? Pregúntame cómo funciona.'), order: ['code', 'play', 'hire', 'found'], why: link };
-    if (came('chatgpt.com', 'claude.ai', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com')) return { line: t('An AI assistant sent you here? I can check what it told you about Diego.', '¿Te ha mandado aquí una IA? Puedo comprobar lo que te ha dicho de Diego.'), order: ['found', 'hire', 'play', 'code'], why: link };
-    if (came('news.ycombinator.com', 'reddit.com', 'x.com', 't.co', 'twitter.com')) return { line: t('Short on time? Start with the fun part.', '¿Con prisa? Empieza por lo divertido.'), order: ['play', 'code', 'found', 'hire'], why: link };
-    if (location.pathname.startsWith('/cv')) return { line: t('Reading the CV? Tell me the role and I will find the part that fits.', '¿Leyendo el CV? Dime el puesto y busco la parte que encaja.'), order: ['hire', 'code', 'found', 'play'], why: '' };
-    if (recall('orb-seen')) return { line: t('Good to see you again. What are you looking for this time?', 'Me alegro de verte otra vez. ¿Qué buscas hoy?'), order: ['play', 'code', 'hire', 'found'], why: t('This browser remembers that you were here before. Nothing else.', 'Este navegador recuerda que ya habías venido. Nada más.') };
-    return { line: t('What are you looking for? I know my way around here.', '¿Qué buscas? Me conozco bien este sitio.'), order: ['hire', 'found', 'play', 'code'], why: '' };
+    if (came('linkedin.com', 'lnkd.in')) return { line: t('Here from LinkedIn? If you are hiring, I can give you the short version.', '¿Vienes de LinkedIn? Si buscas contratar, te lo cuento en corto.'), order: ['hire', 'meet', 'found', 'code', 'play'], why: link };
+    if (came('github.com')) return { line: t('Coming from the code? Ask me how any of it works.', '¿Vienes del código? Pregúntame cómo funciona.'), order: ['code', 'play', 'hire', 'meet', 'found'], why: link };
+    if (came('chatgpt.com', 'claude.ai', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com')) return { line: t('An AI assistant sent you here? I can check what it told you about Diego.', '¿Te ha mandado aquí una IA? Puedo comprobar lo que te ha dicho de Diego.'), order: ['found', 'hire', 'meet', 'play', 'code'], why: link };
+    if (came('news.ycombinator.com', 'reddit.com', 'x.com', 't.co', 'twitter.com')) return { line: t('Short on time? Start with the fun part.', '¿Con prisa? Empieza por lo divertido.'), order: ['play', 'code', 'found', 'hire', 'meet'], why: link };
+    if (location.pathname.startsWith('/cv')) return { line: t('Reading the CV? Tell me the role and I will find the part that fits.', '¿Leyendo el CV? Dime el puesto y busco la parte que encaja.'), order: ['hire', 'meet', 'code', 'found', 'play'], why: '' };
+    if (recall('orb-seen')) return { line: t('Good to see you again. What are you looking for this time?', 'Me alegro de verte otra vez. ¿Qué buscas hoy?'), order: ['play', 'code', 'hire', 'meet', 'found'], why: t('This browser remembers that you were here before. Nothing else.', 'Este navegador recuerda que ya habías venido. Nada más.') };
+    return { line: t('What are you looking for? I know my way around here.', '¿Qué buscas? Me conozco bien este sitio.'), order: ['hire', 'meet', 'found', 'play', 'code'], why: '' };
   };
+  const MEET = false;   // true once Google is connected
   const now = context();
+  if (!MEET) now.order = now.order.filter(key => key !== 'meet');
   keep('orb-seen', '1');
 
   /* ---- The sphere ---- */

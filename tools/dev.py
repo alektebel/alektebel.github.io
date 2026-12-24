@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, "backend", "ask"))
 import app  # noqa: E402
 
-ROUTES = {"/ask", "/talk", "/mcp", "/health", "/status"}
+ROUTES = {"/ask", "/talk", "/mcp", "/health", "/status", "/meetings", "/meetings/review"}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

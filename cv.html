@@ -101,7 +101,7 @@
 <section style="display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 40px 0; border-bottom: 1px solid #dcd2b8">
 <h2 style="flex: 0 0 200px; margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500; color: #5a6583; text-transform: uppercase; letter-spacing: 0.06em">Open source</h2>
 <ul style="flex: 1 1 520px; min-width: 0; margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #33405f">
-<li><strong style="color: #13224a; font-weight: 600">Liger-Kernel</strong> (LinkedIn) · PR #1128, in review — fixed gradient corruption in TiledMLP under FSDP. Per-tile <code style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">backward()</code> fired FSDP's reshard hooks mid-loop, so I added a hook-based FP32 gradient accumulator (adapted from Axolotl); regression-tested against LlamaMLP at world sizes 2/4/8.</li>
+<li><strong style="color: #13224a; font-weight: 600">Liger-Kernel</strong> (LinkedIn) · PR #1128, in review — makes TiledMLP work with FSDP. Reproduced the crash on 2 GPUs, proposed the fix now in the PR (one <code style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">autograd.grad()</code> per tile, so FSDP never frees the weights mid-loop) and wrote the FSDP tests; final implementation by a collaborator.</li>
 <li><strong style="color: #13224a; font-weight: 600">TorchRL</strong> (PyTorch) · discussion #3538 — MC-PILCO design proposal: moment-matching trajectory propagation, a hand-derived marginal-likelihood gradient, and a NumPy reference implementation.</li>
 </ul>
 </section>
