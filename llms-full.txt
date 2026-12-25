@@ -974,9 +974,7 @@ This work opens up several avenues for future research, including the applicatio
 to more complex real-world problems and the exploration of hybrid approaches combining RL with other
 machine learning paradigms.
 📥 Download Resources
-Access the full thesis document and demonstration video showcasing the trained SAC agent
-after 700 training episodes.
-📄 Download Thesis (PDF)
+A demonstration video of the trained SAC agent after 700 training episodes.
 🎬 Download Demo Video (MP4)
 ← all posts
 © 2026 Diego Rodríguez Atencia

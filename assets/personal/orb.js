@@ -1,13 +1,13 @@
 'use strict';
 /* The floating sphere: Diego's agent, in a corner of the page.
-   It guesses an opening line from what the browser already says (the link you came by, your language,
+   It guesses an opening line from what the browser already says (the link you came by,
    whether you were here before). The guess is made here and stays here: it is never sent anywhere.
    Suggested questions are answered from this file, at once; only typed questions reach the model. */
 (() => {
   const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com';
   const CONTACT = document.querySelector('a[href^="mailto:"]')?.getAttribute('href').slice(7) || '';
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const es = (navigator.language || '').toLowerCase().startsWith('es');
+  const es = document.documentElement.lang === 'es';   // it speaks the language of the page
   const t = (en, spanish) => (es ? spanish : en);
   const site = path => new URL(path, 'https://diegoatencia.dev').href;
 
@@ -382,6 +382,8 @@ void main(){
     hello.append(make('p', '', now.line), x, chips(now.order.slice(0, 2), pick));
     document.body.append(hello);
   };
+  // On a small screen the message would cover the page; the sphere is enough.
+  if (matchMedia('(max-width:700px)').matches) return;
   if (seek) {
     new IntersectionObserver(([e], observer) => {
       if (e.isIntersecting || e.boundingClientRect.top > 0) return;

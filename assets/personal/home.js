@@ -9,11 +9,11 @@
     stop.setAttribute('aria-label', paused ? 'Start the moving pictures' : 'Stop the moving pictures');
   });
 
-  /* Clips in the rows play only while they are on screen. */
+  /* Clips load and play only while they are on screen. The stop button is for the drifting rows. */
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const clips = [...document.querySelectorAll('.reel video')];
+  const clips = [...document.querySelectorAll('video[data-src]')];
   const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-    if (!isIntersecting || calm.matches || reel.classList.contains('paused')) return target.pause();
+    if (!isIntersecting || calm.matches || target.closest('.reel.paused')) return target.pause();
     if (!target.src) target.src = target.dataset.src;
     target.play().catch(() => {});
   }));

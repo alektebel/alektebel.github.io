@@ -32,14 +32,6 @@ for (const form of document.querySelectorAll('.ask-form')) {
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-document.querySelectorAll('.barrapp-visual video').forEach(video => {
-  const sync = () => {
-    if (reducedMotion.matches) video.pause();
-    else video.play().catch(() => {});
-  };
-  reducedMotion.addEventListener('change', sync);
-  sync();
-});
 
 // The project row: it moves along as the page scrolls past it, without pinning the page. Arrows and swipes work too.
 const projectWindow = document.querySelector('.project-window');
