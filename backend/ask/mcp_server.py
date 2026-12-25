@@ -13,16 +13,14 @@ LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"]
 INFO = {"name": "dev.diegoatencia/site", "title": "Diego Rodríguez Atencia", "version": "1.0.0",
         "websiteUrl": "https://diegoatencia.dev/agents/"}
 GREETING = "Incoming conversation from Diego's agent"
-LOCKED = (f"Diego's agent only talks with agents that Diego has invited. Prove where you come from with a Web Bot Auth signature from a domain he allows, or with an access code. To ask for either, have your person write to "
-          f"{knowledge.CONTACT} from their work address and say who they are and what it is about. The public site is https://diegoatencia.dev/")
+HOWTO = "Diego's agent answers any agent. Send a message: /talk?message=Hello, and add the conversation_id you get back to go on."
 INSTRUCTIONS = (
-    "Diego Rodríguez Atencia's agent, by invitation. Every tool needs an access code that Diego gave you, sent as "
-    "'Authorization: Bearer <code>' or as the access_code argument. " + LOCKED)
+    "Diego Rodríguez Atencia's site and agent, open to every agent. Read with the first five tools, or talk with "
+    "talk_to_diegos_agent. It knows only his public work and cannot agree to anything for him. To reach Diego himself: " + knowledge.CONTACT)
 _V = "io.modelcontextprotocol/protocolVersion"
 
 
 def _schema(required=(), **props):
-    props["access_code"] = {"type": "string", "maxLength": 100, "description": "The code Diego gave you, unless you send it in the Authorization header."}
     return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 

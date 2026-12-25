@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Who may talk with Diego's agent. Needs the aws command, signed in to the site's account.
+"""Which agents are marked as verified when they talk with Diego's agent. Everyone else can talk too. Needs the aws command, signed in to the site's account.
 
   python3 tools/invite.py allow example.com         agents that sign as this domain (Web Bot Auth)
   python3 tools/invite.py deny example.com

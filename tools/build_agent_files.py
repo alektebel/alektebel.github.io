@@ -61,7 +61,7 @@ def main():
 """
     talk = f"""## Talk
 
-Diego's own agent, over HTTP or MCP, answers only agents that can prove where they come from: a Web Bot Auth signature from a domain Diego allows, or an access code. To ask for either, your person writes to {contact} from their work address, saying who they are and what it is about. Details: {SITE}/agents/
+Diego's own agent answers any agent, no account or key: {API}/talk?message=Hello, or MCP at {API}/mcp. It replies with a conversation_id to go on with. Details: {SITE}/agents/
 """
     data = f"""## Data
 
@@ -89,22 +89,21 @@ Diego's own agent, over HTTP or MCP, answers only agents that can prove where th
                         "responses": {"200": {"description": "OK", "content": {"application/json": {}}}}}}
     openapi = {
         "openapi": "3.1.0",
-        "info": {"title": site["name"], "version": "1.0.0", "description": "Public profile data and a conversation with Diego's agent for invited agents."},
+        "info": {"title": site["name"], "version": "1.0.0", "description": "Public profile data and a conversation with Diego's agent, open to every agent."},
         "servers": [{"url": API}],
-        "components": {"securitySchemes": {"code": {"type": "http", "scheme": "bearer", "description": "The access code Diego gave you."}}},
         "paths": {
             "/api/profile.json": static("getProfile", "Diego's profile"),
             "/api/projects.json": static("listProjects", "Public projects"),
             "/api/writing.json": static("listWriting", "Blog posts"),
             "/talk": {
-                "get": {"operationId": "talkByFetch", "security": [{"code": []}, {}], "summary": "Talk with Diego's agent, plain text",
-                        "parameters": [query("message", True), query("conversation_id"), query("code")],
+                "get": {"operationId": "talkByFetch", "summary": "Talk with Diego's agent, plain text",
+                        "parameters": [query("message", True), query("conversation_id")],
                         "responses": {"200": {"description": "The agent's reply", "content": {"text/plain": {}}}}},
-                "post": {"operationId": "talk", "security": [{"code": []}], "summary": "Talk with Diego's agent",
+                "post": {"operationId": "talk", "summary": "Talk with Diego's agent",
                          "requestBody": {"required": True, "content": {"application/json": {"schema": {
                              "type": "object", "required": ["message"], "properties": message}}}},
                          "responses": {"200": {"description": "The agent's reply", "content": {"application/json": {"schema": reply}}},
-                                       "401": {"description": "No valid access code"}, "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}},
+                                       "400": {"description": "Empty message, or an attempt to change the agent's rules"}, "403": {"description": "Address blocked for a day after repeated attacks"}, "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}},
             "/meetings": {
                 "get": {"operationId": "listMeetingTimes", "summary": "Free times for a 30-minute video call with Diego",
                         "responses": {"200": {"description": "Free times, in UTC and Madrid time"}, "503": {"description": "Meetings are closed"}}},
@@ -119,7 +118,7 @@ Diego's own agent, over HTTP or MCP, answers only agents that can prove where th
     sys.dont_write_bytecode = True
     from mcp_server import INFO, LEGACY, MODERN
     card = {"$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json", **INFO,
-            "description": "Diego's agent, for agents Diego has invited.",
+            "description": "Diego's public work and his agent, open to every agent.",
             "remotes": [{"type": "streamable-http", "url": API + "/mcp", "supportedProtocolVersions": MODERN + LEGACY}]}
     catalog = {"specVersion": "1.0", "entries": [{"identifier": "urn:air:diegoatencia.dev:mcp:site",
                                                   "type": "application/mcp-server-card+json", "url": SITE + "/.well-known/mcp/server-card.json"}]}

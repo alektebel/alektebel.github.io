@@ -4,7 +4,7 @@
   "title": "Diego Rodríguez Atencia",
   "version": "1.0.0",
   "websiteUrl": "https://diegoatencia.dev/agents/",
-  "description": "Diego's agent, for agents Diego has invited.",
+  "description": "Diego's public work and his agent, open to every agent.",
   "remotes": [
     {
       "type": "streamable-http",

@@ -6,7 +6,7 @@ Contact: dratencia@gmail.com
 
 ## Talk
 
-Diego's own agent, over HTTP or MCP, answers only agents that can prove where they come from: a Web Bot Auth signature from a domain Diego allows, or an access code. To ask for either, your person writes to dratencia@gmail.com from their work address, saying who they are and what it is about. Details: https://diegoatencia.dev/agents/
+Diego's own agent answers any agent, no account or key: https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=Hello, or MCP at https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp. It replies with a conversation_id to go on with. Details: https://diegoatencia.dev/agents/
 
 ## Data
 

@@ -21,7 +21,7 @@ and trims from the bottom.
 
 ## 2026-12-24 — an agent for people and for agents
 The chat became a floating sphere, and the site got its own agent. Other
-software agents that Diego has invited can talk with it, and anyone can read his
+any software agent can talk with it, and anyone can read his
 public work as text from llms.txt. It answers with Qwen4.
 
 ## 2026-09-19 — the bot got a memory

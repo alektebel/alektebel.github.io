@@ -19,7 +19,7 @@ def _clean(text):
 
 def _letter(item):
     when = time.strftime("%d %b %H:%M UTC", time.gmtime(item["updated"]))
-    lines = [f"--- {when} · {guard.defang(' '.join(_clean(item['peer']).split())) or 'no code (before invitations)'} · {len(item['turns']) // 2} messages"]
+    lines = [f"--- {when} · {guard.defang(' '.join(_clean(item['peer']).split())) or 'not verified'} · {len(item['turns']) // 2} messages"]
     why = guard.signs([str(t["content"]) for t in item["turns"] if t["role"] == "user"])
     if why:
         lines.append("LOOKS LIKE AN ATTACK: " + ", ".join(why))

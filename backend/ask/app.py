@@ -4,8 +4,8 @@
   GET  /talk  ?message=&conversation_id=&code=               agent to agent, plain text, for agents that can only fetch
   POST /talk  {"message", "conversation_id"?}                the same, JSON
   POST /mcp                                                  MCP, see mcp_server.py
-  /talk and every MCP tool need proof of who is calling: a Web Bot Auth signature from a domain Diego allows
-  (botauth.py), or an access code he gave out (Authorization: Bearer <code>, or code=). Both: tools/invite.py
+  /talk and MCP are open to every agent. A Web Bot Auth signature from a domain Diego knows (botauth.py) or an access
+  code he gave out (Authorization: Bearer <code>, or code=) only marks the conversation as verified. Both: tools/invite.py
   GET/POST /meetings                                         free times and meeting requests, see meetings.py
   POST /cv    {"token"}                                      the CV as a PDF, after a captcha, see resume.py
   GET  /health                                               no model call
@@ -59,23 +59,18 @@ def _limit(event):
 
 
 def guest(event, code=""):
-    """Who is calling, proved by signature or access code. Without proof nothing is told and no model runs."""
+    """Who is calling. Everyone is welcome; a signature or an access code only adds a name that code has checked."""
+    _limit(event)
     headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
     if headers.get("signature-input"):
-        _limit(event)
         try:
             return botauth.verify(_signed(event, headers), store.welcome, store.once) + " (signed)"
         except botauth.Bad as exc:
-            raise Refused(401, f"Signature not accepted: {exc}. " + mcp_server.LOCKED) from exc
+            print("signature not used:", exc)
     given = headers.get("authorization", "")
     code = given[7:].strip() if given.lower().startswith("bearer ") else str(code or "").strip()
-    if not code:
-        raise Refused(401, mcp_server.LOCKED)
-    _limit(event)
-    who = store.guest(code[:100])
-    if not who:
-        raise Refused(401, "That access code is wrong, expired or revoked. " + mcp_server.LOCKED)
-    return who + " (code)"
+    who = store.guest(code[:100]) if code else ""
+    return who + " (code)" if who else "not verified"
 
 
 def _signed(event, headers):
@@ -196,7 +191,7 @@ def _route(event, method, path, raw, headers):
         q = event.get("queryStringParameters") or {}
         message = (q.get("message") or "").strip()[:2000]
         if not message:
-            return _respond(200, mcp_server.LOCKED, headers, "text/plain")
+            return _respond(200, mcp_server.HOWTO, headers, "text/plain")
         name = guest(event, q.get("code"))
         _screen(event, message)
         out = talk(message, (q.get("conversation_id") or "")[:64], name)
@@ -258,8 +253,6 @@ def lambda_handler(event, context):
     plain = method == "GET" and path == "/talk"
 
     def failed(status, message):
-        if status == 401:
-            headers.update({"WWW-Authenticate": "Bearer", "Accept-Signature": botauth.ACCEPT})
         return _respond(status, message if plain else {"error": message}, headers, "text/plain" if plain else "application/json")
     try:
         raw = event.get("body") or ""

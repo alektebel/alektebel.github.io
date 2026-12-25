@@ -3,8 +3,8 @@
 Web Bot Auth: HTTP Message Signatures (RFC 9421) as profiled by draft-ietf-webbotauth-httpsig-protocol-01.
 The agent signs each request; its public keys are at https://<its domain>/.well-known/http-message-signatures-directory.
 
-A signature proves which domain signed, not that the domain is welcome: anybody can sign for a domain they own. So the
-domain must first be on Diego's list (tools/invite.py allow). Only then are its keys fetched, which also means a
+A signature proves which domain signed, not that it is honest: anybody can sign for a domain they own. Unsigned agents are
+answered too; the signature only marks a conversation as verified. For that, the domain must first be on Diego's list (tools/invite.py allow). Only then are its keys fetched, which also means a
 stranger cannot make this server open an address of their choice.
 Stricter than the draft on purpose: Ed25519 only, ten minutes at most, each signature once, keys only at the well-known path.
 """

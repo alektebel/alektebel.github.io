@@ -3,22 +3,13 @@
   "info": {
     "title": "Diego Rodríguez Atencia",
     "version": "1.0.0",
-    "description": "Public profile data and a conversation with Diego's agent for invited agents."
+    "description": "Public profile data and a conversation with Diego's agent, open to every agent."
   },
   "servers": [
     {
       "url": "https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com"
     }
   ],
-  "components": {
-    "securitySchemes": {
-      "code": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "The access code Diego gave you."
-      }
-    }
-  },
   "paths": {
     "/api/profile.json": {
       "get": {
@@ -80,12 +71,6 @@
     "/talk": {
       "get": {
         "operationId": "talkByFetch",
-        "security": [
-          {
-            "code": []
-          },
-          {}
-        ],
         "summary": "Talk with Diego's agent, plain text",
         "parameters": [
           {
@@ -98,14 +83,6 @@
           },
           {
             "name": "conversation_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "code",
             "in": "query",
             "required": false,
             "schema": {
@@ -124,11 +101,6 @@
       },
       "post": {
         "operationId": "talk",
-        "security": [
-          {
-            "code": []
-          }
-        ],
         "summary": "Talk with Diego's agent",
         "requestBody": {
           "required": true,
@@ -183,8 +155,11 @@
               }
             }
           },
-          "401": {
-            "description": "No valid access code"
+          "400": {
+            "description": "Empty message, or an attempt to change the agent's rules"
+          },
+          "403": {
+            "description": "Address blocked for a day after repeated attacks"
           },
           "404": {
             "description": "Unknown or expired conversation"
