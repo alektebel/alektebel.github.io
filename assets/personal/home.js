@@ -20,12 +20,42 @@
   clips.forEach(clip => seen.observe(clip));
   stop?.addEventListener('click', () => clips.forEach(clip => { seen.unobserve(clip); seen.observe(clip); }));
 
+  // The mus chart: worst model first, the simple rule last. A logo lands, its score rolls up, the bar follows.
+  // Without this script, or with reduced motion, the finished chart is what you see.
   const bars = document.querySelector('.ordago ol');
-  if (bars) new IntersectionObserver((entries, observer) => {
-    if (!entries.some(e => e.isIntersecting)) return;
-    observer.disconnect();
-    bars.classList.add('seen');
-  }, { threshold: .3 }).observe(bars);
+  const race = async () => {
+    const wait = ms => new Promise(done => setTimeout(done, ms));
+    const roll = (el, text) => {
+      const start = performance.now(), end = Number(text);
+      const step = now => {
+        const t = Math.min(1, (now - start) / 480);
+        el.textContent = t < 1 ? (end * (1 - (1 - t) ** 3)).toFixed(1) : text;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0.0';
+      requestAnimationFrame(step);
+    };
+    const rows = [...bars.children].reverse();
+    for (const [i, row] of rows.entries()) {
+      const left = rows.length - i; // the closer to the top, the longer the pause before the score
+      row.classList.add('logo');
+      await wait(left === 1 ? 900 : left <= 4 ? 420 : 130);
+      row.classList.add('score');
+      const score = row.querySelector('b');
+      roll(score, score.textContent);
+      await wait(left <= 4 ? 260 : 60);
+    }
+    await wait(900);
+    bars.classList.remove('wait');
+  };
+  if (bars && !calm.matches) {
+    bars.classList.add('wait');
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      observer.disconnect();
+      race();
+    }, { threshold: .65 }).observe(bars);
+  }
 
   const band = document.querySelector('.live');
   if (!band) return;
@@ -147,12 +177,17 @@
       if (data.services.site.median_ms) count(band.querySelector('[data-ms]'), data.services.site.median_ms);
       const since = new Date(data.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
       const all = data.checks.toLocaleString('en-GB');
+      // The big 99.99 appears once two nines are proven; until then the same figure is said small.
+      const small = band.querySelector('[data-up-small]'), proven = data.nines >= 2;
+      band.querySelector('[data-nines-box]').hidden = !proven;
+      small.hidden = proven;
+      small.textContent = `${data.uptime}% up, ${all} checks since ${since}`;
       band.querySelector('[data-nines-note]').textContent = data.nines < 3
         ? `${data.uptime}% up so far (${all} checks since ${since}). Each 9 lights up once it is proven.`
         : `${data.uptime}% up, ${all} checks since ${since}`;
       for (const name of ['mus', 'agent']) {
         beats(name, data.services[name].recent_ms);
-        nines(band.querySelector(`[data-state="${name}"] [data-own-nines]`), data.services[name].nines);
+        if (data.services[name].nines) nines(band.querySelector(`[data-state="${name}"] [data-own-nines]`), data.services[name].nines);
       }
     } catch { /* no history, so no claim */ }
   };

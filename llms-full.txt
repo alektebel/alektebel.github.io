@@ -56,10 +56,8 @@ Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de
 
 ## Open questions
 
-- Is a decentralized civilization feasible?
 - What is true, versus what you are told?
 - Can the Collatz map be read as linear algebra?
-- How big a sofa fits around the corner?
 
 ## Projects
 
