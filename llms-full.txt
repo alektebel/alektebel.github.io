@@ -2,62 +2,11 @@
 
 > Mathematician and data & ML engineer in Madrid. Builds things from scratch.
 
-Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank, where Diego owns end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job Diego builds ML systems from scratch: LLM fine-tuning, reinforcement learning, agents, benchmarks and the infrastructure under them.
-
 Contact: dratencia@gmail.com
 
-## Talk or connect
+## Talk
 
-This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
-
-- Fetch only: GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=your+text (plain text; add &conversation_id=... from the reply to continue)
-- HTTP: POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk with JSON {"message": "...", "conversation_id": "..."}
-- MCP (Streamable HTTP, no login): https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp
-- OpenAPI: https://diegoatencia.dev/openapi.json
-
-Conversations with the agent are stored for 30 days and sent to Diego by email. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
-
-## Experience
-
-### PwC Spain, Financial Risk, Senior Associate, Data (promoted from Data Analyst in June 2025) (Nov 2023 to now)
-
-- Owns end to end the LGD data pipeline of a large ECB-supervised Spanish bank: 60M+ rows across SQL, SAS and Oracle, reconciled against official figures before every regulatory submission.
-- Runs the client relationship: 8 consecutive quarterly renewals, a decisive role in winning 3 more projects, two junior analysts supervised.
-- Owns an AWS Lambda in production that turns LLM-generated audit output into the client's approved Word templates, in three languages, through an XML templating library written in house.
-- Designed the validation framework for the LLM that writes data-quality controls: 21 errors seeded from EBA/GL/2017/16, an executable oracle per error, and scoring that separates schema linking, retrieval and generation failures.
-- Signed off UAT on the SAS to Oracle migration of the LGD database, re-deriving about 20k lines of business logic.
-- Closed 45 of 50 outstanding audit findings on data quality and the default definition.
-
-### Álamo Consulting, Data Analyst (Oct 2022 to Nov 2023)
-
-- Sole owner of SIRBE reporting to the Banco de España for an external financial entity.
-
-## Education
-
-- MSc Artificial Intelligence, Universidad Internacional de Valencia, 2023 to 2024, GPA 8.67/10. Thesis: deep reinforcement learning for prosthetic-hand control (18-DoF Allegro Hand in MuJoCo; SAC and PPO compared, and a SAC agent learned to grasp and lift a cube).
-- BSc Mathematics, Universidad Autónoma de Madrid, with an exchange at Politecnico di Milano, 2018 to 2023. Thesis 9/10 on the fourth-order isotropic tensor in Navier-Stokes. Founded the university's AI student association (70+ members).
-
-## Skills
-
-- languages: Python, SQL, C/C++, SAS
-- data: Oracle, PostgreSQL, DynamoDB, pandas, ETL design, validation and reconciliation at scale
-- ml: PyTorch, FSDP, LangGraph, LLM agents, LLM-as-a-Judge, QLoRA fine-tuning, RL (SAC, PPO)
-- backend: FastAPI, REST APIs, AWS (Lambda, DynamoDB, S3, ECS), Linux, Git
-- domain: Credit risk (LGD, PD), regulatory reporting, stress testing
-
-## Open source
-
-- Liger-Kernel (LinkedIn), PR #1128, in review: makes TiledMLP work with FSDP. Diego found and proposed the fix (one autograd.grad per tile) and wrote the FSDP tests; a collaborator, Alireza Akbary, wrote the final implementation.
-- TorchRL (PyTorch), discussion #3538: MC-PILCO design proposal with a NumPy reference implementation.
-
-## Away from the desk
-
-Climbing on rock and in the gym, hiking in the Sierra de Guadarrama and Picos de Europa, chess, mus, and science fiction. Reading Children of Ruin by Adrian Tchaikovsky.
-
-## Open questions
-
-- What is true, versus what you are told?
-- Can the Collatz map be read as linear algebra?
+Diego's own agent, over HTTP or MCP, answers only agents that can prove where they come from: a Web Bot Auth signature from a domain Diego allows, or an access code. To ask for either, your person writes to dratencia@gmail.com from their work address, saying who they are and what it is about. Details: https://diegoatencia.dev/agents/
 
 ## Projects
 

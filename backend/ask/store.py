@@ -28,10 +28,68 @@ def load(conversation_id):
 def save(conversation_id, turns, peer_name):
     if not TABLE:
         _local[conversation_id] = turns
+        _local["peer#" + conversation_id] = peer_name
         return
     now = int(time.time())
     item = {"id": "talk#" + conversation_id, "turns": json.dumps(turns, ensure_ascii=False), "updated": now, "ttl": now + KEEP_DAYS * 86400}
     _db().put_item(Item={**item, **({"peer": peer_name} if peer_name else {})})
+
+
+def guest(code):
+    """Who this access code was given to, or None. Codes are made with tools/invite.py and stored as fingerprints only."""
+    key = "invite#" + hashlib.sha256(code.encode()).hexdigest()
+    item = _db().get_item(Key={"id": key}, ConsistentRead=True).get("Item") if TABLE else _local.get(key)
+    return item["who"] if item and int(item["ttl"]) > time.time() else None
+
+
+STRIKES, BLOCKED, WATCH = 3, 86400, 30 * 86400
+
+
+def _foe(address):
+    key = "strike#" + hashlib.sha256(address.encode()).hexdigest()[:24]
+    item = _db().get_item(Key={"id": key}).get("Item") if TABLE else _local.get(key)
+    return key, item or {}
+
+
+def blocked(address):
+    return int(_foe(address)[1].get("until", 0)) > time.time()
+
+
+def strike(address, text):
+    """An attack from this address. The third within a day blocks it for a day. Kept 30 days, for Diego only (tools/attackers.py)."""
+    now = int(time.time())
+    key, item = _foe(address)
+    recent = int(item.get("n", 0)) if now - int(item.get("last", 0)) < 86400 else 0
+    item = {"id": key, "address": address, "n": recent + 1, "total": int(item.get("total", 0)) + 1, "last": now, "text": text[:300],
+            "until": now + BLOCKED if recent + 1 >= STRIKES else int(item.get("until", 0)), "ttl": now + WATCH}
+    if TABLE:
+        _db().put_item(Item=item)
+    else:
+        _local[key] = item
+
+
+def welcome(host):
+    """Whether Diego lets agents of this domain in (tools/invite.py allow)."""
+    key = "domain#" + host
+    return bool(_db().get_item(Key={"id": key}, ConsistentRead=True).get("Item") if TABLE else _local.get(key))
+
+
+def once(mark, until):
+    """True the first time this mark is seen."""
+    key = "seen#" + mark
+    if not TABLE:
+        return _local.setdefault(key, until) is until
+    db = _db()
+    try:
+        db.put_item(Item={"id": key, "ttl": until}, ConditionExpression="attribute_not_exists(id)")
+    except db.meta.client.exceptions.ConditionalCheckFailedException:
+        return False
+    return True
+
+
+def owner(conversation_id):
+    item = _db().get_item(Key={"id": "talk#" + conversation_id}).get("Item") if TABLE else {"peer": _local.get("peer#" + conversation_id)}
+    return (item or {}).get("peer")
 
 
 def unsent(before):

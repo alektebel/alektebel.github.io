@@ -18,8 +18,8 @@ Parameters:
     Default: https://api.qdiv0.com/v1
   LlmModels:
     Type: String
-    Default: subscription:deepseek/deepseek-v4.1-flash-1214,unlimited:qwen/qwen4-35b,unlimited:qwen/qwen-3.8-27b
-    Description: Tried in order. Pay-as-you-go "public:" routes are refused on QDivZero.
+    Default: unlimited:qwen/qwen4-35b,unlimited:qwen/qwen-3.8-27b,unlimited:qwen/qwen3.6-35b
+    Description: Tried in order. Only flat-rate "unlimited:" routes are accepted on QDivZero.
   NotifyEmail:
     Type: String
     NoEcho: true

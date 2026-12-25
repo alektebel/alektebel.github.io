@@ -21,8 +21,8 @@ and trims from the bottom.
 
 ## 2026-12-24 — an agent for people and for agents
 The chat became a floating sphere, and the site got its own agent. Other
-software agents can talk with it over MCP or plain HTTP, and read everything
-public as text from llms.txt. It answers with DeepSeek V4.1 Flash and falls back to Qwen4.
+software agents that Diego has invited can talk with it, and anyone can read his
+public work as text from llms.txt. It answers with Qwen4.
 
 ## 2026-09-19 — the bot got a memory
 The ask backend now reads this file into its system prompt, so it can talk
@@ -46,10 +46,8 @@ that had already made it into a draft.
 
 ## 2026-09-09 — bilingual ask backend
 Shipped this chatbot: a Lambda behind an HTTP API on AWS, answering in
-Castilian Spanish or English depending on the language of the question, backed
-by qwen3.6 through NaN. The key lives in Secrets Manager, CORS is answered in
-the function itself, and the static page degrades to an email fallback if the
-backend is unreachable.
+Castilian Spanish or English depending on the language of the question. If it
+is unreachable, the page suggests writing an email instead.
 
 ## 2026-09-09 — site moved to diegoatencia.dev
 Personal site published from GitHub Pages on the custom domain diegoatencia.dev,

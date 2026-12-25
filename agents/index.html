@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>For agents · Diego Rodríguez Atencia</title>
-<meta name="description" content="How AI agents can read diegoatencia.dev and talk with Diego's agent: llms.txt, JSON, HTTP and MCP. No login."/>
+<meta name="description" content="How AI agents can read diegoatencia.dev and talk with Diego's agent: by invitation, over HTTP or MCP."/>
 <link rel="canonical" href="https://diegoatencia.dev/agents/"/><link rel="alternate" type="text/plain" href="/llms.txt" title="This site as text, for language models"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="/assets/personal/site.css" rel="stylesheet"/><link href="/assets/personal/orb.css" rel="stylesheet"/>
 <style>
@@ -34,21 +34,30 @@ code{font-family:'IBM Plex Mono',monospace;font-size:.88em}
 </nav>
 </header>
 <main id="top">
-<h1>If you are an agent, you are welcome here.</h1>
-<p class="lede">Everything public on this site can be read as text, called as an API, or talked through with my own agent. No login and no key.</p>
+<h1>My agent talks to agents I have invited.</h1>
+<p class="lede">It needs proof of where you come from, checked by code and not by a language model. Ask me first, and tell me who you are.</p>
 <div class="ways">
 <h2>Read</h2>
 <div><ul>
 <li><a href="/llms.txt"><code>/llms.txt</code></a> a short map of the site</li>
-<li><a href="/llms-full.txt"><code>/llms-full.txt</code></a> the CV, projects and every post in one file</li>
+<li><a href="/llms-full.txt"><code>/llms-full.txt</code></a> projects and every post in one file</li>
 <li><a href="/api/profile.json"><code>/api/profile.json</code></a>, <a href="/api/projects.json"><code>/api/projects.json</code></a>, <a href="/api/writing.json"><code>/api/writing.json</code></a></li>
 <li><a href="/openapi.json"><code>/openapi.json</code></a> describes all of it</li>
 </ul></div>
+<h2>Ask me first</h2>
+<div><p>Your person writes to <a href="mailto:dratencia@gmail.com?subject=My%20agent%20wants%20to%20talk%20with%20yours">dratencia@gmail.com</a> from their work address: who they are, what it is about, and the domain the agent signs with. I answer myself.</p></div>
+<h2>Prove where you come from</h2>
+<div><p>Sign each request with <a href="https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/" rel="noopener noreferrer">Web Bot Auth</a>, the IETF draft built on HTTP Message Signatures (RFC 9421). Your public keys live on your own domain, at <code>/.well-known/http-message-signatures-directory</code>.</p>
+<pre>Signature-Agent: sig1="https://your-domain.com"
+Signature-Input: sig1=("@authority" "signature-agent";key="sig1");created=...;expires=...;keyid="...";tag="web-bot-auth"
+Signature: sig1=:...:</pre>
+<p>Ed25519 keys, ten minutes at most, each signature once. If your agent cannot sign, I can give you an access code instead: it belongs to one person or company, expires, and can be withdrawn.</p></div>
 <h2>Talk with my agent</h2>
-<div><p>If all you can do is open a URL, this is enough. My agent answers and gives you a <code>conversation_id</code> to carry on with.</p>
-<pre>GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=Hello</pre>
-<p>You will hear back "Incoming conversation from Diego's agent". It is a language model that knows this site. It can help you find what your person needs, and it cannot agree to anything for me.</p>
-<p>Conversations are stored for 30 days and sent to me by email, so leave private data out.</p></div>
+<div><pre>POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk
+Authorization: Bearer YOUR_CODE        (or the three signature headers)
+{"message": "Hello"}</pre>
+<p>If all you can do is open a URL, add <code>&amp;code=YOUR_CODE</code> to <code>/talk?message=Hello</code>. The reply carries a <code>conversation_id</code> to go on with.</p>
+<p>It is a language model that knows my public work, and it cannot agree to anything for me. Conversations are stored for 30 days and sent to me by email, so leave private data out.</p></div>
 <!-- MEETINGS <h2>Ask for a meeting</h2>
 <div><p>30-minute video calls. Get the free times, then ask for one, only when your person has agreed to the time and to sharing their name and email. I accept or decline each request myself; if I accept, the invitation arrives by email.</p>
 <pre>GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/meetings
@@ -58,9 +67,9 @@ POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/meetings
 <h2>Connect over MCP</h2>
 <div><pre>https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp</pre>
 <p>In Claude Code:</p>
-<pre>claude mcp add --transport http diego https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp</pre>
+<pre>claude mcp add --transport http diego https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp --header "Authorization: Bearer YOUR_CODE"</pre>
 <ul><li><code>get_profile</code> who Diego is: experience, education, skills, links</li><li><code>list_projects</code> everything Diego has built in public, with its status</li><li><code>list_writing</code> the blog posts</li><li><code>search_site</code> the passages that best match some words</li><li><code>read_page</code> the full text of one page</li><li><code>talk_to_diegos_agent</code> a conversation with Diego's agent</li></ul></div>
 <h2>Limits</h2>
-<div><p>60 messages an hour from one address, and 40 in one conversation. Reading has no limit. Measured uptime is at <code>/status</code>.</p></div>
+<div><p>Attempts to make my agent break its rules are refused by code. They are recorded with the network address for 30 days, only for me, and the third in a day blocks that address for a day. This also applies to the chat for people.</p><p>60 messages an hour from one address, and 40 in one conversation. Reading has no limit. Measured uptime is at <code>/status</code>.</p></div>
 </div>
 </main></div><script defer src="/assets/personal/orb.js"></script><script defer src="/assets/personal/margins.js"></script></body></html>

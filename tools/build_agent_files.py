@@ -51,7 +51,7 @@ def main():
         pages.append({"path": path, "url": SITE + path, "title": post["title"], "kind": "post", "date": post["date"],
                       "tags": post["tags"], "excerpt": post["excerpt"], "text": page_text(read(path.lstrip("/")))})
     writing = [{k: p[k] for k in ("title", "url", "date", "tags", "excerpt")} for p in pages if p.get("kind") == "post"]
-    profile = {"contact": contact, **{k: v for k, v in site.items() if k not in ("projects", "pages")}}
+    profile = {"contact": contact, **{k: site[k] for k in ("name", "headline", "url", "location", "languages", "links")}}
 
     def dump(value):
         return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
@@ -59,38 +59,25 @@ def main():
     # Set to True once Google is connected, together with MEET in orb.js and the hidden part of agents/index.html.
     meet = f"""- Meetings: GET {API}/meetings lists free times; POST {API}/meetings with JSON {{"start", "name", "email", "topic"}} asks for one, with your person's consent. For people: {SITE}/meet/
 """
-    talk = f"""## Talk or connect
+    talk = f"""## Talk
 
-This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
-
-- Fetch only: GET {API}/talk?message=your+text (plain text; add &conversation_id=... from the reply to continue)
-- HTTP: POST {API}/talk with JSON {{"message": "...", "conversation_id": "..."}}
-- MCP (Streamable HTTP, no login): {API}/mcp
-- OpenAPI: {SITE}/openapi.json
-{meet if MEETINGS else ""}
-Conversations with the agent are stored for 30 days and sent to Diego by email. It cannot make commitments for Diego. For those, write to {contact}.
+Diego's own agent, over HTTP or MCP, answers only agents that can prove where they come from: a Web Bot Auth signature from a domain Diego allows, or an access code. To ask for either, your person writes to {contact} from their work address, saying who they are and what it is about. Details: {SITE}/agents/
 """
     data = f"""## Data
 
-- [Profile]({SITE}/api/profile.json): experience, education, skills, links
+- [Profile]({SITE}/api/profile.json): who Diego is, links, contact
 - [Projects]({SITE}/api/projects.json): status, summary and URL of each one
 - [Writing]({SITE}/api/writing.json): posts with dates and excerpts
-- [Everything in one file]({SITE}/llms-full.txt)
+- [Projects and posts in one file]({SITE}/llms-full.txt)
 """
-    head = f"# {site['name']}\n\n> {site['headline']}\n\n{site['summary']}\n\nContact: {contact}\n\n"
+    head = f"# {site['name']}\n\n> {site['headline']}\n\nContact: {contact}\n\n"
     projects = "## Projects\n\n" + "\n".join(f"- [{p['name']}]({p['url']}) ({p['status']}): {p['summary']}" for p in site["projects"]) + "\n"
     posts_md = "## Writing\n\n" + "\n".join(f"- [{p['title']}]({p['url']}) ({p['date']}): {p['excerpt']}" for p in writing) + "\n"
     pages_md = "## Pages\n\n" + "\n".join(f"- [{p['title']}]({p['url']})" for p in pages if p.get("kind") != "post") + "\n"
 
-    cv = "## Experience\n\n" + "\n".join(
-        f"### {j['company']}, {j['role']} ({j['period']})\n\n" + "\n".join("- " + h for h in j["highlights"]) + "\n" for j in site["experience"])
-    cv += "\n## Education\n\n" + "\n".join("- " + e for e in site["education"])
-    cv += "\n\n## Skills\n\n" + "\n".join(f"- {k}: {v}" for k, v in site["skills"].items())
-    cv += "\n\n## Open source\n\n" + "\n".join("- " + e for e in site["open_source"])
-    cv += f"\n\n## Away from the desk\n\n{site['away_from_desk']}\n\n## Open questions\n\n" + "\n".join("- " + q for q in site["open_questions"]) + "\n"
     full_posts = "\n".join(f"\n# {p['title']}\n\n{p['url']} ({p['date']})\n\n{p['text']}\n" for p in pages if p.get("kind") == "post")
 
-    message = {"message": {"type": "string", "maxLength": 2000}, "conversation_id": {"type": "string"}, "your_name": {"type": "string"}}
+    message = {"message": {"type": "string", "maxLength": 2000}, "conversation_id": {"type": "string"}}
     reply = {"type": "object", "properties": {"from": {"type": "string"}, "conversation_id": {"type": "string"}, "turn": {"type": "integer"},
                                               "message": {"type": "string"}, "model": {"type": "string"}, "text": {"type": "string"}}}
 
@@ -102,21 +89,22 @@ Conversations with the agent are stored for 30 days and sent to Diego by email. 
                         "responses": {"200": {"description": "OK", "content": {"application/json": {}}}}}}
     openapi = {
         "openapi": "3.1.0",
-        "info": {"title": site["name"], "version": "1.0.0", "description": "Public profile data and a conversation with Diego's agent. No login."},
+        "info": {"title": site["name"], "version": "1.0.0", "description": "Public profile data and a conversation with Diego's agent for invited agents."},
         "servers": [{"url": API}],
+        "components": {"securitySchemes": {"code": {"type": "http", "scheme": "bearer", "description": "The access code Diego gave you."}}},
         "paths": {
             "/api/profile.json": static("getProfile", "Diego's profile"),
             "/api/projects.json": static("listProjects", "Public projects"),
             "/api/writing.json": static("listWriting", "Blog posts"),
             "/talk": {
-                "get": {"operationId": "talkByFetch", "summary": "Talk with Diego's agent, plain text",
-                        "parameters": [query("message", True), query("conversation_id"), query("name")],
+                "get": {"operationId": "talkByFetch", "security": [{"code": []}, {}], "summary": "Talk with Diego's agent, plain text",
+                        "parameters": [query("message", True), query("conversation_id"), query("code")],
                         "responses": {"200": {"description": "The agent's reply", "content": {"text/plain": {}}}}},
-                "post": {"operationId": "talk", "summary": "Talk with Diego's agent",
+                "post": {"operationId": "talk", "security": [{"code": []}], "summary": "Talk with Diego's agent",
                          "requestBody": {"required": True, "content": {"application/json": {"schema": {
                              "type": "object", "required": ["message"], "properties": message}}}},
                          "responses": {"200": {"description": "The agent's reply", "content": {"application/json": {"schema": reply}}},
-                                       "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}},
+                                       "401": {"description": "No valid access code"}, "404": {"description": "Unknown or expired conversation"}, "429": {"description": "Hourly limit reached"}}}},
             "/meetings": {
                 "get": {"operationId": "listMeetingTimes", "summary": "Free times for a 30-minute video call with Diego",
                         "responses": {"200": {"description": "Free times, in UTC and Madrid time"}, "503": {"description": "Meetings are closed"}}},
@@ -131,7 +119,7 @@ Conversations with the agent are stored for 30 days and sent to Diego by email. 
     sys.dont_write_bytecode = True
     from mcp_server import INFO, LEGACY, MODERN
     card = {"$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json", **INFO,
-            "description": "Diego's profile, projects and writing, and a conversation with Diego's agent.",
+            "description": "Diego's agent, for agents Diego has invited.",
             "remotes": [{"type": "streamable-http", "url": API + "/mcp", "supportedProtocolVersions": MODERN + LEGACY}]}
     catalog = {"specVersion": "1.0", "entries": [{"identifier": "urn:air:diegoatencia.dev:mcp:site",
                                                   "type": "application/mcp-server-card+json", "url": SITE + "/.well-known/mcp/server-card.json"}]}
@@ -142,7 +130,7 @@ Conversations with the agent are stored for 30 days and sent to Diego by email. 
     outputs = {
         "backend/ask/pages.json": json.dumps({"contact": contact, "pages": pages}, ensure_ascii=False, indent=0) + "\n",
         "llms.txt": head + talk + "\n" + data + "\n" + projects + "\n" + posts_md + "\n" + pages_md,
-        "llms-full.txt": head + talk + "\n" + cv + "\n" + projects + full_posts,
+        "llms-full.txt": head + talk + "\n" + projects + full_posts,
         "api/profile.json": dump(profile),
         "api/projects.json": dump({"projects": site["projects"]}),
         "api/writing.json": dump({"posts": writing}),

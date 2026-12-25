@@ -2,27 +2,18 @@
 
 > Mathematician and data & ML engineer in Madrid. Builds things from scratch.
 
-Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank, where Diego owns end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job Diego builds ML systems from scratch: LLM fine-tuning, reinforcement learning, agents, benchmarks and the infrastructure under them.
-
 Contact: dratencia@gmail.com
 
-## Talk or connect
+## Talk
 
-This site has its own agent, which speaks for Diego. You are welcome to talk with it; nothing here is required to read the site.
-
-- Fetch only: GET https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk?message=your+text (plain text; add &conversation_id=... from the reply to continue)
-- HTTP: POST https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/talk with JSON {"message": "...", "conversation_id": "..."}
-- MCP (Streamable HTTP, no login): https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp
-- OpenAPI: https://diegoatencia.dev/openapi.json
-
-Conversations with the agent are stored for 30 days and sent to Diego by email. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
+Diego's own agent, over HTTP or MCP, answers only agents that can prove where they come from: a Web Bot Auth signature from a domain Diego allows, or an access code. To ask for either, your person writes to dratencia@gmail.com from their work address, saying who they are and what it is about. Details: https://diegoatencia.dev/agents/
 
 ## Data
 
-- [Profile](https://diegoatencia.dev/api/profile.json): experience, education, skills, links
+- [Profile](https://diegoatencia.dev/api/profile.json): who Diego is, links, contact
 - [Projects](https://diegoatencia.dev/api/projects.json): status, summary and URL of each one
 - [Writing](https://diegoatencia.dev/api/writing.json): posts with dates and excerpts
-- [Everything in one file](https://diegoatencia.dev/llms-full.txt)
+- [Projects and posts in one file](https://diegoatencia.dev/llms-full.txt)
 
 ## Projects
 

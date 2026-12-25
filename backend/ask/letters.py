@@ -7,6 +7,7 @@ crowd of bots makes emails longer, not more. Nothing is marked as sent until Die
 import os
 import time
 
+import guard
 import store
 
 QUIET, PER_HOUR, ROOM = 600, 2, 200_000   # AWS takes 256 KB per message
@@ -18,9 +19,12 @@ def _clean(text):
 
 def _letter(item):
     when = time.strftime("%d %b %H:%M UTC", time.gmtime(item["updated"]))
-    lines = [f"--- {when} · {' '.join(_clean(item['peer']).split()) or 'no name given'} · {len(item['turns']) // 2} messages"]
+    lines = [f"--- {when} · {guard.defang(' '.join(_clean(item['peer']).split())) or 'no code (before invitations)'} · {len(item['turns']) // 2} messages"]
+    why = guard.signs([str(t["content"]) for t in item["turns"] if t["role"] == "user"])
+    if why:
+        lines.append("LOOKS LIKE AN ATTACK: " + ", ".join(why))
     for turn in item["turns"]:
-        lines.append(("DIEGO'S AGENT: " if turn["role"] == "assistant" else "VISITOR: ") + _clean(turn["content"]))
+        lines.append("DIEGO'S AGENT: " + _clean(turn["content"]) if turn["role"] == "assistant" else "VISITOR: " + guard.defang(_clean(turn["content"])))
     return "\n\n".join(lines)
 
 

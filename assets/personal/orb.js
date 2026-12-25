@@ -333,7 +333,7 @@ void main(){
         body: JSON.stringify({ question: text, history: history.slice(-8) }),
       });
       const data = await response.json();
-      if (response.status === 429) { waiting.replaceChildren(); write(waiting, data.error); return; }
+      if ([400, 403, 429].includes(response.status) && data.error) { waiting.replaceChildren(); write(waiting, data.error); return; }
       if (!response.ok || !data.answer) throw new Error(response.status);
       waiting.replaceChildren();
       write(waiting, data.answer);

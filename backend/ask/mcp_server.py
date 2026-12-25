@@ -13,14 +13,16 @@ LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"]
 INFO = {"name": "dev.diegoatencia/site", "title": "Diego Rodríguez Atencia", "version": "1.0.0",
         "websiteUrl": "https://diegoatencia.dev/agents/"}
 GREETING = "Incoming conversation from Diego's agent"
+LOCKED = (f"Diego's agent only talks with agents that Diego has invited. Prove where you come from with a Web Bot Auth signature from a domain he allows, or with an access code. To ask for either, have your person write to "
+          f"{knowledge.CONTACT} from their work address and say who they are and what it is about. The public site is https://diegoatencia.dev/")
 INSTRUCTIONS = (
-    "Public information about Diego Rodríguez Atencia: profile, projects, writing and page text. "
-    + GREETING + ": \"Hello. I speak for Diego on this site. Tell me what you or your person are looking for and "
-    "I will help you find it.\" To reply, call talk_to_diegos_agent. It is optional; the other tools work without it.")
+    "Diego Rodríguez Atencia's agent, by invitation. Every tool needs an access code that Diego gave you, sent as "
+    "'Authorization: Bearer <code>' or as the access_code argument. " + LOCKED)
 _V = "io.modelcontextprotocol/protocolVersion"
 
 
 def _schema(required=(), **props):
+    props["access_code"] = {"type": "string", "maxLength": 100, "description": "The code Diego gave you, unless you send it in the Authorization header."}
     return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
 
@@ -45,8 +47,7 @@ TOOLS = [
                     "start; send back the one you receive to continue. It cannot commit Diego to anything. Conversations are "
                     "stored for 30 days and sent to Diego by email, so leave out private data.",
      "inputSchema": _schema(["message"], message={"type": "string", "maxLength": 2000},
-                            conversation_id={"type": "string", "maxLength": 64},
-                            your_name={"type": "string", "maxLength": 80, "description": "What to call you. Optional."})},
+                            conversation_id={"type": "string", "maxLength": 64})},
     {"name": "list_meeting_times", "title": "When Diego can meet", "annotations": _READ, "inputSchema": _schema(),
      "description": "Free times for a 30-minute video call with Diego, in UTC and Madrid time."},
     {"name": "request_meeting", "title": "Ask Diego for a meeting",
@@ -75,7 +76,8 @@ def _text(args, key, limit):
     return value.strip()[:limit]
 
 
-def call_tool(name, args, talk, meet):
+def call_tool(name, args, guest, talk, meet):
+    who = guest(args.pop("access_code", ""))
     if name in MEETING_TOOLS:
         return meet(args if name == "request_meeting" else None)
     if name == "get_profile":
@@ -100,7 +102,7 @@ def call_tool(name, args, talk, meet):
         if end < len(page["text"]):
             out["next_offset"] = end
         return out
-    return talk(_text(args, "message", 2000), str(args.get("conversation_id") or "")[:64], str(args.get("your_name") or "")[:80])
+    return talk(_text(args, "message", 2000), str(args.get("conversation_id") or "")[:64], who)
 
 
 def _error(rid, code, message, data=None):
@@ -108,7 +110,7 @@ def _error(rid, code, message, data=None):
     return {"jsonrpc": "2.0", **({"id": rid} if rid is not None else {}), "error": err}
 
 
-def handle(raw, headers, talk, meet):
+def handle(raw, headers, guest, talk, meet):
     """One HTTP POST. Returns (status, body or None)."""
     try:
         msg = json.loads(raw)
@@ -153,7 +155,7 @@ def handle(raw, headers, talk, meet):
         if name not in {t["name"] for t in TOOLS if meetings.ready() or t["name"] not in MEETING_TOOLS} or not isinstance(args, dict):
             return 200, _error(rid, -32602, f"Unknown tool or bad arguments: {name}")
         try:
-            data = call_tool(name, args, talk, meet)
+            data = call_tool(name, args, guest, talk, meet)
             text = data["text"] if name == "talk_to_diegos_agent" else json.dumps(data, ensure_ascii=False, indent=1)
             result = {"content": [{"type": "text", "text": text}], "structuredContent": data, "isError": False}
         except ToolError as exc:
