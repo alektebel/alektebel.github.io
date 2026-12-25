@@ -945,37 +945,32 @@ I've tried to play with the form of the polinomial characteristic of the matrix,
 © 2026 Diego Rodríguez Atencia
 
 
-# Master Thesis: Reinforcement Learning Applications
+# Teaching a robotic hand to grasp
 
 https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html (2025-10-15)
 
 Skip to content
 diego rodríguez atencia
-Master Thesis: Reinforcement Learning Applications
-October 2025 • Machine Learning • Reinforcement Learning
-This is my master thesis on reinforcement learning, exploring advanced techniques and applications in various domains.
-The work demonstrates practical implementations of cutting-edge RL algorithms and their real-world applications.
-Overview
-The thesis covers fundamental and advanced topics in reinforcement learning, including policy gradient methods,
-actor-critic algorithms, and their applications to complex control problems. Through theoretical analysis and
-empirical experiments, this work contributes to the understanding of how RL agents learn optimal behaviors in
-challenging environments.
-Key Contributions
-Implementation of Soft Actor-Critic (SAC) algorithm for continuous control tasks
-Analysis of exploration-exploitation trade-offs in different scenarios
-Practical applications demonstrating the effectiveness of modern RL techniques
-Comprehensive evaluation metrics and performance benchmarks
-Methodology
-The research employs a rigorous experimental methodology, combining theoretical foundations with
-practical implementations. The Soft Actor-Critic algorithm was chosen for its ability to handle
-continuous action spaces and its sample efficiency compared to traditional policy gradient methods.
-Results and Conclusions
-This work opens up several avenues for future research, including the application of these techniques
-to more complex real-world problems and the exploration of hybrid approaches combining RL with other
-machine learning paradigms.
-📥 Download Resources
-A demonstration video of the trained SAC agent after 700 training episodes.
-🎬 Download Demo Video (MP4)
+Teaching a robotic hand to grasp
+October 2025 • Master's thesis • Reinforcement Learning
+A cheap prosthetic hand has motors, but it does not know how to hold things. My master's thesis trains one to do it
+by trial and error, inside a physics simulator, instead of programming each movement.
+A SAC agent after 700 training episodes. It closes on the cube and lifts it.
+The setup
+The hand: an Allegro Hand in MuJoCo. Four fingers with four joints each, plus two at the wrist: 18 motors to control at once.
+The objects: cups, apples, toy planes and more, from GRAB, a dataset of people picking things up. A script turns its recordings into hundreds of training scenes.
+The algorithms: mainly Soft Actor-Critic (SAC) and PPO, including a recurrent version with memory. I also tried DDPG and TD3.
+The reward was the hard part
+First I rewarded touching the object with forces that cancel out, which is what a firm grip does. The hand found a
+shortcut: it wedged the object between two fingers and flicked the wrist. Good score, bad grip.
+So I trained in stages, each one fixing what the last one got wrong:
+Touch and press. Small, frequent rewards, so there is something to learn from early on.
+Use the thumb. The thumb has to push against the other fingers. The hand learned to place its fingers well, but it still could not lift.
+Feel. The agent also gets its joint positions, where the object is, and the force at each fingertip.
+What it does not do
+Everything happens in simulation; no real hand was involved. The agent is told where the object is instead of working
+it out from a camera. And training is slow: a single pass could take more than a day.
+Code of the experiments ↗
 ← all posts
 © 2026 Diego Rodríguez Atencia
 

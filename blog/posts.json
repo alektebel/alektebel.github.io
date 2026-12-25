@@ -73,13 +73,13 @@
     },
     {
       "slug": "master-thesis-reinforcement-learning",
-      "title": "Master Thesis: Reinforcement Learning Applications",
+      "title": "Teaching a robotic hand to grasp",
       "date": "2025-10-15",
       "dateLabel": "oct 2025",
       "tags": [
         "reinforcement learning"
       ],
-      "excerpt": "Soft Actor-Critic and continuous control — the thesis write-up."
+      "excerpt": "My master's thesis: a simulated hand with 18 motors learns to grasp with SAC and PPO. The hard part was the reward."
     },
     {
       "slug": "kan-implementation-pytorch-taylor",

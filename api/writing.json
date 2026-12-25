@@ -66,13 +66,13 @@
       "excerpt": "Representing 3n+1 and n/2 as a sparse linear operator, and asking whether spectral structure explains why orbits fall to 1."
     },
     {
-      "title": "Master Thesis: Reinforcement Learning Applications",
+      "title": "Teaching a robotic hand to grasp",
       "url": "https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html",
       "date": "2025-10-15",
       "tags": [
         "reinforcement learning"
       ],
-      "excerpt": "Soft Actor-Critic and continuous control — the thesis write-up."
+      "excerpt": "My master's thesis: a simulated hand with 18 motors learns to grasp with SAC and PPO. The hard part was the reward."
     },
     {
       "title": "Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials",

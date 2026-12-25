@@ -46,7 +46,7 @@ Conversations with the agent are stored for 30 days and sent to Diego by email. 
 - [Teaching LLMs to wink](https://diegoatencia.dev/blog/mus-against-the-machine.html) (2026-09-14): Two AI teams play mus — partners speak only through facial gestures. Updated December 2026 with the benchmark: 15 players, 5,700 decisions, and why the strong models are the ones that fold.
 - [Bayesian Consensus Algorithm for Multi-Class Data Labeling](https://diegoatencia.dev/blog/proposal-for-consensus-algorithm.html) (2025-11-20): A Bayesian approach to recover the true label of an example from several noisy annotators. Still in progress.
 - [Can the Collatz map be read as linear algebra?](https://diegoatencia.dev/blog/exploring-collatz-conjecture-using-linear-algebra.html) (2025-11-02): Representing 3n+1 and n/2 as a sparse linear operator, and asking whether spectral structure explains why orbits fall to 1.
-- [Master Thesis: Reinforcement Learning Applications](https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html) (2025-10-15): Soft Actor-Critic and continuous control — the thesis write-up.
+- [Teaching a robotic hand to grasp](https://diegoatencia.dev/blog/master-thesis-reinforcement-learning.html) (2025-10-15): My master's thesis: a simulated hand with 18 motors learns to grasp with SAC and PPO. The hard part was the reward.
 - [Kolmogorov-Arnold Networks: Implementation Using Taylor Polynomials](https://diegoatencia.dev/blog/kan-implementation-pytorch-taylor.html) (2025-01-20): KANs with Taylor polynomials in place of B-splines, implemented in PyTorch.
 
 ## Pages

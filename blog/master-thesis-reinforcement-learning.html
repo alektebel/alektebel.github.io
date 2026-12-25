@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Master Thesis: Reinforcement Learning • Diego Rodríguez Atencia</title>
+  <title>Teaching a robotic hand to grasp • Diego Rodríguez Atencia</title>
+<meta name="description" content="My master's thesis: a simulated 18-motor robotic hand learns to grasp objects with SAC and PPO, and why the reward was the hard part."/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
@@ -31,59 +32,47 @@
 
   <main class="wrap" id="main">
     <header class="post-header">
-      <h1>Master Thesis: Reinforcement Learning Applications</h1>
-      <p class="post-meta">October 2025 • Machine Learning • Reinforcement Learning</p>
+      <h1>Teaching a robotic hand to grasp</h1>
+      <p class="post-meta">October 2025 • Master's thesis • Reinforcement Learning</p>
     </header>
 
     <article class="content">
       <p>
-        This is my master thesis on reinforcement learning, exploring advanced techniques and applications in various domains. 
-        The work demonstrates practical implementations of cutting-edge RL algorithms and their real-world applications.
+        A cheap prosthetic hand has motors, but it does not know how to hold things. My master's thesis trains one to do it
+        by trial and error, inside a physics simulator, instead of programming each movement.
       </p>
 
-      <h2>Overview</h2>
-      <p>
-        The thesis covers fundamental and advanced topics in reinforcement learning, including policy gradient methods, 
-        actor-critic algorithms, and their applications to complex control problems. Through theoretical analysis and 
-        empirical experiments, this work contributes to the understanding of how RL agents learn optimal behaviors in 
-        challenging environments.
-      </p>
+      <figure style="margin:28px 0">
+        <video src="./sac-hand.mp4" poster="./sac-hand.webp" autoplay loop muted playsinline controls width="780" height="660" style="display:block;width:100%;height:auto" aria-label="A simulated robotic hand closes around a small cube and lifts it"></video>
+        <figcaption style="margin-top:10px;font-size:15px;color:#5a6583">A SAC agent after 700 training episodes. It closes on the cube and lifts it.</figcaption>
+      </figure>
 
-      <h2>Key Contributions</h2>
+      <h2>The setup</h2>
       <ul>
-        <li>Implementation of Soft Actor-Critic (SAC) algorithm for continuous control tasks</li>
-        <li>Analysis of exploration-exploitation trade-offs in different scenarios</li>
-        <li>Practical applications demonstrating the effectiveness of modern RL techniques</li>
-        <li>Comprehensive evaluation metrics and performance benchmarks</li>
+        <li><strong>The hand:</strong> an Allegro Hand in MuJoCo. Four fingers with four joints each, plus two at the wrist: 18 motors to control at once.</li>
+        <li><strong>The objects:</strong> cups, apples, toy planes and more, from GRAB, a dataset of people picking things up. A script turns its recordings into hundreds of training scenes.</li>
+        <li><strong>The algorithms:</strong> mainly Soft Actor-Critic (SAC) and PPO, including a recurrent version with memory. I also tried DDPG and TD3.</li>
       </ul>
 
-      <h2>Methodology</h2>
+      <h2>The reward was the hard part</h2>
       <p>
-        The research employs a rigorous experimental methodology, combining theoretical foundations with 
-        practical implementations. The Soft Actor-Critic algorithm was chosen for its ability to handle 
-        continuous action spaces and its sample efficiency compared to traditional policy gradient methods.
+        First I rewarded touching the object with forces that cancel out, which is what a firm grip does. The hand found a
+        shortcut: it wedged the object between two fingers and flicked the wrist. Good score, bad grip.
+      </p>
+      <p>So I trained in stages, each one fixing what the last one got wrong:</p>
+      <ol>
+        <li><strong>Touch and press.</strong> Small, frequent rewards, so there is something to learn from early on.</li>
+        <li><strong>Use the thumb.</strong> The thumb has to push against the other fingers. The hand learned to place its fingers well, but it still could not lift.</li>
+        <li><strong>Feel.</strong> The agent also gets its joint positions, where the object is, and the force at each fingertip.</li>
+      </ol>
+
+      <h2>What it does not do</h2>
+      <p>
+        Everything happens in simulation; no real hand was involved. The agent is told where the object is instead of working
+        it out from a camera. And training is slow: a single pass could take more than a day.
       </p>
 
-      <h2>Results and Conclusions</h2>
-
-
-      <p>
-        This work opens up several avenues for future research, including the application of these techniques 
-        to more complex real-world problems and the exploration of hybrid approaches combining RL with other 
-        machine learning paradigms.
-      </p>
-
-      <div class="download-box">
-        <h3>📥 Download Resources</h3>
-        <p>
-          A demonstration video of the trained SAC agent after 700 training episodes.
-        </p>
-        <div>
-          <a href="./sac_model_700.mp4" class="download-link secondary" download>
-            🎬 Download Demo Video (MP4)
-          </a>
-        </div>
-      </div>
+      <p><a href="https://github.com/alektebel/TFM-VIU-Diego-Rodriguez-Atencia-" rel="noopener noreferrer" target="_blank">Code of the experiments ↗</a></p>
 
     </article>
 <p class="back-row"><a href="/blog/blog.html">← all posts</a></p>
@@ -99,5 +88,6 @@
 <span class="copy">© 2026 Diego Rodríguez Atencia</span>
 </div>
 </footer>
+<script>if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('figure video');v.autoplay=false;v.pause()}</script>
 <script defer src="/assets/personal/margins.js"></script></body>
 </html>
