@@ -1,6 +1,6 @@
 {
  "generated_at": "2026-12-07T12:58:13",
- "order": "Anyformat prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
+ "order": "Prep track: AWS → infra → LLM → evals → agents; then RAG, MCP, harness, the machine stack",
  "brand": {
   "name": "forja",
   "tagline": "The hardest local challenges in this repo.",
