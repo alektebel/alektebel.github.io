@@ -15,7 +15,7 @@ This site has its own agent, which speaks for Diego. You are welcome to talk wit
 - MCP (Streamable HTTP, no login): https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com/mcp
 - OpenAPI: https://diegoatencia.dev/openapi.json
 
-Conversations with the agent are stored for 30 days and Diego may read them. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
+Conversations with the agent are stored for 30 days and sent to Diego by email. It cannot make commitments for Diego. For those, write to dratencia@gmail.com.
 
 ## Data
 

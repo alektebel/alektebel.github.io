@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,900&family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600&display=block">
 <style>body{margin:0}canvas{width:880px;height:660px;display:block}</style><canvas width="1320" height="990"></canvas>
 <script>
-/* The barrapp and unibox pictures on the home page, drawn frame by frame. render.mjs turns them into video.
+/* The barrapp, unibox and forja pictures on the home page, drawn frame by frame. render.mjs turns them into video.
    Drawn on 880 x 660; the carousel crops to 16:10, so what matters stays between y 55 and 605. */
 let c = document.querySelector('canvas').getContext('2d');
 const W = 880, H = 660, TAU = Math.PI * 2;
@@ -59,7 +59,7 @@ const figure = t => {
   const veil = 1 - span(t, 0, .25); if (veil) { c.globalAlpha = veil; c.fillStyle = ORANGE; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
 };
 // Real screens of the app, cut by render.mjs from the recordings on /barrapp/ (540 x 1200, 30 a second).
-const clips = { wait: [], replay: [] };
+const clips = { wait: [], replay: [], forja: [] };
 window.load = (name, urls) => Promise.all(urls.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => i); })).then(all => { clips[name] = all; return all.length; });
 const PHONE = { x: 494, y: 72, w: 344, h: 764 };
 const STEPS = [[5.7, 'FILM', 'YOUR SET'], [7.5, 'IT READS', 'EVERY REP'], [9.7, 'IT SPOTS', 'A BAD REP']];
@@ -154,7 +154,47 @@ const unibox = t => {
     box(x, y + 24, 826 - 458, 14, 7, '#ffffff26'); box(x, y + 24, Math.max(14, (826 - 458) * fill * v), 14, 7, MINT); c.globalAlpha = 1;
   });
 };
-const scenes = { barrapp, unibox };
+/* ---- forja: every blow on the anvil lights a row of the skill tree ---- */
+// Real challenges and real prerequisites, from forja/state.json. [logo, x, row, logos it grows from]; 'forja' is the anvil.
+const TREE = [
+  ['aws', 176, 0, ['forja']], ['llm', 440, 0, ['forja']], ['vgpu', 704, 0, ['forja']],
+  ['dynamo', 96, 1, ['aws']], ['deploy', 236, 1, ['aws']], ['autograd', 376, 1, ['llm']], ['rag', 524, 1, ['llm']], ['cpu', 704, 1, ['vgpu']],
+  ['hnsw', 400, 2, ['rag']], ['agents', 540, 2, ['rag']], ['os', 704, 2, ['cpu']],
+  ['queue', 300, 3, ['deploy', 'agents']], ['mcp', 500, 3, ['agents']], ['shell', 640, 3, ['os']], ['git', 768, 3, ['os']],
+];
+window.LOGOS = ['forja', ...TREE.map(n => n[0])];
+const HITS = [.95, 2.2, 3.45, 4.7], ROW = [374, 287, 200, 113], FACE = 497;
+const forja = t => {
+  const logo = Object.fromEntries(LOGOS.map((n, i) => [n, clips.forja[i]])), at = Object.fromEntries(TREE.map(([n, x, row]) => [n, [x, ROW[row], row]]));
+  c.fillStyle = '#0b0e13'; c.fillRect(0, 0, W, H);
+  const since = Math.min(...HITS.map(h => t >= h ? t - h : 9)), heat = Math.exp(-since * 3), done = 1 - span(t, 7.3, 7.9);
+  const glow = c.createRadialGradient(440, FACE, 10, 440, FACE, 420); glow.addColorStop(0, `rgba(255,150,50,${.16 + heat * .4})`); glow.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = glow; c.fillRect(0, 0, W, H);
+  const lit = row => clamp((t - HITS[row]) / .75) * done;
+  for (const [name, x, row, from] of TREE) for (const f of from) {
+    const [ax, ay] = f === 'forja' ? [440, FACE] : at[f], y = ROW[row], mid = (ay + y) / 2, k = ease(lit(row) / .6);
+    const path = () => { c.beginPath(); c.moveTo(ax, ay - (f === 'forja' ? 6 : 0)); c.bezierCurveTo(ax, mid, x, mid, x, y); c.stroke(); };
+    c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = '#262e39'; path();
+    if (k > 0) { c.save(); c.setLineDash([k * 520, 2000]); c.lineWidth = 4.5; c.strokeStyle = '#ffb648'; path(); c.restore(); }
+  }
+  for (const [name, x, row] of TREE) {
+    const k = clamp((lit(row) - .35) / .5), y = ROW[row], z = 72 * (k > 0 && done === 1 ? .55 + .45 * back(k) : 1);
+    box(x - 34, y - 34, 68, 68, 17, '#141a22'); c.strokeStyle = '#2c3542'; c.lineWidth = 2; c.stroke();
+    c.save(); c.globalAlpha = .2; c.filter = 'grayscale(1)'; c.drawImage(logo[name], x - 34, y - 34, 68, 68); c.restore();
+    if (k > 0) { c.globalAlpha = k; box(x - z / 2, y - z / 2, z, z, z * .25, '#141a22'); c.drawImage(logo[name], x - z / 2, y - z / 2, z, z); c.globalAlpha = 1; }
+  }
+  // The anvil and the hammer. It lifts slowly and falls fast.
+  c.save(); c.translate(0, heat * 3); c.drawImage(logo.forja, 326, 435, 228, 228); c.restore();
+  const next = HITS.find(h => h > t), after = 1 - Math.exp(-since * 9), rest = 26;
+  const lift = next === undefined ? rest * after + 8 * span(t, 5.4, 6) : next - t < .16 ? (rest + 8) * ((next - t) / .16) ** .6 : since > 8 ? rest + 8 : rest * after + 8 * ease(since / .9);
+  c.save(); c.translate(716, 520); c.rotate(lift * Math.PI / 180);
+  line([[-210, -23], [14, -23]], 17, '#8a5a34'); line([[-60, -23], [14, -23]], 21, '#5d3a20');
+  box(-262, -58, 62, 62 + 11, 9, '#cfd3da'); box(-262, -9, 62, 24, 7, '#f4f4f5'); c.restore();
+  // Sparks.
+  HITS.forEach((h, n) => { const s = t - h; if (s < 0 || s > .9) return; for (let i = 0; i < 26; i++) {
+    const a = -Math.PI * (.06 + .88 * rnd(i + n * 40)), v = 190 + 330 * rnd(i * 3 + n * 17), x = q => 484 + Math.cos(a) * v * q, y = q => FACE + Math.sin(a) * v * q + 620 * q * q, e = Math.max(0, s - .035);
+    c.globalAlpha = clamp(1.15 - s / .9); line([[x(e), y(e)], [x(s), y(s)]], 2 + 3 * rnd(i + 9), i % 3 ? '#ffc35a' : '#fff3d6'); } c.globalAlpha = 1; });
+};
+const scenes = { barrapp, unibox, forja };
 window.frame = (name, t) => { c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.globalAlpha = 1; scenes[name](t); };
 window.ready = Promise.all(['900 40px Archivo', '500 40px "Space Grotesk"', '600 40px "Space Grotesk"', '400 40px "Space Grotesk"', '500 20px "IBM Plex Mono"'].map(f => document.fonts.load(f))).then(() => true);
 </script>

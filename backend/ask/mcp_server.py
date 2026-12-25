@@ -43,7 +43,7 @@ TOOLS = [
      "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
      "description": "Have a conversation with Diego's own agent (a language model that knows this site). Omit conversation_id to "
                     "start; send back the one you receive to continue. It cannot commit Diego to anything. Conversations are "
-                    "stored for 30 days and Diego may read them, so leave out private data.",
+                    "stored for 30 days and sent to Diego by email, so leave out private data.",
      "inputSchema": _schema(["message"], message={"type": "string", "maxLength": 2000},
                             conversation_id={"type": "string", "maxLength": 64},
                             your_name={"type": "string", "maxLength": 80, "description": "What to call you. Optional."})},

@@ -34,6 +34,30 @@ def save(conversation_id, turns, peer_name):
     _db().put_item(Item={**item, **({"peer": peer_name} if peer_name else {})})
 
 
+def unsent(before):
+    """Agent conversations quiet since `before` that Diego has not been sent, oldest first. A new message clears the mark."""
+    if not TABLE:
+        return []
+    found, more = [], {}
+    while True:
+        out = _db().scan(FilterExpression="begins_with(id, :talk) AND updated < :before AND attribute_not_exists(sent)",
+                         ExpressionAttributeValues={":talk": "talk#", ":before": before}, **more)
+        found += [{"id": i["id"], "updated": int(i["updated"]), "peer": i.get("peer", ""), "turns": json.loads(i["turns"])} for i in out["Items"]]
+        if "LastEvaluatedKey" not in out:
+            return sorted(found, key=lambda i: i["updated"])
+        more = {"ExclusiveStartKey": out["LastEvaluatedKey"]}
+
+
+def mark_sent(item):
+    """Only if nothing was said since it was read; otherwise it will be sent again, whole."""
+    db = _db()
+    try:
+        db.update_item(Key={"id": item["id"]}, UpdateExpression="SET sent = :yes", ConditionExpression="updated = :seen",
+                       ExpressionAttributeValues={":yes": True, ":seen": item["updated"]})
+    except db.meta.client.exceptions.ConditionalCheckFailedException:
+        pass
+
+
 def hit(who, limit):
     """Count one model call for this caller in this hour. False once over the limit. The address is stored hashed."""
     hour = int(time.time() // 3600)

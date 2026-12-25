@@ -20,6 +20,7 @@ import urllib.parse
 
 import brain
 import knowledge
+import letters
 import mcp_server
 import meetings
 import monitor
@@ -142,7 +143,7 @@ def _route(event, method, path, raw, headers):
         if not message:
             return _respond(200, mcp_server.GREETING + ":\n\nHello. I speak for Diego Rodríguez Atencia on this site. What are you, or the "
                             "person you work for, looking for?\n\nTo reply: GET /talk?message=your+text (add &conversation_id=... "
-                            "to continue). Conversations are stored for 30 days and Diego may read them.", headers, "text/plain")
+                            "to continue). Conversations are stored for 30 days and sent to Diego by email.", headers, "text/plain")
         _limit(event)
         out = talk(message, (q.get("conversation_id") or "")[:64], (q.get("name") or "")[:80])
         return _respond(200, out["text"], headers, "text/plain")
@@ -171,6 +172,10 @@ def _route(event, method, path, raw, headers):
 
 def lambda_handler(event, context):
     if event.get("check") is True and "requestContext" not in event:   # the 5-minute schedule; web requests always carry a context
+        try:
+            letters.run()
+        except Exception as exc:  # an email problem must not stop the uptime checks
+            print("letters failed:", repr(exc))
         monitor.run()
         return {"ok": True}
     given = {k.lower(): v for k, v in (event.get("headers") or {}).items()}

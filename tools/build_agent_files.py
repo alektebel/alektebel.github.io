@@ -68,7 +68,7 @@ This site has its own agent, which speaks for Diego. You are welcome to talk wit
 - MCP (Streamable HTTP, no login): {API}/mcp
 - OpenAPI: {SITE}/openapi.json
 {meet if MEETINGS else ""}
-Conversations with the agent are stored for 30 days and Diego may read them. It cannot make commitments for Diego. For those, write to {contact}.
+Conversations with the agent are stored for 30 days and sent to Diego by email. It cannot make commitments for Diego. For those, write to {contact}.
 """
     data = f"""## Data
 

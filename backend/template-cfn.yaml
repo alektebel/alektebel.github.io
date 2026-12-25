@@ -24,7 +24,7 @@ Parameters:
     Type: String
     NoEcho: true
     Default: ''
-    Description: Where meeting requests are announced. AWS sends a confirmation link there first.
+    Description: Where meeting requests and finished agent conversations are sent. AWS sends a confirmation link there first.
   AllowedOrigin:
     Type: String
     Description: Comma-separated list of allowed CORS origins.
@@ -67,7 +67,7 @@ Resources:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
-                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:BatchGetItem]
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:BatchGetItem, dynamodb:Scan]
                 Resource: !GetAtt TalkTable.Arn
         - !If
           - HasNotify
@@ -76,7 +76,7 @@ Resources:
               Version: '2012-10-17'
               Statement:
                 - Effect: Allow
-                  Action: sns:Publish
+                  Action: [sns:Publish, sns:GetTopicAttributes]
                   Resource: !Ref MeetingRequests
           - !Ref AWS::NoValue
 
