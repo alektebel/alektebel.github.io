@@ -40,7 +40,7 @@
     }
   ],
   "education": [
-    "MSc Artificial Intelligence, Universidad Internacional de Valencia, 2023 to 2024, GPA 8.67/10. Thesis: deep reinforcement learning for prosthetic-hand control (18-DoF Allegro Hand in MuJoCo, recurrent PPO).",
+    "MSc Artificial Intelligence, Universidad Internacional de Valencia, 2023 to 2024, GPA 8.67/10. Thesis: deep reinforcement learning for prosthetic-hand control (18-DoF Allegro Hand in MuJoCo; SAC and PPO compared, and a SAC agent learned to grasp and lift a cube).",
     "BSc Mathematics, Universidad Autónoma de Madrid, with an exchange at Politecnico di Milano, 2018 to 2023. Thesis 9/10 on the fourth-order isotropic tensor in Navier-Stokes. Founded the university's AI student association (70+ members)."
   ],
   "skills": {
