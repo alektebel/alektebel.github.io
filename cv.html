@@ -1,5 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Diego Rodríguez Atencia — CV</title><meta content="Credit-risk and regulatory data at a large ECB-supervised Spanish bank. LLM systems, reinforcement learning and systems built from scratch." name="description"/><meta content="Diego Rodríguez Atencia — CV" property="og:title"/><meta content="Credit-risk and regulatory data at a large ECB-supervised Spanish bank. LLM systems, reinforcement learning and systems built from scratch." property="og:description"/><meta content="website" property="og:type"/><meta content="https://diegoatencia.dev/assets/personal/share.png" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><link href="/icon.svg" rel="icon" type="image/svg+xml"/><link href="https://diegoatencia.dev/cv.html" rel="canonical"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="/assets/personal/site.css" rel="stylesheet"/><link href="/assets/personal/orb.css" rel="stylesheet"/></head><body><a class="skip" href="#top">Skip to content</a><div style="background: #f7f1e1; color: #13224a; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Diego Rodríguez Atencia — CV</title><meta content="Credit-risk and regulatory data at a large ECB-supervised Spanish bank. LLM systems, reinforcement learning and systems built from scratch." name="description"/><meta content="Diego Rodríguez Atencia — CV" property="og:title"/><meta content="Credit-risk and regulatory data at a large ECB-supervised Spanish bank. LLM systems, reinforcement learning and systems built from scratch." property="og:description"/><meta content="website" property="og:type"/><meta content="https://diegoatencia.dev/assets/personal/share.png" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><link href="/icon.svg" rel="icon" type="image/svg+xml"/><link href="https://diegoatencia.dev/cv.html" rel="canonical"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="/assets/personal/site.css" rel="stylesheet"/><link href="/assets/personal/orb.css" rel="stylesheet"/><style>
+/* The PDF of the CV is this page, printed: tools/cv_pdf.py */
+@page { size: A4; margin: 13mm 15mm }
+@media print {
+  html { zoom: .66 }
+  body, body > div { background: #fff !important }
+  header, footer, .skip, #cv-pdf, #cv-check, main > section:has(.ask-form) { display: none !important }
+  main { padding: 0 !important; max-width: none !important }
+  main > section { padding: 18px 0 !important; gap: 8px 32px !important }
+  main > section:first-of-type { padding-top: 0 !important }
+  main > section:nth-last-of-type(2) { border-bottom: 0 !important }
+  main > section > div { gap: 16px 32px !important }
+  article, li, dl > div, section > div > div { break-inside: avoid }
+  article { break-inside: auto }
+  h2, h3 { break-after: avoid }
+}
+</style></head><body><a class="skip" href="#top">Skip to content</a><div style="background: #f7f1e1; color: #13224a; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.55">
 <!-- NAV -->
 <header style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 14px">
 <a href="/index.html" style="font-weight: 500; text-decoration: none">diego rodríguez atencia</a>
@@ -19,7 +35,8 @@
 <p style="margin: 16px 0 0; max-width: 640px; color: #33405f; text-wrap: pretty">Four years in credit-risk and regulatory data, mostly on site at a large ECB-supervised Spanish bank: I own end to end the LGD data pipeline behind its loan-loss provisions and regulatory capital. Outside the day job I build ML systems from scratch — LLM fine-tuning, reinforcement learning, agents and the infrastructure under them.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-family: 'IBM Plex Mono', monospace; font-size: 14px">
-<a href="/assets/personal/cv.pdf" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: #13224a; color: #f7f1e1; text-decoration: none">download pdf ↓</a>
+<a id="cv-pdf" href="mailto:dratencia@gmail.com?subject=Your%20CV%20as%20a%20PDF" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: #13224a; color: #f7f1e1; text-decoration: none">ask me for the pdf</a>
+<div id="cv-check" role="status" style="max-width: 320px; font-size: 14px"></div>
 <div style="display: flex; flex-wrap: wrap; gap: 4px 20px">
 <a href="mailto:dratencia@gmail.com" style="padding: 6px 0">dratencia@gmail.com</a>
 <a class="github-link" href="https://github.com/alektebel" rel="noopener noreferrer" style="padding: 6px 0" target="_blank"><svg aria-hidden="true" class="github-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.605-2.665-.304-5.466-1.332-5.466-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.5 11.5 0 0 1 6.006 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.91 1.235 3.221 0 4.61-2.805 5.624-5.476 5.921.43.372.823 1.102.823 2.222v3.293c0 .32.216.694.825.576C20.565 22.092 24 17.596 24 12.297 24 5.67 18.627.297 12 .297z" fill="currentColor"></path></svg>github</a>
@@ -36,13 +53,13 @@
 <h3 style="margin: 0; font-size: 21px; font-weight: 600">PwC Spain <span style="font-weight: 400">— Financial Risk</span></h3>
 <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5a6583">nov 2023 – now</span>
 </div>
-<p style="margin: 4px 0 0; color: #5a6583; font-size: 15px">Senior Associate, Data (promoted from Data Analyst, Jun 2025) · on site at a large ECB-supervised Spanish bank since April 2024</p>
+<p style="margin: 4px 0 0; color: #5a6583; font-size: 15px">Senior Associate, Data (promoted from Data Analyst, Jun 2025) · on site at a large ECB-supervised Spanish bank</p>
 <ul style="margin: 14px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #33405f; text-wrap: pretty">
-<li>Own end to end the LGD data pipeline behind the bank's loan-loss provisions and regulatory capital: 60M+ rows across SQL, SAS and Oracle, from schema design to reconciliation against official figures before every regulatory submission. Built statistical checks that tell legitimate loads from broken upstream feeds, catching data incidents before they reach the bank's credit-risk models.</li>
-<li>Run the client relationship autonomously: agree scope, priorities, goals and deadlines directly with the bank's risk and data managers. Earned 8 consecutive quarterly contract renewals and played a decisive role in winning 3 additional projects, staffed with two junior analysts I supervise.</li>
+<li>Own end to end the LGD data pipeline behind the bank's loan-loss provisions and regulatory capital: tens of millions of rows across SQL, SAS and Oracle, from schema design to reconciliation against official figures before every regulatory submission. Built statistical checks that tell legitimate loads from broken upstream feeds, catching data incidents before they reach the bank's credit-risk models.</li>
+<li>Run the client relationship autonomously: agree scope, priorities, goals and deadlines directly with the bank's risk and data managers, and supervise two junior analysts.</li>
 <li>Own an AWS Lambda in production that turns LLM-generated audit aggregations stored in DynamoDB into the entity's approved Word deliverable via an in-house XML templating library: variable input, three languages, numeric tolerance.</li>
-<li>Signed off UAT on the SAS → Oracle migration of the LGD database: the new implementation was closed to inspection, so I independently re-derived ~20k lines of business logic from the requirements and legacy code, and reconciled outputs against it.</li>
-<li>Closed 45 of 50 outstanding audit findings on data quality and the default definition, some open since 2021: rewrote the classification rules in SQL, backfilled historical portfolios and reconciled old against new.</li>
+<li>Signed off acceptance testing on a SAS → Oracle migration: independently re-derived the business logic from the requirements and legacy code, and reconciled the outputs.</li>
+<li>Improved data quality around the default definition: rewrote the classification rules in SQL, backfilled historical portfolios and reconciled old against new.</li>
 <li>Built a FINREP/COREP reconciliation tool against stress-test templates, directing two other junior analysts; used in the last three stress-test cycles.</li>
 <li>Leading a data-quality tool that derives controls from field dictionaries, writes them in plain language and compiles them to SQL.</li>
 <li>Designed the validation framework for the LLM that writes those controls: a clean PD/LGD base with 21 errors seeded from EBA/GL/2017/16, an executable oracle per error so the ground truth is itself checked, and scoring that attributes each failure to schema linking, retrieval or control generation while penalising false positives.</li>
@@ -155,4 +172,53 @@
 <span style="padding: 8px 0; color: #5a6583">© 2026 Diego Rodríguez Atencia</span>
 </div>
 </footer>
-</div><script defer="" src="/assets/personal/site.js"></script><script defer src="/assets/personal/orb.js"></script><script defer src="/assets/personal/margins.js"></script></body></html>
+</div><script defer="" src="/assets/personal/site.js"></script><script defer src="/assets/personal/orb.js"></script><script defer src="/assets/personal/margins.js"></script><script>
+/* The PDF is sent by the backend after a Turnstile check. Without a site key the button stays an email link. */
+(() => {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const KEY = local ? '1x00000000000000000000AA' : '';   // the local one is Cloudflare's public test key
+  const API = local ? '' : 'https://20rv2a9if4.execute-api.eu-west-1.amazonaws.com';
+  const button = document.getElementById('cv-pdf'), box = document.getElementById('cv-check');
+  if (!KEY) return;
+  const mail = button.href;
+  button.textContent = 'download pdf ↓';
+  button.href = '#cv-check';
+  button.setAttribute('role', 'button');
+  const sorry = text => {
+    box.textContent = text + ' ';
+    const a = document.createElement('a');
+    a.href = mail; a.textContent = 'Ask me by email'; box.append(a);
+  };
+  const send = async token => {
+    try {
+      const response = await fetch(API + '/cv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+      if (!response.ok) throw new Error(response.status);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = 'Diego_Rodriguez_Atencia_CV.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      box.textContent = 'Downloaded.';
+    } catch { sorry('The download did not work.'); }
+    busy = false;
+  };
+  let busy = false;
+  const check = () => {
+    box.replaceChildren();
+    const spot = box.appendChild(document.createElement('div'));
+    turnstile.render(spot, { sitekey: KEY, action: 'cv', theme: 'light', callback: send, 'error-callback': () => { busy = false; sorry('The check did not load.'); return true; } });
+  };
+  button.addEventListener('click', event => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    if (window.turnstile) return check();
+    box.textContent = 'One quick check…';
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = check;
+    script.onerror = () => { busy = false; sorry('The check did not load.'); };
+    document.head.append(script);
+  });
+})();
+</script></body></html>

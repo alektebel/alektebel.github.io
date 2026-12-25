@@ -173,6 +173,13 @@ Resources:
       RouteKey: 'ANY /mcp'
       Target: !Sub 'integrations/${HttpIntegration}'
 
+  CvRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'ANY /cv'
+      Target: !Sub 'integrations/${HttpIntegration}'
+
   HealthRoute:
     Type: AWS::ApiGatewayV2::Route
     Properties:

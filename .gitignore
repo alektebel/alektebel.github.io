@@ -4,3 +4,6 @@ __pycache__/
 
 # Master thesis files
 13-10-2025 - memoria - v3 - definitiva.pdf
+
+# The CV with contact details: only inside the Lambda package, never public
+backend/ask/cv.pdf

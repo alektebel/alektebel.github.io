@@ -7,6 +7,7 @@
   /talk and every MCP tool need proof of who is calling: a Web Bot Auth signature from a domain Diego allows
   (botauth.py), or an access code he gave out (Authorization: Bearer <code>, or code=). Both: tools/invite.py
   GET/POST /meetings                                         free times and meeting requests, see meetings.py
+  POST /cv    {"token"}                                      the CV as a PDF, after a captcha, see resume.py
   GET  /health                                               no model call
   GET  /status                                               measured uptime, see monitor.py
 
@@ -28,6 +29,7 @@ import letters
 import mcp_server
 import meetings
 import monitor
+import resume
 import store
 
 ORIGINS = [o.strip() for o in os.environ.get(
@@ -199,7 +201,7 @@ def _route(event, method, path, raw, headers):
         _screen(event, message)
         out = talk(message, (q.get("conversation_id") or "")[:64], name)
         return _respond(200, out["text"], headers, "text/plain")
-    if method != "POST" or path not in ("/ask", "/talk", "/meetings"):
+    if method != "POST" or path not in ("/ask", "/talk", "/meetings", "/cv"):
         raise Refused(404, "not found")
     try:
         payload = json.loads(raw or "{}")
@@ -209,6 +211,16 @@ def _route(event, method, path, raw, headers):
         raise Refused(400, "body must be a JSON object")
     if path == "/meetings":
         return _respond(200, meet(event, payload), headers)
+    if path == "/cv":
+        _limit(event)
+        try:
+            data = resume.pdf(payload.get("token"), event.get("requestContext", {}).get("http", {}).get("sourceIp", ""))
+        except resume.Closed:
+            raise Refused(503, f"The PDF cannot be downloaded right now. Write to {knowledge.CONTACT}.") from None
+        if not data:
+            raise Refused(403, "The check did not pass. Please try again.")
+        return {"statusCode": 200, "isBase64Encoded": True, "body": data, "headers": {
+            **headers, "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Diego_Rodriguez_Atencia_CV.pdf"'}}
     if path == "/talk":
         name = guest(event, payload.get("code"))
     if path == "/ask":

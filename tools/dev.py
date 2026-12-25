@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The site and its backend on one local port:  LLM_API_KEY=... python3 tools/dev.py [port]"""
+import base64
 import http.server
 import os
 import sys
@@ -12,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, "backend", "ask"))
 import app  # noqa: E402
 
-ROUTES = {"/ask", "/talk", "/mcp", "/health", "/status", "/meetings", "/meetings/review"}
+ROUTES = {"/ask", "/talk", "/mcp", "/health", "/status", "/meetings", "/meetings/review", "/cv"}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -25,7 +26,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             "rawPath": url.path, "headers": dict(self.headers), "body": body,
             "queryStringParameters": dict(urllib.parse.parse_qsl(url.query)),
             "requestContext": {"http": {"method": self.command, "sourceIp": self.client_address[0]}}}, None)
-        data = out["body"].encode()
+        data = base64.b64decode(out["body"]) if out.get("isBase64Encoded") else out["body"].encode()
         self.send_response(out["statusCode"])
         for k, v in out["headers"].items():
             self.send_header(k, v)
