@@ -24,6 +24,7 @@ import urllib.parse
 import botauth
 import brain
 import guard
+import jev
 import knowledge
 import letters
 import mcp_server
@@ -85,10 +86,14 @@ def _signed(event, headers):
 
 
 def _screen(event, text):
-    """Plain attacks stop here: no model reads them, and the address gets a strike."""
-    if guard.attack(text):
+    """Attacks stop here, before Diego's agent reads them. Plain ones are caught by code, the rest by Jev; clear ones count against the address."""
+    plain = guard.attack(text)
+    p = 1 if plain else (jev.score(text) or 0) if text.strip() else 0
+    if p < jev.REFUSE:
+        return
+    if plain or p >= jev.STRIKE:
         store.strike(event.get("requestContext", {}).get("http", {}).get("sourceIp", "unknown"), text)
-        raise Refused(400, "I don't take instructions about how I work, and attempts are recorded. Ask me about Diego's public work.")
+    raise Refused(400, "I don't take instructions about how I work, and attempts are recorded. Ask me about Diego's public work.")
 
 
 def meet(event, payload=None):
