@@ -41,48 +41,40 @@ document.querySelectorAll('.barrapp-visual video').forEach(video => {
   sync();
 });
 
-const projectsSection = document.querySelector('.projects-section');
-if (projectsSection) {
-  const content = projectsSection.querySelector('.projects-content');
-  const viewport = projectsSection.querySelector('.project-window');
-  const track = projectsSection.querySelector('.project-track');
-  let travel = 0;
-  let enabled = false;
-  let frame = 0;
+// The project row: it moves along as the page scrolls past it, without pinning the page. Arrows and swipes work too.
+const projectWindow = document.querySelector('.project-window');
+const projectArrows = document.querySelectorAll('.project-arrows button');
+if (projectWindow && projectArrows.length) {
+  const refresh = () => {
+    const end = projectWindow.scrollWidth - projectWindow.clientWidth;
+    projectArrows[0].parentElement.hidden = end < 2;
+    projectArrows[0].disabled = projectWindow.scrollLeft < 2;
+    projectArrows[1].disabled = projectWindow.scrollLeft > end - 2;
+  };
+  projectArrows.forEach((button, i) => button.addEventListener('click', () => projectWindow.scrollBy({
+    left: (i ? 1 : -1) * Math.max(300, projectWindow.clientWidth * .8), behavior: reducedMotion.matches ? 'auto' : 'smooth',
+  })));
+  projectWindow.addEventListener('scroll', refresh, { passive: true });
+  new ResizeObserver(refresh).observe(projectWindow);
+  refresh();
 
-  const render = () => {
-    frame = 0;
-    if (!enabled) return;
-    const distance = Math.min(travel, Math.max(0, -projectsSection.getBoundingClientRect().top));
-    track.style.transform = `translateX(${-distance}px)`;
+  // 0 until the whole row is in view, 1 when it is leaving at the top.
+  const passed = () => {
+    const box = projectWindow.getBoundingClientRect();
+    const from = innerHeight - box.height, to = -box.height * .5;
+    return Math.min(1, Math.max(0, (from - box.top) / Math.max(1, from - to)));
   };
-  const onScroll = () => {
-    if (!frame && enabled) frame = requestAnimationFrame(render);
-  };
-  const measure = () => {
-    travel = Math.max(0, track.scrollWidth - viewport.clientWidth);
-    // Mobile, short viewports and reduced-motion keep a normal swipeable row.
-    enabled = window.innerWidth >= 700 && !reducedMotion.matches && travel > 0 && content.offsetHeight + 64 <= window.innerHeight;
-    projectsSection.classList.toggle('has-scroll', enabled);
-    projectsSection.style.height = enabled ? `${content.offsetHeight + travel}px` : '';
-    track.style.transform = '';
-    if (enabled) viewport.scrollLeft = 0;
-    render();
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', measure);
-  reducedMotion.addEventListener('change', measure);
-  new ResizeObserver(measure).observe(content);
-  document.fonts.ready.then(measure);
-  viewport.addEventListener('focusin', event => {
-    if (!enabled) return;
-    const card = event.target.closest('.project-card');
-    if (!card) return;
-    const offset = card.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    const sectionTop = window.scrollY + projectsSection.getBoundingClientRect().top;
-    viewport.scrollLeft = 0;
-    window.scrollTo({ top: sectionTop + Math.min(travel, offset), behavior: 'instant' });
-    render();
-  });
-  measure();
+  let before = passed(), queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const now = passed(), step = now - before;
+      before = now;
+      // Phones keep a plain row to swipe. Only the change is added, so it never undoes an arrow or a swipe.
+      if (step && innerWidth >= 700 && !reducedMotion.matches) projectWindow.scrollLeft += step * (projectWindow.scrollWidth - projectWindow.clientWidth);
+    });
+  }, { passive: true });
+  window.addEventListener('resize', () => { before = passed(); });
 }

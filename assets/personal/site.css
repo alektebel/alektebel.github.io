@@ -22,17 +22,21 @@ button{cursor:pointer}
 @media(max-width:640px){.hero-gallery{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;flex-basis:100%!important}.hero-gallery img{width:100%!important;aspect-ratio:3 / 4!important;object-fit:cover!important}}
 .github-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .github-icon{display:block;width:14px;height:14px;flex:none}
-/* Vertical scroll drives the project row sideways on wide viewports. */
 .projects-section{margin-top:24px;margin-bottom:0}
 .projects-content{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px);width:100%}
 .project-window{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#8b93ab transparent}
+/* The arrows sit on the heading's line. */
+.projects-content{position:relative}
+.project-arrows{position:absolute;right:clamp(16px,4vw,48px);top:-6px;display:flex;gap:6px}
+.project-arrows[hidden]{display:none}
+.project-arrows button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #13224a;border-radius:50%;background:none;color:#13224a;cursor:pointer}
+.project-arrows button:hover:not(:disabled){background:#13224a;color:#f7f1e1}
+.project-arrows button:disabled{opacity:.3;cursor:default}
+.project-arrows svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .project-track{width:max-content}
 .project-group{display:flex;gap:32px}
 .project-card{width:min(350px,78vw);flex:none}
 .project-card>a:first-child,.project-card>.unibox-visual,.project-card>.barrapp-visual,.project-card>.primigenia-visual{height:auto;aspect-ratio:4 / 3}
-.projects-section.has-scroll .projects-sticky{position:sticky;top:0}
-.projects-section.has-scroll .project-window{overflow:hidden}
-.projects-section.has-scroll .project-track{will-change:transform}
 .barrapp-visual{display:flex;align-items:center;justify-content:center;gap:10px;aspect-ratio:4 / 3;overflow:hidden;background:#ece4cd;padding:12px;box-sizing:border-box}
 .barrapp-visual video{display:block;height:100%;width:auto;max-width:calc(50% - 5px);object-fit:contain;border-radius:18px;box-shadow:0 0 0 1px #d5cbb0,0 10px 24px #13224a14;background:#f7f1e1}
 .unibox-visual{aspect-ratio:4 / 3;display:block;overflow:hidden;background:#ece4cd}

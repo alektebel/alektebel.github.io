@@ -96,8 +96,12 @@ cd backend/ask && zip -r ../ask.zip *.py *.json memory.md
 aws s3 cp ../ask.zip s3://<CodeBucket>/ask-site/ask-<date>.zip  # a new key, so CloudFormation sees new code
 aws cloudformation deploy --region eu-west-1 --template-file ../template-cfn.yaml \
   --stack-name <the ask stack> --capabilities CAPABILITY_IAM \
-  --parameter-overrides CodeBucket=<CodeBucket> CodeKey=ask-site/ask-<date>.zip ApiKeyValue=<QDivZero key> LlmBaseUrl=https://api.qdiv0.com/v1
+  --parameter-overrides CodeBucket=<CodeBucket> CodeKey=ask-site/ask-<date>.zip
 ```
+
+The LLM key and the Google access live in one encrypted Parameter Store entry, `/ask-site/config`:
+`{"api_key": "...", "google": null}`. For meetings, `google` holds the file `tools/google_calendar.py` writes.
+After changing it, deploy with a new `CodeKey` so running copies pick it up.
 
 ### Backends
 

@@ -1,12 +1,6 @@
 {
   "projects": [
     {
-      "name": "agentproof",
-      "status": "study, December 2026",
-      "url": "https://diegoatencia.dev/agentproof/",
-      "summary": "Can AI assistants find your business? 703 answers from Claude, ChatGPT and Mistral about 14 Madrid interior design studios, checked against each studio's own site. Pilots are open for any kind of business."
-    },
-    {
       "name": "The Fade Test",
       "status": "alpha access on request",
       "url": "https://diegoatencia.dev/fade-test/",

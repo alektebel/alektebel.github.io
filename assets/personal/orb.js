@@ -28,8 +28,8 @@
     found: {
       ask: t('Does AI recommend my company?', '¿La IA recomienda mi empresa?'),
       say: t(
-        `Diego measures exactly that. The Fade Test describes your company without its name and sees when AI recognizes it and when it recommends it: ${site('/fade-test/')}\n\nAgentproof did it for 14 Madrid design studios, and pilots are open: ${site('/agentproof/')}\n\nWhat does your company do?`,
-        `Diego mide justo eso. The Fade Test describe tu empresa sin decir el nombre y mira cuándo la IA la reconoce y cuándo la recomienda: ${site('/fade-test/')}\n\nAgentproof lo hizo con 14 estudios de interiorismo de Madrid, y hay pilotos abiertos: ${site('/agentproof/')}\n\n¿A qué se dedica tu empresa?`),
+        `Diego measures exactly that. The Fade Test describes your company without its name and sees when AI recognizes it and when it recommends it: ${site('/fade-test/')}\n\nWhat does your company do?`,
+        `Diego mide justo eso. The Fade Test describe tu empresa sin decir el nombre y mira cuándo la IA la reconoce y cuándo la recomienda: ${site('/fade-test/')}\n\n¿A qué se dedica tu empresa?`),
     },
     play: {
       ask: t('Show me something fun', 'Enséñame algo divertido'),
@@ -70,7 +70,86 @@
   /* ---- The sphere ---- */
   const mood = { busy: false, x: 0, y: 0 };
   addEventListener('pointermove', e => { mood.x = e.clientX; mood.y = e.clientY; }, { passive: true });
+  // Magnetic ink: dark liquid with soft spikes. Drawn on the graphics card; without one, the dotted sphere below.
+  const INK = `precision highp float;
+uniform vec2 look; uniform float size, t, e;
+float ink(vec3 p){
+  vec3 q = p - vec3(look*.06, 0.); float r = length(q), s = 0.; vec3 n = q/max(r, .001);
+  for (int i = 0; i < 18; i++){
+    float f = float(i), y = 1. - (2.*f + 1.)/18., a = f*2.39996 + t*.22, c = sqrt(1. - y*y);
+    s += pow(max(dot(n, vec3(cos(a)*c, y, sin(a)*c)), 0.), 26.)*(.55 + .45*sin(t*1.7 + f*1.9));
+  }
+  return r - .64 - s*(.17 + .13*e);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy/size*2. - 1.)*1.0;
+  vec3 o = vec3(uv, 1.7), d = vec3(0., 0., -1.);
+  float s = 0., m = 9.; bool hit = false;
+  if (length(uv) < 1.02) for (int i = 0; i < 64; i++){ float h = ink(o + d*s); m = min(m, h); if (h < .002){ hit = true; break; } s += h*.5; if (s > 2.6) break; }
+  float edge = hit ? 1. : 1. - smoothstep(0., 3./size, m);
+  if (edge <= 0.){ gl_FragColor = vec4(0.); return; }
+  vec3 p = o + d*min(s, 1.7); vec2 k = vec2(.004, 0.);
+  vec3 n = normalize(vec3(ink(p+k.xyy)-ink(p-k.xyy), ink(p+k.yxy)-ink(p-k.yxy), ink(p+k.yyx)-ink(p-k.yyx)));
+  vec3 r = reflect(d, n); float rim = pow(1. - clamp(n.z, 0., 1.), 2.);
+  vec3 col = mix(vec3(.02, .03, .09), vec3(.10, .19, .52), smoothstep(-.6, .9, r.y));
+  col += vec3(.30, .45, 1.)*rim*.75;
+  col += vec3(1., .45, .36)*pow(max(dot(n, normalize(vec3(.75, -.6, .25))), 0.), 4.)*.55;
+  col = mix(col, vec3(1.), smoothstep(.86, .97, dot(r, normalize(vec3(-.5, .75, .6)))));
+  gl_FragColor = vec4(clamp(col, 0., 1.)*edge, edge);
+}`;
+  const liquid = (canvas, real) => {
+    // Tried on a spare canvas first: a canvas that has had a graphics context cannot go back to plain drawing.
+    if (!real) { const spare = liquid(document.createElement('canvas'), true); return spare ? liquid(canvas, true) : false; }
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const program = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, INK]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.bindAttribLocation(program, 0, 'p');
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('orb', gl.getProgramInfoLog(program)); return false; }
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const at = name => gl.getUniformLocation(program, name), look = at('look'), size = at('size'), t = at('t'), e = at('e');
+    if (!canvas.className) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return true; }
+    let clock = 2, energy = 0, last = 0, x = 0, y = 0, slow = 0, frames = 0;
+    const paint = time => {
+      const box = canvas.getBoundingClientRect(), px = Math.round(canvas.clientWidth * (slow > 12 ? .6 : Math.min(devicePixelRatio || 1, 2)));
+      if (!px) return;
+      if (canvas.width !== px) canvas.width = canvas.height = px;
+      const step = Math.min(50, time - last) / 1000;
+      last = time;
+      energy += ((mood.busy ? 1 : 0) - energy) * Math.min(1, step * 4);
+      clock += step * (1 + energy * 4);
+      // It leans towards the pointer; before there is one, towards the page.
+      const dx = (mood.x || box.left - 200) - box.left - box.width / 2, dy = (mood.y || box.top - 120) - box.top - box.height / 2, d = Math.hypot(dx, dy) + 60;
+      x += (dx / d - x) * Math.min(1, step * 6);
+      y += (-dy / d - y) * Math.min(1, step * 6);
+      gl.viewport(0, 0, px, px);
+      gl.uniform2f(look, x, y); gl.uniform1f(size, px); gl.uniform1f(t, clock); gl.uniform1f(e, energy);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const loop = time => {
+      if (canvas.offsetParent !== null || canvas.closest('.orb:not([hidden]), .orb-panel:not([hidden])')) {
+        // No real graphics card: after a dozen late frames, draw it smaller and less often.
+        if (last && slow <= 12 && time - last > 40 && time - last < 400) slow++;
+        if (slow <= 12 || ++frames % 5 === 0) paint(time);
+      }
+      if (!calm.matches || mood.busy) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    return () => requestAnimationFrame(paint);
+  };
   const sphere = (canvas, count) => {
+    const alive = liquid(canvas);
+    if (alive) return alive;
     const ctx = canvas.getContext('2d');
     // Evenly spread points: a Fibonacci lattice.
     const points = Array.from({ length: count }, (_, i) => {
