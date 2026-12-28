@@ -5,31 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidad — barrapp</title>
 <meta name="description" content="Política de Privacidad de la aplicación barrapp para Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f7f5; --panel:#ffffff; --fg:#191c1b; --muted:#5c6360;
-    --line:#e2e4e1; --accent:#0f6b5a; --accent-soft:#e6f1ee;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#101413; --panel:#171c1a; --fg:#e8ece9; --muted:#9aa5a0;
-      --line:#28302d; --accent:#5fd3b8; --accent-soft:#12251f;
-    }
+    --bg:#12174f; --panel:#1a2062; --fg:#ffffff; --muted:#bfc4f2;
+    --line:#30378a; --accent:#ffd21f; --accent-soft:#262c78;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--fg);
-    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font:16px/1.65 Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     padding:32px 20px 72px;
   }
   main{max-width:760px; margin:0 auto}
   header{border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:28px}
   .brand{
-    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--accent); background:var(--accent-soft);
-    padding:4px 10px; border-radius:999px; margin-bottom:14px;
+    display:inline-block; font:400 24px/1 "Archivo Black",system-ui,sans-serif;
+    color:var(--fg); text-decoration:none; margin-bottom:26px;
   }
+  h1,h2{font-family:"Archivo Black",system-ui,sans-serif; font-weight:400}
   h1{font-size:clamp(26px,5vw,36px); line-height:1.15; margin:0 0 10px; letter-spacing:-.02em}
   .updated{color:var(--muted); font-size:14px; margin:0}
   h2{font-size:19px; margin:38px 0 12px; letter-spacing:-.01em}
@@ -60,7 +58,7 @@
   a{color:var(--accent)}
   @media print{
     body{background:#fff; color:#000; padding:0}
-    :root{--panel:#fff; --line:#ccc; --muted:#444; --accent:#000; --accent-soft:#fff}
+    :root{--bg:#fff; --fg:#000; --panel:#fff; --line:#ccc; --muted:#444; --accent:#000; --accent-soft:#fff; color-scheme:light}
     h2{page-break-after:avoid}
   }
 </style>
@@ -68,7 +66,7 @@
 <body>
 <main>
   <header>
-    <span class="brand">barrapp</span>
+    <a class="brand" href="index.html">barrapp</a><br>
     <h1>Política de Privacidad</h1>
     <p class="updated">Última actualización: 28 de diciembre de 2026</p>
   </header>
@@ -93,9 +91,8 @@
 
   <h3>El vídeo que eliges</h3>
   <p>
-    El clip que seleccionas o grabas se sube a nuestro servidor en Amazon Web
-    Services para analizarlo. La app usa el selector y la cámara del sistema:
-    barrapp no pide permiso de cámara, y para elegir un vídeo tú no necesita
+    El vídeo que seleccionas se sube a nuestro servidor en Amazon Web
+    Services para analizarlo. La app usa el selector de vídeos de Android: barrapp no pide permiso de cámara, y para elegir un vídeo tú no necesita
     acceso a tu galería.
   </p>
 
@@ -118,8 +115,7 @@
 
   <h3>Identificador de dispositivo</h3>
   <p>
-    En el teléfono se genera un identificador aleatorio (un UUID) que se guarda
-    solo en tu dispositivo. Sirve para asociar tu historial a este teléfono sin
+    En el teléfono se genera un identificador aleatorio (un UUID) que se guarda en tu dispositivo y acompaña a lo que envías. Sirve para asociar tu historial a este teléfono sin
     necesidad de nombre, correo ni cuenta de Google. Puedes usar barrapp de forma
     totalmente anónima.
   </p>
@@ -156,7 +152,7 @@
 
   <h3>Asistente de objetivos (opcional)</h3>
   <p>
-    Los mensajes que escribes en el chat de objetivos se envían a nuestro servidor
+    La versión actual no tiene este chat. En las versiones que lo tienen, los mensajes que escribes en él se envían a nuestro servidor
     y a un proveedor externo de inteligencia artificial (QDivZero, modelos
     Qwen) para generar tu perfil. El perfil resultante
     (nombre, edad, frecuencia de entrenamiento y objetivo) se guarda en tu
@@ -181,7 +177,7 @@
 
   <h3>Notificaciones</h3>
   <p>
-    La app usa notificaciones locales (por ejemplo, tu revisión semanal). No tratan
+    La app usa notificaciones locales (por ejemplo, el resultado de una serie o tu revisión semanal). No tratan
     datos personales más allá de lo necesario para mostrarlas.
   </p>
 
@@ -239,14 +235,16 @@
   <ul>
     <li>
       <strong>Vídeo:</strong> se borra automáticamente <strong>30 días</strong>
-      después de subirlo. Puedes borrarlo antes desde la pantalla del informe de
-      la sesión.
+      después de subirlo. Si quieres que lo borremos antes, escríbenos al correo de contacto.
     </li>
     <li>
-      <strong>Resultados y trazas:</strong> mientras mantengas tu historial. Al
-      borrar una sesión se elimina también su registro, su fecha y el recuento
+      <strong>Resultados:</strong> mientras mantengas tu historial. Si nos pides borrar una
+      serie, eliminamos también su registro, su fecha y el recuento
       que corrigieras. La base de datos guarda copias de seguridad de los últimos
       35 días.
+    </li>
+    <li>
+      <strong>Trazas técnicas:</strong> 90 días.
     </li>
     <li>
       <strong>Mensajes que nos envías:</strong> hasta que nos pidas borrarlos. El
@@ -289,9 +287,9 @@
 
   <h2>8. Lo que barrapp no es</h2>
   <p>
-    Los números son mediciones, no un diagnóstico, un plan de entrenamiento ni una
-    afirmación de que una repetición sea "buena" o "mala". No sustituyen el
-    consejo de un profesional sanitario.
+    La nota y los fallos son una estimación hecha a partir de tu vídeo, y puede
+    equivocarse. Las series que propone la app son orientativas. Nada de esto es un
+    diagnóstico ni sustituye el consejo de un profesional sanitario.
   </p>
 
   <h2>9. Cambios en esta política</h2>
@@ -302,12 +300,12 @@
 
   <h2>10. Contacto</h2>
   <div class="contact">
-    Para cualquier duda sobre privacidad, usa el correo de contacto de la ficha de
-    barrapp en Google Play.
+    Para cualquier duda sobre privacidad, escribe a
+    <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>.
   </div>
 
   <footer>
-    <a href="index.html">barrapp</a> · Política de Privacidad · 24 de diciembre de 2026 · <a href="eliminar-cuenta.html">Eliminar cuenta</a>
+    <a href="index.html">barrapp</a> · Política de Privacidad · 28 de diciembre de 2026 · <a href="eliminar-cuenta.html">Eliminar cuenta</a>
   </footer>
 </main>
 </body>

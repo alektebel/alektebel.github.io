@@ -5,31 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eliminar tu cuenta — barrapp</title>
 <meta name="description" content="Cómo solicitar la eliminación de tu cuenta de barrapp y de los datos asociados, qué se borra y qué se conserva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f7f5; --panel:#ffffff; --fg:#191c1b; --muted:#5c6360;
-    --line:#e2e4e1; --accent:#0f6b5a; --accent-soft:#e6f1ee;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#101413; --panel:#171c1a; --fg:#e8ece9; --muted:#9aa5a0;
-      --line:#28302d; --accent:#5fd3b8; --accent-soft:#12251f;
-    }
+    --bg:#12174f; --panel:#1a2062; --fg:#ffffff; --muted:#bfc4f2;
+    --line:#30378a; --accent:#ffd21f; --accent-soft:#262c78;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--fg);
-    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font:16px/1.65 Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     padding:32px 20px 72px;
   }
   main{max-width:760px; margin:0 auto}
   header{border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:28px}
   .brand{
-    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--accent); background:var(--accent-soft);
-    padding:4px 10px; border-radius:999px; margin-bottom:14px;
+    display:inline-block; font:400 24px/1 "Archivo Black",system-ui,sans-serif;
+    color:var(--fg); text-decoration:none; margin-bottom:26px;
   }
+  h1,h2{font-family:"Archivo Black",system-ui,sans-serif; font-weight:400}
   h1{font-size:clamp(26px,5vw,36px); line-height:1.15; margin:0 0 10px; letter-spacing:-.02em}
   .updated{color:var(--muted); font-size:14px; margin:0}
   h2{font-size:19px; margin:38px 0 12px; letter-spacing:-.01em}
@@ -79,6 +77,12 @@
   }
   td:first-child{font-weight:600}
   .keep{color:var(--muted)}
+  @media (max-width:600px){
+    table{min-width:0} thead{display:none}
+    tr{display:block; padding:14px 0; border-bottom:1px solid var(--line)}
+    td{display:block; padding:2px 0; border:0}
+    td:nth-child(2){color:var(--muted)}
+  }
   footer{
     margin-top:44px; padding-top:20px; border-top:1px solid var(--line);
     color:var(--muted); font-size:13.5px;
@@ -87,7 +91,7 @@
   .en{margin-top:52px; padding-top:28px; border-top:1px solid var(--line)}
   @media print{
     body{background:#fff; color:#000; padding:0}
-    :root{--panel:#fff; --line:#ccc; --muted:#444; --accent:#000; --accent-soft:#fff}
+    :root{--bg:#fff; --fg:#000; --panel:#fff; --line:#ccc; --muted:#444; --accent:#000; --accent-soft:#fff; color-scheme:light}
     h2{page-break-after:avoid}
   }
 </style>
@@ -95,7 +99,7 @@
 <body>
 <main>
   <header>
-    <span class="brand">barrapp</span>
+    <a class="brand" href="index.html">barrapp</a><br>
     <h1>Eliminar tu cuenta y tus datos</h1>
     <p class="updated">Última actualización: 28 de diciembre de 2026</p>
   </header>
@@ -107,7 +111,7 @@
   </p>
 
   <div class="note">
-    <strong>Aplicación:</strong> barrapp (Google Play, <code>com.fitness.barrapp</code>).<br>
+    <strong>Aplicación:</strong> barrapp para Android (<code>com.fitness.barrapp</code>).<br>
     <strong>Desarrollador:</strong> alektebel, España.<br>
     <strong>Contacto:</strong> <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>
   </div>
@@ -132,9 +136,11 @@
       con la que te registraste. Es la forma de comprobar que la cuenta es tuya.
       <br>
       <strong>Si usas barrapp sin cuenta:</strong> incluye tu
-      <em>identificador de dispositivo</em>. Lo encuentras en la app, en
-      <strong>Diagnóstico</strong>, en la línea <code>device id</code> (hay un
-      botón para copiarlo). Sin ese identificador no podemos saber qué historial
+      <em>identificador de dispositivo</em>. En la app, abre
+      <strong>Progreso</strong>, baja hasta el final y toca
+      <strong>Privacidad</strong> y luego <strong>Diagnóstico</strong>. Está en la línea
+      <code>id del dispositivo</code>, y «Copiar informe» lo copia con los demás datos
+      técnicos. Sin ese identificador no podemos saber qué historial
       es el tuyo.
     </li>
     <li>
@@ -145,8 +151,8 @@
   </ol>
 
   <div class="note">
-    Desinstalar la aplicación borra lo que está guardado en el teléfono (el
-    calendario local y los clips que hayas grabado tú), pero <strong>no</strong>
+    Desinstalar la aplicación borra lo que está guardado en el teléfono (el historial local y las copias de tus clips que guarda la app; los vídeos de
+    tu galería no se tocan), pero <strong>no</strong>
     elimina la cuenta ni el historial que está en el servidor. Para eso hay que
     enviar la solicitud descrita arriba.
   </div>
@@ -182,7 +188,7 @@
         <td>Se elimina junto con el historial que nombra.</td>
       </tr>
       <tr>
-        <td>Conversaciones del asistente de objetivos</td>
+        <td>Conversaciones del asistente de objetivos (versiones anteriores)</td>
         <td>Amazon DynamoDB</td>
         <td>Se eliminan con el resto de datos de la cuenta.</td>
       </tr>
@@ -257,8 +263,8 @@
 
     <p>
       This page explains how to request deletion of your <strong>barrapp</strong>
-      account and its associated data. barrapp is published on Google Play as
-      <code>com.fitness.barrapp</code> by <strong>alektebel</strong>, Spain.
+      account and its associated data. The Android app is
+      <code>com.fitness.barrapp</code>, by <strong>alektebel</strong>, Spain.
     </p>
 
     <h3>How to request it</h3>
@@ -272,8 +278,10 @@
         <strong>If you have an account:</strong> send it from the address you
         registered with, so we can verify the account is yours.<br>
         <strong>If you use barrapp without an account:</strong> include your
-        <em>device id</em>, found in the app under <strong>Diagnostics</strong>
-        on the <code>device id</code> line (there is a copy button).
+        <em>device id</em>. In the app, open <strong>Progreso</strong>, scroll to the
+        end, tap <strong>Privacidad</strong> and then <strong>Diagnóstico</strong>. It is on
+        the <code>id del dispositivo</code> line, and “Copiar informe” copies it with the
+        other technical data.
       </li>
       <li>
         We complete the deletion and confirm it in writing within
@@ -287,7 +295,7 @@
       <li><strong>Your training history</strong> — rep counts, timings, ranges of motion and technique checks, held in Amazon DynamoDB. Also what you added: rest days, the dates of your sets, corrected counts, your goal and the exercise you want to achieve.</li>
       <li><strong>Any uploaded video</strong> still stored in Amazon S3 at that time.</li>
       <li><strong>Your device identifier</strong>, deleted with the history it names.</li>
-      <li><strong>Goal-assistant conversations</strong>, deleted with the rest of your account data.</li>
+      <li><strong>Goal-assistant conversations</strong> (earlier versions), deleted with the rest of your account data.</li>
       <li><strong>Messages you sent us from the app.</strong> A video you attached expires after 30 days, or is deleted sooner if it is still stored when you ask.</li>
     </ul>
 

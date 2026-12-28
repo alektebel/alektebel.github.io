@@ -3,338 +3,239 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>barrapp — mide tus repeticiones</title>
-<meta name="description" content="barrapp graba una serie de calistenia, mide cada repetición y te dice qué falló — y cuándo no ha podido medirlo.">
-<meta property="og:title" content="barrapp — mide tus repeticiones">
-<meta property="og:description" content="Graba la serie. barrapp cuenta las repeticiones, puntúa cada una y señala los errores de técnica.">
+<title>barrapp: cuenta tus repeticiones con un vídeo</title>
+<meta name="description" content="Graba una serie de calistenia. barrapp cuenta las repeticiones, te dice qué corregir y qué serie toca después.">
+<meta name="theme-color" content="#1f2bd6">
+<meta property="og:title" content="barrapp: cuenta tus repeticiones con un vídeo">
+<meta property="og:description" content="Graba una serie de calistenia. barrapp cuenta las repeticiones, te dice qué corregir y qué serie toca después.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://diegoatencia.dev/barrapp/img/tracker-record-results.png">
 <link rel="canonical" href="https://diegoatencia.dev/barrapp/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F1EEE6; --surface:#FFFFFF; --inset:#E9E5DC;
-    --ink:#141414; --muted:#5A564E; --faint:#B5AFA2; --line:#D6D0C2;
-    --primary:#FF4F1A; --teal:#1E9E63; --blue:#2F6BFF;
-    --display:"Barlow Condensed",Impact,"Haettenschweiler","Arial Narrow",sans-serif;
-    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --sky:#1f2bd6; --bg:#12174f; --line:#30378a; --edge:#8a91d6;
+    --now:#ffd21f; --on-now:#0e1238; --ink:#ffffff; --muted:#bfc4f2; --on-sky:#dfe2ff;
+    --display:"Archivo Black",system-ui,sans-serif;
+    --body:Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.65 var(--sans);
-    overflow-x:hidden;
-  }
-  a{color:var(--ink)}
-  a:hover{color:var(--primary)}
-  a:focus-visible{outline:2px solid var(--primary); outline-offset:3px}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 clamp(16px,4vw,40px)}
+  html{-webkit-text-size-adjust:100%; background:var(--bg)}
+  body{margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 var(--body); overflow-x:hidden}
+  a{color:inherit; text-underline-offset:4px; text-decoration-thickness:1px}
+  a:focus-visible{outline:3px solid var(--now); outline-offset:3px; border-radius:6px}
+  img{display:block; max-width:100%; height:auto}
+  h1,h2,h3{font-family:var(--display); font-weight:400; letter-spacing:-.01em; margin:0; text-wrap:balance}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 clamp(20px,4vw,40px)}
 
-  .top{
-    display:flex; align-items:center; justify-content:space-between;
-    gap:16px; flex-wrap:wrap; padding:22px 0 0;
-  }
-  .wordmark{
-    font:900 28px/1 var(--display); letter-spacing:.02em; text-transform:uppercase;
-    color:var(--ink); text-decoration:none;
-  }
-  .toplinks{display:flex; gap:18px; flex-wrap:wrap}
-  .toplinks a{
-    font:500 12px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase;
-    color:var(--muted); text-decoration:none;
-  }
-  .toplinks a:hover{color:var(--ink)}
+  .sky{background:var(--sky); overflow:hidden}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:8px 20px; flex-wrap:wrap; padding-top:18px}
+  .wordmark{font:400 26px/1 var(--display); text-decoration:none; padding:11px 0}
+  .links{display:flex; gap:0 20px; flex-wrap:wrap}
+  .links a{font-size:15px; padding:12px 0; color:var(--on-sky)}
 
-  header.hero{
-    padding:48px 0 8px;
-    display:grid;
-    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-    gap:40px 48px;
-    align-items:end;
+  .hero{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:32px 56px; align-items:center; padding-top:40px}
+  h1{font-size:clamp(38px,6.2vw,66px); line-height:1.02}
+  .lead{font-size:clamp(17px,2vw,20px); line-height:1.5; color:var(--on-sky); max-width:34em; margin:22px 0 0}
+  .go{
+    display:inline-block; background:var(--now); color:var(--on-now); text-decoration:none;
+    font:400 18px/1.2 var(--display); padding:19px 30px; border-radius:20px; margin-top:30px;
+    transition:transform .12s ease;
   }
+  .go:active{transform:scale(.97)}
+  .small{font-size:15px; color:var(--on-sky); margin:14px 0 0}
+  .hero>div:first-child{padding-bottom:64px}
+  .phones{display:flex; justify-content:center; align-items:flex-start; gap:18px; margin-bottom:-90px}
+  .phones img{width:min(46%,250px); border-radius:26px; border:5px solid #0c1040}
+  .phones img:first-child{margin-top:44px}
+
+  section{padding:76px 0 0}
+  h2{font-size:clamp(28px,4.2vw,42px); line-height:1.08}
+  .sub{color:var(--muted); max-width:36em; margin:14px 0 0}
+
+  /* The path of the app: done, now, next. */
+  .path{list-style:none; margin:34px 0 0; padding:0; max-width:680px}
+  .path li{position:relative; padding:0 0 34px 58px}
+  .path li::before{
+    content:""; position:absolute; left:4px; top:2px; width:28px; height:28px; border-radius:50%;
+    background:var(--bg); border:4px solid #fff; z-index:1;
+  }
+  .path li:first-child::before{background:var(--now); border-color:var(--now)}
+  .path li:not(:last-child)::after{
+    content:""; position:absolute; left:16px; top:34px; bottom:2px; border-left:4px dotted #fff;
+  }
+  .path li:last-child{padding-bottom:0}
+  .path h3{font-size:23px; line-height:1.2}
+  .path p{margin:8px 0 0; color:var(--muted)}
+
+  .screens{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 32px; margin-top:36px}
+  figure{margin:0}
+  figure img{width:100%; max-width:290px; border-radius:26px; border:5px solid #0c1040; outline:1px solid var(--line)}
+  figcaption{margin-top:18px; color:var(--muted); max-width:290px}
+  figcaption b{display:block; font:400 20px/1.25 var(--display); color:var(--ink); margin-bottom:6px}
+
+  dl{margin:30px 0 0; max-width:760px}
+  dl div{border-top:1px solid var(--line); padding:18px 0}
+  dt{font-weight:600; font-size:18px}
+  dd{margin:5px 0 0; color:var(--muted)}
+
+  .en{color:var(--muted); font-size:16px; max-width:44em; margin:0; padding-top:24px; border-top:1px solid var(--line)}
+  footer{margin-top:64px; padding:14px 0 48px; border-top:1px solid var(--line); display:flex; gap:0 24px; flex-wrap:wrap; font-size:15px; color:var(--muted)}
+  footer>*{padding:12px 0}
+
   @media (max-width:860px){
-    header.hero{grid-template-columns:1fr; gap:36px}
+    .hero{grid-template-columns:1fr; padding-top:28px}
+    .hero>div:first-child{padding-bottom:0}
+    .phones{justify-content:flex-start; margin-bottom:-60px}
   }
-  .eyebrow{
-    display:inline-block; font:600 11px/1 var(--mono);
-    letter-spacing:.18em; text-transform:uppercase;
-    color:var(--ink); margin-bottom:18px;
+  @media (max-width:720px){
+    .screens{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:calc(-1*clamp(20px,4vw,40px)); padding-inline:clamp(20px,4vw,40px); gap:22px; scroll-padding-left:20px}
+    .screens figure{flex:0 0 72%; max-width:290px; scroll-snap-align:start}
+    section{padding-top:60px}
   }
-  h1{
-    font-family:var(--display); font-weight:900;
-    font-size:clamp(48px,9vw,84px); line-height:.92;
-    margin:0 0 22px; letter-spacing:.01em; text-transform:uppercase;
-  }
-  h1 .accent{color:var(--primary)}
-  .lead{
-    font-size:clamp(16px,2.1vw,19px); line-height:1.55;
-    color:var(--muted); max-width:38ch; margin:0 0 14px;
-  }
-  .lead strong{color:var(--ink); font-weight:600}
-
-  .hero-phones{
-    display:flex; align-items:flex-end; justify-content:center;
-    gap:14px; min-width:0;
-  }
-  .hero-phones img{
-    display:block; width:min(42%, 220px); height:auto;
-    border:1px solid var(--ink); background:var(--surface);
-    box-shadow:6px 6px 0 var(--ink);
-    opacity:0; transform:translateY(18px);
-    animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;
-  }
-  .hero-phones img:nth-child(2){animation-delay:.12s}
-  @keyframes rise{to{opacity:1; transform:none}}
-  @media (prefers-reduced-motion:reduce){
-    .hero-phones img{opacity:1; transform:none; animation:none}
-  }
-
-  section{padding:72px 0 0}
-  h2{
-    font-family:var(--display); font-weight:900; text-transform:uppercase;
-    font-size:clamp(28px,4.5vw,42px); line-height:1.02;
-    margin:0 0 10px; letter-spacing:.02em;
-  }
-  .sub{color:var(--muted); margin:0 0 28px; max-width:52ch}
-
-  .steps{
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:0; border-top:1px solid var(--ink);
-  }
-  @media (max-width:720px){.steps{grid-template-columns:1fr}}
-  .step{
-    min-width:0; padding:22px 0 8px;
-    border-bottom:1px solid var(--line);
-  }
-  @media (min-width:721px){
-    .step{padding:22px 22px 8px 0; border-bottom:0; border-right:1px solid var(--line)}
-    .step:last-child{border-right:0; padding-right:0}
-    .step:first-child{padding-left:0}
-  }
-  .step .n{
-    font:600 11px/1 var(--mono); letter-spacing:.18em;
-    color:var(--primary); text-transform:uppercase; display:block; margin-bottom:14px;
-  }
-  .step h3{
-    font-family:var(--display); font-weight:900; text-transform:uppercase;
-    font-size:26px; line-height:1.05; margin:0 0 10px; letter-spacing:.02em;
-  }
-  .step p{margin:0; color:var(--muted); font-size:15px; line-height:1.6}
-
-  .more-shots{
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:28px; margin-top:8px; align-items:start;
-  }
-  @media (max-width:640px){.more-shots{grid-template-columns:1fr; max-width:320px}}
-  .shot{min-width:0; margin:0}
-  .shot img{
-    display:block; width:100%; max-width:280px; height:auto;
-    border:1px solid var(--ink); background:var(--surface);
-  }
-  .shot figcaption{
-    font:400 12.5px/1.5 var(--mono); color:var(--muted);
-    margin-top:12px; letter-spacing:.02em; max-width:32ch;
-  }
-
-  .honest{
-    background:var(--inset); border-left:3px solid var(--primary);
-    padding:26px 26px 28px; margin-top:8px;
-  }
-  .honest h2{margin-bottom:14px}
-  .honest ul{margin:0; padding-left:20px}
-  .honest li{margin:9px 0; color:var(--muted); font-size:15.5px}
-  .honest li strong{color:var(--ink); font-weight:600}
-  .tag{
-    display:inline-block; font:500 11px/1 var(--mono);
-    letter-spacing:.12em; text-transform:uppercase;
-    padding:5px 9px; margin-right:4px;
-    border:1px solid var(--ink); color:var(--ink); background:var(--surface);
-  }
-
-  .status{
-    display:flex; gap:14px; align-items:flex-start;
-    border:1px solid var(--ink); background:var(--surface);
-    padding:22px 24px; margin-top:20px;
-  }
-  .status .dot{
-    width:9px; height:9px; border-radius:50%; background:var(--teal);
-    flex:none; margin-top:9px;
-  }
-  .status p{margin:0; color:var(--muted); font-size:15px}
-  .status strong{color:var(--ink)}
-  .status a{color:var(--primary)}
-
-  .en{
-    margin-top:48px; padding-top:24px; border-top:1px solid var(--line);
-    color:var(--muted); font-size:14.5px; max-width:60ch;
-  }
-  .en b{color:var(--ink); font-weight:600}
-  .en a{color:var(--primary)}
-
-  footer{
-    margin-top:56px; padding:26px 0 60px; border-top:1px solid var(--ink);
-    display:flex; gap:10px 26px; flex-wrap:wrap; align-items:center;
-    font:400 13px/1.6 var(--mono); color:var(--muted);
-  }
-  footer a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
-  footer a:hover{color:var(--primary); border-color:var(--primary)}
-  .spacer{flex:1 1 auto}
+  @media (prefers-reduced-motion:reduce){.go{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="top">
-    <a class="wordmark" href="/barrapp/">barrapp</a>
-    <nav class="toplinks">
-      <a href="privacidad.html">Privacidad</a>
-      <a href="eliminar-cuenta.html">Eliminar cuenta</a>
-      <a href="mailto:dratencia@gmail.com">Contacto</a>
-    </nav>
+<div class="sky">
+  <div class="wrap">
+    <div class="top">
+      <a class="wordmark" href="/barrapp/">barrapp</a>
+      <nav class="links" aria-label="Páginas">
+        <a href="privacidad.html">Privacidad</a>
+        <a href="eliminar-cuenta.html">Eliminar cuenta</a>
+      </nav>
+    </div>
+    <header class="hero">
+      <div>
+        <h1>Graba tu serie. Sabrás qué hacer en la siguiente.</h1>
+        <p class="lead">
+          Eliges el vídeo y barrapp cuenta las repeticiones, les pone nota y te dice lo
+          primero que corregir. Cada día te propone la serie que toca para llegar a tu objetivo.
+        </p>
+        <a class="go" href="mailto:dratencia@gmail.com?subject=Quiero%20probar%20barrapp">Pedir acceso por correo</a>
+        <p class="small">Para Android y en español. Está en pruebas: te añado a la lista a mano.</p>
+      </div>
+      <div class="phones">
+        <img src="img/tracker-home.png" width="945" height="2100"
+             alt="Inicio de la app: hoy tocan 3 series de 4 dominadas. Un camino sube desde la sesión de ayer hasta el muscle-up.">
+        <img src="img/tracker-record-results.png" width="945" height="2100"
+             alt="Resultado de una serie: 6 repeticiones, nota 71 de 100 y lo primero que corregir, el balanceo, en 4 de las 6.">
+      </div>
+    </header>
   </div>
+</div>
 
-  <header class="hero">
-    <div>
-      <span class="eyebrow">Calistenia · medición</span>
-      <h1>Graba la serie.<br><span class="accent">Mira los números.</span></h1>
-      <p class="lead">
-        Grabas una serie con el móvil. barrapp reconoce el movimiento, cuenta las
-        repeticiones, puntúa cada una y te señala qué falló —
-        <strong>y en qué segundo</strong>.
-      </p>
-      <p class="lead">
-        Es una herramienta de medición, no un entrenador que te anima. Si una
-        repetición no se puede leer, lo dice.
-      </p>
-    </div>
-    <div class="hero-phones" aria-hidden="false">
-      <img src="img/tracker-home.png"
-           alt="Pantalla de inicio: analizar una serie y última sesión."
-           width="945" height="2100">
-      <img src="img/tracker-record-results.png"
-           alt="Resultado: nota 71 en seis dominadas y tres cosas que mejorar."
-           width="945" height="2100">
-    </div>
-  </header>
+<main class="wrap">
+
+  <section style="padding-top:88px">
+    <h2>Del vídeo a la siguiente serie</h2>
+    <p class="sub">Dominadas, fondos, flexiones, sentadillas y muscle-ups. Solo necesitas el móvil.</p>
+    <ol class="path">
+      <li>
+        <h3>Graba de lado</h3>
+        <p>
+          Con el cuerpo entero en el plano, el móvil quieto y nadie más delante. Después eliges
+          el vídeo en la app. No pide permiso de cámara, y para elegir un vídeo no necesita
+          acceso a tu galería.
+        </p>
+      </li>
+      <li>
+        <h3>Mira el recuento</h3>
+        <p>
+          El vídeo se analiza en nuestro servidor. La app reconoce el ejercicio, separa las
+          repeticiones y mide el recorrido y los tiempos de cada una. Si el número está mal,
+          lo corriges tú.
+        </p>
+      </li>
+      <li>
+        <h3>Corrige una cosa</h3>
+        <p>
+          Lo primero que mejorar va arriba, con las repeticiones en las que pasa. Debajo, cómo
+          ha ido frente a tus series anteriores y qué te falta para el siguiente paso.
+        </p>
+      </li>
+    </ol>
+  </section>
 
   <section>
-    <h2>Cómo funciona</h2>
+    <h2>Se ve si mejoras</h2>
+    <p class="sub">Los días de descanso se marcan y no rompen la racha.</p>
+    <div class="screens" tabindex="0" role="group" aria-label="Pantallas de la app">
+      <figure>
+        <img src="img/tracker-progress.png" width="945" height="2100" loading="lazy"
+             alt="Progreso: una línea con la mejor serie de cada día, de 6 a 9 dominadas, y la siguiente marca, 10.">
+        <figcaption><b>Tu línea</b>La mejor serie de cada día y la marca siguiente.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/tracker-tree.png" width="945" height="2100" loading="lazy"
+             alt="Árbol de habilidades hacia el muscle-up, con los pasos hechos en blanco y el siguiente, la dominada, en amarillo.">
+        <figcaption><b>Tu árbol</b>Eliges la habilidad que quieres, como el muscle-up o el front lever, y ves qué paso toca.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/tracker-coach.png" width="945" height="2100" loading="lazy"
+             alt="Coach: preguntas sugeridas sobre tus series y un campo para escribir la tuya.">
+        <figcaption><b>Tu coach</b>Contesta solo con lo medido en tus vídeos: repeticiones, notas y fallos.</figcaption>
+      </figure>
+    </div>
+    <p class="sub" style="font-size:15px; margin-top:24px">Las pantallas son de la app actual, con datos de ejemplo.</p>
+  </section>
+
+  <section>
+    <h2>Lo que conviene saber</h2>
+    <dl>
+      <div>
+        <dt>A veces cuenta mal</dt>
+        <dd>Con una sola persona en el plano, casi siempre acierta. Con varias personas falla a menudo, y los fondos son el ejercicio que peor lleva.</dd>
+      </div>
+      <div>
+        <dt>Los fallos de técnica son orientativos</dt>
+        <dd>No los ve todos, y a veces señala uno que no lo es. Si no ha podido medir una repetición, lo dice y no le pone nota.</dd>
+      </div>
+      <div>
+        <dt>No ve el peso</dt>
+        <dd>El vídeo no dice cuánto lastre llevas.</dd>
+      </div>
+      <div>
+        <dt>No es una red social ni un médico</dt>
+        <dd>Otros usuarios no ven tus vídeos, y no hay anuncios. No diagnostica lesiones ni sustituye a un profesional.</dd>
+      </div>
+      <div>
+        <dt>Tus vídeos se borran a los 30 días</dt>
+        <dd>En <a href="privacidad.html">Privacidad</a> está qué se guarda, qué servicios intervienen en el análisis y cómo borrarlo antes.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Pruébala con tu próxima serie</h2>
     <p class="sub">
-      Tres pasos. No hace falta ningún sensor, ni una cinta, ni un reloj: solo la
-      cámara que ya llevas encima.
+      Todavía no está abierta a todo el mundo en Google Play. Escríbeme y te digo cómo
+      instalarla. Lo que más ayuda es saber dónde ha contado mal.
     </p>
-    <div class="steps">
-      <div class="step">
-        <span class="n">Paso 01</span>
-        <h3>Graba</h3>
-        <p>
-          Eliges un clip de tu serie desde el selector del sistema. barrapp no
-          pide permiso de cámara ni acceso a toda tu galería: solo recibe el
-          vídeo que tú eliges.
-        </p>
-      </div>
-      <div class="step">
-        <span class="n">Paso 02</span>
-        <h3>Mide</h3>
-        <p>
-          El clip se analiza en el servidor: se estima la pose, se reconoce el
-          movimiento, se separan las repeticiones y se mide cada una — recorrido,
-          tiempos y los errores de técnica del ejercicio.
-        </p>
-      </div>
-      <div class="step">
-        <span class="n">Paso 03</span>
-        <h3>Lee</h3>
-        <p>
-          Vuelven los números: una puntuación por repetición, los errores con el
-          número de reps afectadas, y el histórico para ver si mejoras o solo
-          entrenas más.
-        </p>
-      </div>
-    </div>
+    <a class="go" href="mailto:dratencia@gmail.com?subject=Quiero%20probar%20barrapp">Pedir acceso por correo</a>
   </section>
 
   <section>
-    <h2>Progreso y coach</h2>
-    <p class="sub">La nota de cada serie entra en el histórico. El coach habla solo de lo que se midió.</p>
-    <div class="more-shots">
-      <figure class="shot">
-        <img src="img/tracker-progress.png"
-             alt="Pestaña de progreso: racha, calidad media y hitos."
-             width="945" height="2100">
-        <figcaption>Progreso: racha, calidad media y el siguiente hito.</figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="img/tracker-coach.png"
-             alt="Pestaña de coach con feedback sobre la calidad media."
-             width="945" height="2100">
-        <figcaption>Coach: preguntas sobre tus series, con evidencia del vídeo.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section>
-    <div class="honest">
-      <h2>Lo que no hace</h2>
-      <ul>
-        <li>
-          <strong>No inventa una medición que no tiene.</strong> Cuando la pose
-          no se lee en una repetición, esa repetición sale marcada
-          <span class="tag">Sin medir</span> en vez de recibir una nota
-          inventada.
-        </li>
-        <li>
-          <strong>No es un médico ni un fisioterapeuta.</strong> Mide cómo se
-          movió tu cuerpo en un vídeo. No diagnostica lesiones ni sustituye a un
-          profesional.
-        </li>
-        <li>
-          <strong>No ve el peso.</strong> Una pose en dos dimensiones no sabe
-          cuánto hay en la barra; esa parte la declaras tú.
-        </li>
-        <li>
-          <strong>No es una red social.</strong> Tu clip no se comparte con otros
-          usuarios. No hay muro, ni likes, ni publicidad.
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section>
-    <h2>Estado</h2>
-    <div class="status">
-      <span class="dot"></span>
-      <p>
-        <strong>En pruebas internas.</strong> barrapp todavía no está publicada
-        de forma abierta en Google Play. Si quieres probarla, escribe a
-        <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>
-        y te añado a la lista de testers.
-      </p>
-    </div>
-
-    <p class="en">
-      <b>In English:</b> barrapp measures calisthenics reps from a video you
-      record. It recognises the movement, counts the reps, scores each one and
-      flags the technique faults it found — and says plainly when a rep could not
-      be read rather than guessing. It is a measurement tool, not a coach, and
-      not a substitute for a professional. Currently in internal testing; email
-      <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>
-      to join.
+    <p class="en" lang="en">
+      <b style="color:#fff">In English.</b> barrapp is an Android app, in Spanish for now. You pick a video of a
+      calisthenics set; it counts the reps, scores them, tells you the first thing to fix and suggests
+      your next set. It miscounts more often when several people are in the frame, and it is not a
+      substitute for a professional. It is in testing: write to
+      <a href="mailto:dratencia@gmail.com?subject=I%20want%20to%20try%20barrapp">dratencia@gmail.com</a> to join.
     </p>
   </section>
 
   <footer>
-    <span>barrapp — alektebel, España</span>
-    <span class="spacer"></span>
+    <span>barrapp, de alektebel, España</span>
     <a href="privacidad.html">Política de Privacidad</a>
     <a href="eliminar-cuenta.html">Eliminar cuenta y datos</a>
     <a href="mailto:dratencia@gmail.com">dratencia@gmail.com</a>
   </footer>
-
-</div>
+</main>
 </body>
 </html>
