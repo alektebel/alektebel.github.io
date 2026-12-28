@@ -70,7 +70,7 @@
   <header>
     <span class="brand">barrapp</span>
     <h1>Política de Privacidad</h1>
-    <p class="updated">Última actualización: 24 de diciembre de 2026</p>
+    <p class="updated">Última actualización: 28 de diciembre de 2026</p>
   </header>
 
   <p class="lead">
@@ -95,8 +95,25 @@
   <p>
     El clip que seleccionas o grabas se sube a nuestro servidor en Amazon Web
     Services para analizarlo. La app usa el selector y la cámara del sistema:
-    barrapp no pide permiso de cámara ni acceso a toda tu galería, solo recibe el
-    clip que tú eliges.
+    barrapp no pide permiso de cámara, y para elegir un vídeo tú no necesita
+    acceso a tu galería.
+  </p>
+
+  <h3>Propuestas de entrenamiento (opcional)</h3>
+  <p>
+    La versión de Google Play no tiene esta función y no pide acceso a tus vídeos.
+    Si tu versión la tiene y la activas, la app te pide acceso a los vídeos del teléfono.
+    Puedes dárselo a todos o solo a los que elijas. Mientras la app está abierta,
+    revisa los vídeos de los últimos 30 días para encontrar entrenamientos y
+    proponértelos. Esa revisión se hace <strong>dentro del teléfono</strong>: ni
+    los vídeos ni lo que la app ve en ellos se envían a ninguna parte. Solo se
+    suben los vídeos que tú confirmes. Puedes desactivarla en la pestaña Vídeo o
+    retirar el permiso en los ajustes de Android.
+  </p>
+  <p>
+    El detector que usa la app en el teléfono es ML Kit, de Google. Google recibe
+    de él datos técnicos de uso (modelo del teléfono, versión de la app, tiempos y
+    errores), nunca las imágenes ni el resultado.
   </p>
 
   <h3>Identificador de dispositivo</h3>
@@ -124,15 +141,28 @@
     resultados <strong>no incluyen el vídeo</strong>.
   </p>
 
+  <h3>Lo que añades a tu historial</h3>
+  <p>
+    Para que no pierdas tu progreso, guardamos junto a esos resultados los días
+    que marcas como descanso, la fecha en que grabaste cada serie (la que trae el
+    propio vídeo) y los recuentos que corriges.
+  </p>
+  <p>
+    Si tienes cuenta, guardamos en ella también tu objetivo de entrenamiento y el
+    ejercicio que quieres conseguir, para que los recuperes en otro teléfono. Sin
+    cuenta se quedan en el tuyo. Tu nombre, tu edad y la frecuencia con la que
+    entrenas no se guardan en la cuenta.
+  </p>
+
   <h3>Asistente de objetivos (opcional)</h3>
   <p>
     Los mensajes que escribes en el chat de objetivos se envían a nuestro servidor
     y a un proveedor externo de inteligencia artificial (QDivZero, modelos
     Qwen) para generar tu perfil. El perfil resultante
     (nombre, edad, frecuencia de entrenamiento y objetivo) se guarda en tu
-    teléfono. Ten en cuenta que la conversación que lo genera sí sale del
-    dispositivo tal como se describe aquí, así que no escribas en ese chat datos
-    que no quieras enviar.
+    teléfono y, si tienes cuenta, el objetivo también en ella. Ten en cuenta que
+    la conversación que lo genera sí sale del dispositivo tal como se describe
+    aquí, así que no escribas en ese chat datos que no quieras enviar.
   </p>
 
   <h3>Diagnóstico</h3>
@@ -140,6 +170,13 @@
     Guardamos trazas técnicas de cada análisis (identificador de la ejecución,
     etapas, métricas) para poder detectar y corregir errores. Estas trazas no
     contienen el vídeo.
+  </p>
+
+  <h3>Lo que nos cuentas</h3>
+  <p>
+    Si nos escribes desde la app («Contar qué ha pasado»), guardamos tu mensaje, la
+    serie de la que hablas, por qué no se pudo medir si ese fue el problema, la
+    versión de la app y de Android y el modelo de tu móvil. Puedes añadir un vídeo.
   </p>
 
   <h3>Notificaciones</h3>
@@ -151,6 +188,7 @@
   <h2>2. Para qué usamos los datos</h2>
   <ul>
     <li>Medir tus repeticiones y devolverte el informe.</li>
+    <li>Contar otra vez a partir de fotogramas cuando la medición no está segura del número.</li>
     <li>Mantener tu historial de entrenamiento y sincronizarlo con tu cuenta.</li>
     <li>Gestionar tu cuenta y el correo de confirmación o recuperación.</li>
     <li>Redactar el texto del informe y la revisión de técnica.</li>
@@ -169,6 +207,17 @@
       <strong>Amazon Web Services (AWS)</strong> — alojamiento. Guarda el vídeo
       (S3), los resultados (DynamoDB), las credenciales de la cuenta (Cognito) y
       ejecuta el análisis (Lambda), en la región <code>eu-west-1</code> (Irlanda).
+    </li>
+    <li>
+      <strong>Anthropic</strong> (Anthropic Ireland, Limited;
+      <code>api.anthropic.com</code>) — solo cuando la medición no está segura de
+      cuántas repeticiones has hecho, su modelo de inteligencia artificial Claude
+      Opus mira <strong>fotogramas de la serie</strong> y cuenta otra vez. Recibe
+      los fotogramas y nada más: ni tu nombre, ni tu correo, ni tu identificador.
+      Los procesa <strong>fuera de Europa también</strong> y los guarda en Estados
+      Unidos <strong>hasta 30 días</strong>; los que sus sistemas marquen por un
+      posible uso indebido, hasta 2 años, y su personal puede revisarlos. No los usa
+      para entrenar modelos.
     </li>
     <li>
       <strong>QDivZero</strong> (Valendra Tech SL, España;
@@ -195,7 +244,13 @@
     </li>
     <li>
       <strong>Resultados y trazas:</strong> mientras mantengas tu historial. Al
-      borrar una sesión se elimina también su registro.
+      borrar una sesión se elimina también su registro, su fecha y el recuento
+      que corrigieras. La base de datos guarda copias de seguridad de los últimos
+      35 días.
+    </li>
+    <li>
+      <strong>Mensajes que nos envías:</strong> hasta que nos pidas borrarlos. El
+      vídeo que añadas se borra a los 30 días.
     </li>
     <li>
       <strong>Cuenta:</strong> hasta que la elimines. Puedes solicitar el borrado
@@ -203,7 +258,9 @@
     </li>
     <li>
       <strong>Fotogramas enviados a los proveedores de IA:</strong> no los
-      almacenamos nosotros; se procesan solo para generar el informe.
+      almacenamos nosotros; se procesan solo para contar y para generar el
+      informe. Anthropic guarda los del segundo recuento como se explica arriba,
+      aunque borres antes el vídeo.
     </li>
   </ul>
 
