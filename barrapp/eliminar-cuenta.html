@@ -101,7 +101,7 @@
   <header>
     <a class="brand" href="index.html">barrapp</a><br>
     <h1>Eliminar tu cuenta y tus datos</h1>
-    <p class="updated">Última actualización: 28 de diciembre de 2026</p>
+    <p class="updated">Última actualización: 29 de diciembre de 2026</p>
   </header>
 
   <p class="lead">
@@ -185,9 +185,9 @@
         <td>Se eliminan todas las mediciones asociadas a tu cuenta o a tu identificador de dispositivo: número de repeticiones, tiempos, rangos de movimiento y comprobaciones técnicas. También lo que añadiste: días de descanso, fechas de tus series, recuentos corregidos, tu objetivo y el ejercicio que quieres conseguir.</td>
       </tr>
       <tr>
-        <td>Vídeos subidos</td>
+        <td>Vídeos subidos y la posición de tu cuerpo en ellos</td>
         <td>Amazon S3</td>
-        <td>Se elimina cualquier clip tuyo que siga almacenado en ese momento.</td>
+        <td>Se elimina cualquier clip tuyo que siga almacenado en ese momento, con las posiciones que se guardaron junto a él.</td>
       </tr>
       <tr>
         <td>Identificador de dispositivo</td>
@@ -198,6 +198,11 @@
         <td>Conversaciones del asistente de objetivos (versiones anteriores)</td>
         <td>Amazon DynamoDB</td>
         <td>Se eliminan con el resto de datos de la cuenta.</td>
+      </tr>
+      <tr>
+        <td>Vídeos que nos dejaste para pruebas</td>
+        <td>Amazon S3 y el ordenador de quien desarrolla barrapp</td>
+        <td>Se eliminan todas las copias. También puedes retirar cada una en la app, al final de su serie, con «Retirar el vídeo».</td>
       </tr>
       <tr>
         <td>Mensajes que nos enviaste desde la app</td>
@@ -232,9 +237,9 @@
         <td>Lo borrado puede seguir en las copias automáticas hasta que caducan. Solo sirven para recuperar la base de datos si falla.</td>
       </tr>
       <tr>
-        <td>Fotogramas que Anthropic recibió para contar otra vez</td>
+        <td>Fotogramas que Anthropic recibió para contar otra vez o para mirar hasta dónde bajas en los fondos, o de los vídeos que nos dejaste para pruebas</td>
         <td class="keep">30 días como máximo; hasta 2 años si sus sistemas los marcan por un posible uso indebido</td>
-        <td>Los guarda Anthropic, no nosotros, y no podemos borrarlos antes. Los recibe sin tu nombre, tu correo ni tu identificador, y solo cuando la medición no está segura del número de repeticiones.</td>
+        <td>Los guarda Anthropic, no nosotros, y no podemos borrarlos antes. Los recibe sin tu nombre, tu correo ni tu identificador, y solo cuando la medición no está segura del ejercicio, del número de repeticiones o de si bajas lo suficiente en los fondos, o si nos dejaste el vídeo para pruebas.</td>
       </tr>
       <tr>
         <td>Registros de servidor y facturación</td>
@@ -307,9 +312,10 @@
     <ul>
       <li><strong>Your account</strong> — email address and credentials, held in Amazon Cognito.</li>
       <li><strong>Your training history</strong> — rep counts, timings, ranges of motion and technique checks, held in Amazon DynamoDB. Also what you added: rest days, the dates of your sets, corrected counts, your goal and the exercise you want to achieve.</li>
-      <li><strong>Any uploaded video</strong> still stored in Amazon S3 at that time.</li>
+      <li><strong>Any uploaded video</strong> still stored in Amazon S3 at that time, with the joint positions kept beside it.</li>
       <li><strong>Your device identifier</strong>, deleted with the history it names.</li>
       <li><strong>Goal-assistant conversations</strong> (earlier versions), deleted with the rest of your account data.</li>
+      <li><strong>Videos you left us for tests</strong> — every copy, in Amazon S3 and on the developer's computer. You can also take each one back in the app, at the end of its set, with «Retirar el vídeo».</li>
       <li><strong>Messages you sent us from the app.</strong> A video you attached expires after 30 days, or is deleted sooner if it is still stored when you ask.</li>
     </ul>
 
@@ -318,7 +324,7 @@
       <li><strong>Uploaded videos — 30 days maximum.</strong> Clips expire automatically 30 days after upload, whether or not you request deletion.</li>
       <li><strong>Technical diagnostic records — 90 days maximum.</strong> Each analysis leaves a record of what the system measured, so a fault report can be answered. It expires automatically after 90 days and contains neither your email nor the video.</li>
       <li><strong>Database backups — 35 days maximum.</strong> Deleted data can remain in the automatic backups until they expire. They are only used to recover the database if it fails.</li>
-      <li><strong>Stills Anthropic received for a second count — 30 days maximum, or up to 2 years if its systems flag them for possible misuse.</strong> Anthropic keeps them, not us, and we cannot delete them sooner. It receives them without your name, email or identifier, and only when the measurement is unsure of the rep count.</li>
+      <li><strong>Stills Anthropic received for a second count or to check how deep your dips go, or of videos you left us for tests — 30 days maximum, or up to 2 years if its systems flag them for possible misuse.</strong> Anthropic keeps them, not us, and we cannot delete them sooner. It receives them without your name, email or identifier, and only when the measurement is unsure of the exercise, the rep count or whether your dips go deep enough, or if you left us the video for tests.</li>
       <li><strong>Server and billing logs — per AWS retention policies</strong>, generated by our infrastructure provider.</li>
       <li><strong>A copy of your request email — up to 1 year</strong>, kept solely as proof the request was handled, then deleted.</li>
     </ul>
