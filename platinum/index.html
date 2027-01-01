@@ -65,6 +65,72 @@ aside { display: grid; gap: 32px; }
 </header>
 <section class="band" aria-label="Gyms"><div class="gyms" id="gyms"></div></section>
 <main>
+<style>
+.how { padding: 0 0 48px; } .how-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 28px; margin: 18px 0 24px; padding: 0; list-style: none; }
+.how-who li:nth-child(2) { min-height: 158px; } .how-who li { border-top: 2px solid var(--shell); padding-top: 10px; font-size: 15px; } .how-who b { display: block; font-size: 16px; } .how-who span { color: var(--soft); }
+.how-play { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, 1.1fr); background: var(--paper); border-radius: 10px; overflow: hidden; }
+.how-play > div { padding: 18px 20px; } .how-play h3 { font-size: 16px; margin-bottom: 10px; }
+.how-play .how-film { padding: 0; background: #000; display: flex; align-items: center; } .how-film video { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; image-rendering: pixelated; }
+.how-reads { background: var(--ink); color: #dfe5eb; } .how-reads pre { font: 13px/1.25 Departure, monospace; height: 290px; overflow: hidden; white-space: pre; } .how-reads pre.text { white-space: pre-wrap; line-height: 1.5; }
+.how-reads mark { background: #ffd75e; color: var(--ink); } .how-reads i { font-style: normal; background: #fff; color: var(--ink); }
+.how-picks { height: 392px; } .how-picks ol { list-style: none; padding: 0; display: grid; gap: 5px; }
+.how-picks li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 4px 10px; font-size: 14px; line-height: 1.3; border-radius: 6px; overflow: hidden; }
+.how-picks li > * { position: relative; } .how-picks li small { font-size: 13px; color: var(--soft); grid-column: 1; } .how-picks li em { font-style: normal; grid-row: 1 / 3; grid-column: 2; align-self: center; font-variant-numeric: tabular-nums; }
+.how-picks li::before { content: ""; position: absolute; inset: 0; background: #cfd6de; transform-origin: left; transform: scaleX(calc(var(--p) / 100)); transition: transform .5s ease-out; } .how-picks.wait li::before { transform: scaleX(0); } .how-picks.wait em { visibility: hidden; }
+.how-picks:not(.wait) li.won::before { background: #a9c8ec; } .how-picks:not(.wait) li.won b { text-decoration: underline; text-underline-offset: 3px; } .how-picks li b { font-weight: 400; } .how-picks:not(.wait) li.won b { font-weight: 700; }
+.how-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; } .how-bar span { color: var(--soft); margin-left: 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1100px) { .how-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .how-play .how-picks { grid-column: 1 / -1; height: auto; min-height: 392px; } .how-who { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .how { display: flex; flex-direction: column; } .how-who { order: 1; margin: 24px 0 0; } .how-who li:nth-child(2) { min-height: 0; } .how-play { grid-template-columns: minmax(0, 1fr); margin-top: 18px; } .how-play .how-reads { order: 1; } .how-reads pre { height: 236px; } .how-who { grid-template-columns: minmax(0, 1fr); } .how-play > div { padding: 14px 16px; } }
+@media (prefers-reduced-motion: reduce) { .how-picks li::before { transition: none; } }
+</style>
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">How it plays</h2>
+  <p class="sub">Its first fight against Fantina, from the recording. The film stops where the model had to choose and shows what it read and how likely it found each answer. It lost this fight.</p>
+  <ol class="how-who">
+    <li><b>Claude Opus sets the goal</b><span id="how-big"></span></li>
+    <li><b>Claude Sonnet gives the next step</b><span id="how-small"></span></li>
+    <li><b>A 14B model on a laptop chooses</b><span id="how-time"></span></li>
+    <li><b>Code presses the buttons</b><span>It finds the way, walks it and works the menus.</span></li>
+  </ol>
+  <div class="how-play">
+    <div class="how-film"><video id="how-film" src="how/clip.mp4" muted playsinline preload="none" poster="how/clip.webp" width="512" height="384" aria-label="The game: the player walks to Gym Leader Fantina and fights her"></video></div>
+    <div class="how-reads"><h3>Part of what it reads</h3><pre id="how-reads" aria-hidden="true"></pre></div>
+    <div class="how-picks" id="how-picks"><h3 id="how-asked"></h3><ol id="how-options"></ol></div>
+  </div>
+  <div class="how-bar"><button type="button" id="how-go">Play</button><button type="button" id="how-back">Previous choice</button><button type="button" id="how-next">Next choice</button><span id="how-n"></span></div>
+</section>
+<script>
+fetch("how/how.json").then(r => r.json()).then(how => {
+  const $ = id => document.getElementById("how-" + id), film = $("film"), all = how.choices, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let now = -1, byHand = false;
+  const draw = i => {
+    now = i; const c = all[i], letter = String.fromCharCode(65 + c.pick);
+    $("big").textContent = c.big; $("small").textContent = c.small; $("time").textContent = `This choice took it ${c.seconds.toFixed(1)} seconds.`;
+    $("reads").className = c.map ? "map" : "text";
+    $("reads").innerHTML = c.map ? esc(c.map.join("\n")).replace(letter, `<mark>${letter}</mark>`).replace("@", "<i>@</i>") + "\n\n@ is the player, # is blocked,\nletters are places it can go" : esc(c.text.join("\n"));
+    $("asked").textContent = c.asked;
+    $("options").innerHTML = c.options.map(([name, note, p], k) => `<li class="${k === c.pick ? "won" : ""}" style="--p:${p}"><b>${c.map ? String.fromCharCode(65 + k) + ". " : ""}${esc(name)}</b><small>${esc(note)}</small><em>${p < 1 ? "<1" : p}%</em></li>`).join("");
+    $("n").textContent = `Choice ${i + 1} of ${all.length}`; $("back").disabled = i === 0; $("next").disabled = i === all.length - 1;
+  };
+  const tick = () => {
+    const t = film.currentTime, i = Math.max(0, all.findLastIndex(c => c.at <= t + .05));
+    if (i !== now) draw(i);
+    $("picks").classList.toggle("wait", !film.paused && t < all[i].at + .9);
+    if (!film.paused) requestAnimationFrame(tick);
+  };
+  const play = () => film.play().catch(() => {});
+  const jump = i => { byHand = true; draw(i); film.preload = "auto"; film.currentTime = all[i].at + (film.paused ? 1 : 0); tick(); };
+  film.onplay = () => { $("go").textContent = "Pause"; tick(); };
+  film.onpause = () => { $("go").textContent = film.ended ? "Play again" : "Play"; $("picks").classList.remove("wait"); };
+  film.onseeked = tick;
+  $("go").onclick = () => { byHand = true; film.paused ? play() : film.pause(); };
+  $("back").onclick = () => jump(now - 1); $("next").onclick = () => jump(now + 1);
+  draw(0);
+  /* plays by itself only while it can be seen, and not for people who asked for less motion */
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!film.paused) { film.pause(); byHand = false; } } else if (!byHand && !calm && !film.ended) play(); }, { threshold: .5 }).observe(film);
+}).catch(() => { document.querySelector(".how").hidden = true; });
+</script>
   <h2>How strong the lead Pokémon gets</h2>
   <p class="sub">Its level after each battle. The width is timesteps, the console frames its actions used, so flat stretches are time without growing. A drop means that another Pokémon went first.</p>
   <div class="chart"><svg id="chart" role="img" aria-label="Level of the lead Pokémon against timesteps"></svg></div>
