@@ -59,7 +59,7 @@ aside { display: grid; gap: 32px; }
 </style>
 <nav class="home" aria-label="Site"><a href="/">diego rodríguez atencia</a></nav>
 <header>
-  <div><h1 id="title">Loading the run</h1><p class="lead">An AI plays Pokémon Platinum by reading the game's memory as text. Claude Opus sets the big goals, Claude Sonnet splits them into steps, a 14B model on a laptop makes each choice, and plain code walks and presses the buttons. It only gets to see the screen when it is stuck.</p>
+  <div><h1 id="title">Loading the run</h1><p class="lead">An AI plays Pokémon Platinum by reading the game's memory as text. Claude Opus sets the big goals, Claude Sonnet splits them into steps, a 14B model on a laptop makes each choice, and plain code walks and presses the buttons. It only gets to see the screen when it is stuck. This page is renewed after each session of play, about every half hour while it plays.</p>
   <p class="links"><a href="https://github.com/alektebel/poke-platinum">Code</a> <a href="https://cdn.jsdelivr.net/gh/alektebel/poke-platinum@main/docs/video.mp4">Video of an earlier run</a></p><p class="lead" id="lead"></p></div>
   <div class="now" id="now"><img id="screen" alt="The newest picture of the run"><span id="state">Off</span></div>
 </header>
@@ -105,7 +105,7 @@ function head() {
   document.title = `${won.length}/8 badges, ${d.dex.have.length} caught`;
   const last = d.moments.filter(m => m.kind !== "setback" && m.kind !== "defeat").at(-1);
   put("lead", d.start ? `<b>${num(d.steps)} timesteps</b> in ${ago(d.now - d.start)}. ${d.places} places visited, ${d.dex.have.length} Pokémon caught.` + (last ? ` Last new thing: <b>${esc(last.title)}</b>, ${clock(last.t)}.` : "") + (inside && next.entries > 1 ? ` It has gone into ${esc(next.leader)}'s Gym ${num(next.entries)} times and ${next.fights ? (next.fights === 1 ? "fought once" : "fought " + next.fights + " times") : "has not fought yet"}.` : "") : "");
-  const on = d.alive; $("now").classList.toggle("on", on); $("state").textContent = `Stopped ${clock(d.now)}`;
+  const on = d.alive; $("now").classList.toggle("on", on); $("state").textContent = `As of ${clock(d.now)}`;
 }
 function gyms() {
   const next = d.gyms.findIndex(g => !g.won);
