@@ -14,6 +14,13 @@
       "summary": "Play mus, the Spanish bluffing card game, at a table with three language models. Behind it, Órdago: a benchmark of language models on mus decisions with exact answers."
     },
     {
+      "name": "An AI plays Pokémon Platinum",
+      "status": "in progress, 2 of 8 badges on 1 January 2027",
+      "url": "https://diegoatencia.dev/platinum/",
+      "repo": "https://github.com/alektebel/poke-platinum",
+      "summary": "Language models play Pokémon Platinum by reading the game's memory as text. The page shows every badge, evolution, catch and setback of the run, with pictures."
+    },
+    {
       "name": "Primigenia",
       "status": "in progress, creature stage",
       "url": "https://diegoatencia.dev/primigenia/",

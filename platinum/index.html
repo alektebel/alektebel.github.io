@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI plays Pokémon Platinum</title>
+<meta name="description" content="A run of Pokémon Platinum played by language models: every badge, evolution, catch and setback, with pictures.">
+<link rel="canonical" href="https://diegoatencia.dev/platinum/">
+<meta property="og:title" content="An AI plays Pokémon Platinum">
+<meta property="og:description" content="Every badge, evolution, catch and setback of the run, with pictures.">
+<meta property="og:image" content="https://diegoatencia.dev/assets/personal/tiles/platinum.webp">
+<style>
+@font-face { font-family: Departure; src: url(fonts/departure-mono.woff2) format("woff2"); }
+@font-face { font-family: Schibsted; font-weight: 400; src: url(fonts/schibsted-400.woff2) format("woff2"); }
+@font-face { font-family: Schibsted; font-weight: 700; src: url(fonts/schibsted-700.woff2) format("woff2"); }
+:root { --platinum: #d5dae0; --shell: #aab3bd; --ink: #17202b; --soft: #46515f; --big: #735300; --small: #1b5796; --red: #ad1f17; --paper: #eef1f4; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+body { background: var(--platinum); color: var(--ink); font: 16px/1.45 Schibsted, "Noto Sans", sans-serif; }
+main, header, .band > div { max-width: 1320px; margin: auto; padding: 0 24px; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 32px; padding-top: 28px; padding-bottom: 28px; align-items: center; }
+h1 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; max-width: 20ch; }
+.lead { margin-top: 14px; font-size: 18px; color: var(--soft); max-width: 62ch; } .lead b { color: var(--ink); }
+.now { border: 6px solid var(--shell); border-radius: 10px; overflow: hidden; background: #000; position: relative; aspect-ratio: 4 / 3; }
+.now img { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; display: block; }
+.now span { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 4px; } .now.on span { background: var(--red); }
+h2 { font-size: 24px; line-height: 1.15; letter-spacing: -.01em; }
+.band { background: var(--ink); color: #fff; padding: 24px 0; }
+.gyms { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.gym { text-align: center; font-size: 14px; line-height: 1.35; color: #a9b4c0; } .gym b { display: block; color: #dfe5eb; font-size: 16px; }
+.gym svg { width: 64px; height: 64px; display: block; margin: 0 auto 8px; overflow: visible; } .gym path { fill: none; stroke: #5d6b7a; stroke-width: 2; stroke-dasharray: 4 4; }
+.gym.next path { stroke: #fff; } .gym.next b { color: #fff; } .gym.won path { fill: var(--c); stroke: #fff; stroke-dasharray: none; } .gym.won { color: #fff; }
+main { padding-top: 32px; padding-bottom: 64px; }
+.chart { margin: 14px 0 40px; } .chart svg { width: 100%; height: 300px; display: block; overflow: visible; }
+.chart text { font: 13px Schibsted, sans-serif; fill: var(--soft); } .chart .big { font-weight: 700; fill: var(--ink); }
+.sub { color: var(--soft); margin-top: 4px; max-width: 70ch; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; font-size: 15px; min-height: 40px; padding: 0 14px; border: 2px solid var(--shell); border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
+button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; } :focus-visible { outline: 3px solid var(--small); outline-offset: 2px; }
+.feed { display: grid; gap: 14px; }
+.m { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 18px; background: var(--paper); border-radius: 10px; overflow: hidden; align-items: center; }
+.m .pic { aspect-ratio: 4 / 3; background: #000; } .m img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.m h3 { font-size: 20px; line-height: 1.2; } .m p { color: var(--soft); margin-top: 4px; } .m .t { padding: 12px 16px 12px 0; }
+.m.badge { background: var(--big); color: #fff; } .m.badge p { color: #fff; }
+.m.setback, .m.defeat { background: none; border: 2px solid var(--shell); } .m.setback { grid-template-columns: 1fr; } .m.setback .t { padding: 10px 16px; } .m.setback h3 { font-size: 16px; } .m.defeat h3 { color: var(--red); }
+.m.new { animation: land 1.6s ease-out; } @keyframes land { from { box-shadow: 0 0 0 12px var(--red); } to { box-shadow: 0 0 0 0 transparent; } }
+.places { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; } .places figure { width: 112px; font-size: 13px; line-height: 1.3; color: var(--soft); align-self: start; } .places img { width: 112px; height: 84px; border-radius: 6px; display: block; background: #000; image-rendering: pixelated; margin-bottom: 4px; }
+aside { display: grid; gap: 32px; }
+.team { display: grid; gap: 10px; margin-top: 12px; } .team div { display: grid; grid-template-columns: 1fr auto; } .team i { grid-column: 1 / -1; height: 8px; background: var(--shell); } .team u { display: block; height: 100%; background: #2f8f3a; }
+.dex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin-top: 12px; } .dex figure { font-size: 14px; line-height: 1.3; color: var(--soft); } .dex b { display: block; color: var(--ink); }
+.dex .s { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #fff; position: relative; margin-bottom: 5px; } .dex img { position: absolute; image-rendering: pixelated; width: 312%; left: -8.5%; top: -25%; }
+.dex .field img { width: 300%; left: -112%; top: -58%; } .dex .front img { width: 300%; left: -33%; top: -80%; } .dex .lost .s { filter: grayscale(1); opacity: .55; }
+.m .pic:has(img.none), .places img.none { visibility: hidden; }
+@media (max-width: 980px) { .page { grid-template-columns: minmax(0, 1fr); } aside { order: -1; } .dex { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } }
+@media (max-width: 760px) { header { grid-template-columns: minmax(0, 1fr); } .now { max-width: 256px; } .gyms { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 20px; } .m { grid-template-columns: 120px minmax(0, 1fr); gap: 12px; } .m h3 { font-size: 17px; } main, header, .band > div { padding-left: 16px; padding-right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .m.new { animation: none; } }
+.home { max-width: 1320px; margin: auto; padding: 20px 24px 0; } .home a, .links a { color: var(--small); display: inline-block; padding: 8px 16px 8px 0; }
+@media (max-width: 760px) { .home { padding-left: 16px; } }
+</style>
+<nav class="home" aria-label="Site"><a href="/">diego rodríguez atencia</a></nav>
+<header>
+  <div><h1 id="title">Loading the run</h1><p class="lead">An AI plays Pokémon Platinum by reading the game's memory as text. Claude Opus sets the big goals, Claude Sonnet splits them into steps, a 14B model on a laptop makes each choice, and plain code walks and presses the buttons. It only gets to see the screen when it is stuck.</p>
+  <p class="links"><a href="https://github.com/alektebel/poke-platinum">Code</a> <a href="https://cdn.jsdelivr.net/gh/alektebel/poke-platinum@main/docs/video.mp4">Video of an earlier run</a></p><p class="lead" id="lead"></p></div>
+  <div class="now" id="now"><img id="screen" alt="The newest picture of the run"><span id="state">Off</span></div>
+</header>
+<section class="band" aria-label="Gyms"><div class="gyms" id="gyms"></div></section>
+<main>
+  <h2>How strong the lead Pokémon gets</h2>
+  <p class="sub">Its level after each battle. The width is timesteps, the console frames its actions used, so flat stretches are time without growing. A drop means that another Pokémon went first.</p>
+  <div class="chart"><svg id="chart" role="img" aria-label="Level of the lead Pokémon against timesteps"></svg></div>
+  <div class="page">
+    <section>
+      <div class="top"><h2>What happened, newest first</h2><div class="pick" id="pick"></div></div>
+      <div class="feed" id="feed"></div>
+    </section>
+    <aside>
+      <section id="team-box"><h2>The team</h2><div class="team" id="team"></div></section>
+      <section><h2 id="dex-title">Pokédex</h2><p class="sub" id="dex-sub"></p><div class="dex" id="dex"></div></section>
+    </aside>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const put = (id, html) => { const e = $(id); if (e.last !== html) { e.innerHTML = html; e.last = html; } };
+const num = n => Math.round(n).toLocaleString("en");
+const day = t => new Date(t * 1000).toDateString();
+const clock = t => (day(t) === day(Date.now() / 1000) ? "" : new Date(t * 1000).toLocaleDateString("en", { month: "short", day: "numeric" }) + ", ") + new Date(t * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const ago = s => s < 90 ? "a moment" : s < 5400 ? Math.round(s / 60) + " minutes" : s < 172800 ? (s / 3600).toFixed(1).replace(".0", "") + " hours" : Math.round(s / 86400) + " days";
+const SHAPES = ["M32 6 58 24 48 56 16 56 6 24Z", "M32 4C48 14 60 28 56 44 48 60 16 60 8 44 4 28 16 14 32 4Z", "M32 4 42 24 62 32 42 40 32 60 22 40 2 32 22 24Z", "M8 12H56V40L32 60 8 40Z", "M6 22C18 8 28 34 40 20 48 12 58 18 58 26V54H6Z", "M10 10H54L46 32 54 54H10L18 32Z", "M32 2 40 18 58 17 48 32 58 47 40 46 32 62 24 46 6 47 16 32 6 17 24 18Z", "M32 4 38 22 56 12 46 30 62 38 44 42 46 60 32 48 18 60 20 42 2 38 18 30 8 12 26 22Z"];
+const COLORS = ["#b5813a", "#3f9a4b", "#8d5fc0", "#c9553d", "#2f7fc4", "#7f8c99", "#58b4cf", "#e0b020"];
+const GROUPS = { All: null, Gyms: ["gym", "badge", "defeat", "champion"], Pokémon: ["starter", "caught", "got", "evolution", "move"], Items: ["item"], Places: ["place", "gym"], Setbacks: ["setback", "defeat"] };
+let show = "All", known = null, d = null;
+
+$("pick").innerHTML = Object.keys(GROUPS).map(g => `<button id="show-${g}" data-g="${g}" aria-pressed="${g === show}">${g}</button>`).join("");
+$("pick").onclick = e => { const g = e.target.dataset.g; if (!g) return; show = g; for (const b of $("pick").children) b.setAttribute("aria-pressed", b.dataset.g === g); feed(); };
+document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.p) { i.classList.add("none");  } }, true);
+document.addEventListener("load", e => e.target.classList && e.target.classList.remove("none"), true);
+const pic = m => `<img data-p="${esc(m.id)}" src="pictures/${esc(m.id)}.webp" loading="lazy" alt="">`;
+
+function head() {
+  const won = d.gyms.filter(g => g.won), next = d.gyms.find(g => !g.won), inside = next && next.first;
+  $("title").textContent = !d.run ? "No run yet" : d.moments.some(m => m.kind === "champion") ? "The game is completed" : `${won.length ? won.length + " of 8 badges" : "No badge yet"}, ${inside ? next.leader + " is next" : "on the way to " + (next ? next.city : "the League")}`;
+  document.title = `${won.length}/8 badges, ${d.dex.have.length} caught`;
+  const last = d.moments.filter(m => m.kind !== "setback" && m.kind !== "defeat").at(-1);
+  put("lead", d.start ? `<b>${num(d.steps)} timesteps</b> in ${ago(d.now - d.start)}. ${d.places} places visited, ${d.dex.have.length} Pokémon caught.` + (last ? ` Last new thing: <b>${esc(last.title)}</b>, ${clock(last.t)}.` : "") + (inside && next.entries > 1 ? ` It has gone into ${esc(next.leader)}'s Gym ${num(next.entries)} times and ${next.fights ? (next.fights === 1 ? "fought once" : "fought " + next.fights + " times") : "has not fought yet"}.` : "") : "");
+  const on = d.alive; $("now").classList.toggle("on", on); $("state").textContent = `Stopped ${clock(d.now)}`;
+}
+function gyms() {
+  const next = d.gyms.findIndex(g => !g.won);
+  put("gyms", d.gyms.map((g, i) => `<div class="gym ${g.won ? "won" : i === next ? "next" : ""}" style="--c:${COLORS[i]}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${SHAPES[i]}"/></svg><b>${esc(g.leader)}</b>${esc(g.city)}<br>${g.won ? `won ${clock(g.won.t)}<br>${num(g.won.steps)} steps` : g.lost ? "won, then lost with an older save" : g.fights ? `fought ${g.fights === 1 ? "once" : g.fights + " times"}, not won` : g.first ? "entered, not fought" : esc(g.type) + " type"}</div>`).join(""));
+}
+function chart() {
+  const svg = $("chart"), W = svg.clientWidth, H = 300, L = 34, R = 14, T = 78, B = 26, pts = d.levels;
+  if (!pts.length || !W) return put("chart", `<text x="0" y="40">No battles yet</text>`);
+  const maxX = Math.max(d.steps, 1), top = Math.ceil((Math.max(...pts.map(p => p[1])) + 1) / 5) * 5, x = v => L + v / maxX * (W - L - R), y = v => H - B - v / top * (H - T - B);
+  let s = "", path = "", lead = 0;
+  for (let l = 0; l <= top; l += top > 40 ? 20 : top > 20 ? 10 : 5) s += `<line x1="${L}" x2="${W - R}" y1="${y(l)}" y2="${y(l)}" stroke="var(--shell)"/><text x="0" y="${y(l) + 4}">${l ? "L" + l : ""}</text>`;
+  const step = [25e3, 5e4, 1e5, 25e4, 5e5, 1e6, 2e6, 5e6].find(q => maxX / q <= W / 110) || 1e7;
+  for (let v = step; v <= maxX; v += step) s += `<text x="${x(v)}" y="${H - 4}" text-anchor="middle">${v >= 1e6 ? v / 1e6 + "M" : v / 1e3 + "k"}</text>`;
+  /* the strongest so far, session after session; going back to a save shows as a drop */
+  let prev = null; for (const p of pts) { const same = prev && p[0] - prev[0] < 5e4; if (p[1] < lead - 3 && same) continue; path += prev ? `H${x(p[0]).toFixed(1)}V${y(p[1]).toFixed(1)}` : `M${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`; lead = p[1]; prev = p; }
+  s += `<path d="${path}H${x(maxX)}V${y(0)}H${x(pts[0][0])}Z" fill="#1b579622"/><path d="${path}H${x(maxX)}" fill="none" stroke="var(--small)" stroke-width="3" stroke-linejoin="round"/>`;
+  for (const m of d.moments.filter(m => m.kind === "setback")) s += `<line x1="${x(m.steps)}" x2="${x(m.steps)}" y1="${T}" y2="${H - B}" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 4"><title>${esc(m.title)}</title></line>`;
+  const rows = [-1e9, -1e9, -1e9, -1e9], want = { badge: 3, evolution: 3, champion: 3, defeat: 2, starter: 2, gym: 2, move: 1, caught: 1, setback: 1 };
+  const short = m => ({ gym: "Reached " + (m.place || "").replace(/ City Gym.*/, " Gym"), starter: m.species, caught: m.species, evolution: m.species, defeat: "Lost", move: m.title.split(" to ")[0], badge: m.title.split(" won")[0], champion: "Completed", setback: "Went back" }[m.kind]);
+  for (const m of d.moments.filter(m => want[m.kind])) {
+    const t = short(m), w = t.length * 7.4 + 10, right = x(m.steps) + w > W, at = right ? x(m.steps) - w : x(m.steps), r = rows.findIndex(e => at > e);
+    if (r < 0) continue;
+    rows[r] = at + w; const ty = 14 + r * 17, c = m.kind === "defeat" || m.kind === "setback" ? "var(--red)" : "var(--ink)";
+    if (m.kind !== "setback") s += `<line x1="${x(m.steps)}" x2="${x(m.steps)}" y1="${ty + 4}" y2="${H - B}" stroke="${c}" stroke-opacity=".28"/>`;
+    s += `<text class="${want[m.kind] > 1 ? "big" : ""}" style="fill:${c}" x="${right ? x(m.steps) - 3 : x(m.steps) + 3}" y="${ty}" text-anchor="${right ? "end" : "start"}">${esc(t)}<title>${esc(m.title)}, ${num(m.steps)} timesteps</title></text>`;
+  }
+  put("chart", s);
+}
+function feed() {
+  const ms = d.moments.filter(m => !GROUPS[show] || GROUPS[show].includes(m.kind)).slice().reverse();
+  let html = "", places = []; const back = [];
+  const flush = () => { if (places.length) html += `<div class="places">${places.map(m => `<figure>${pic(m)}${esc(m.title)}</figure>`).join("")}</div>`; places = []; };
+  for (const m of ms) {
+    if (m.kind === "place") { places.push(m); continue; }
+    flush();
+    if (m.kind === "setback") { const l = back.at(-1); if (l && l.at === ms.indexOf(m) - 1) { l.at++; l.n++; l.from = m; } else back.push({ at: ms.indexOf(m), n: 1, to: m, from: m, slot: html.length, id: m.id }); if (back.at(-1).n > 1) html = html.slice(0, back.at(-1).slot); }
+    const run = m.kind === "setback" && back.at(-1), many = run && run.n > 1;
+    const fresh = known && !known.has(m.id), party = m.party && m.party.length && m.kind !== "start" ? `<p>${esc(m.party.join(", "))}</p>` : "";
+    html += `<article class="m ${esc(m.kind)}${fresh ? " new" : ""}">${m.kind === "setback" ? "" : `<div class="pic">${pic(m)}</div>`}<div class="t"><h3>${esc((m.kind === "item" ? "Got " : m.kind === "move" ? "Taught " : "") + (many ? `Got stuck and went back to an older save ${run.n} times` : m.title))}</h3><p>${many ? `${clock(run.from.t)} to ${clock(run.to.t)} · ${num(run.from.steps)} to ${num(run.to.steps)} timesteps` : [m.place && m.kind !== "gym" ? esc(m.place) : "", clock(m.t), num(m.steps) + " timesteps"].filter(Boolean).join(" · ")}</p>${party}</div></article>`;
+  }
+  flush();
+  put("feed", html || "<p>Nothing of this kind yet.</p>");
+}
+function side() {
+  $("team-box").hidden = !d.team.length;
+  put("team", d.team.map(p => `<div><b>${esc(p.species)}</b><span>level ${p.level}</span></div>`).join(""));
+  $("dex-title").textContent = `Pokédex: ${d.dex.have.length} of 210`;
+  $("dex-sub").textContent = `${d.dex.seen ?? 0} seen.` + (d.dex.lost.length ? ` ${d.dex.lost.join(", ")}: caught, but lost when the game went back to an older save.` : "");
+  const by = Object.fromEntries(d.moments.filter(m => m.species).map(m => [m.species, m])), all = [...new Set([...Object.keys(by), ...d.dex.have])];
+  put("dex", all.map(s => { const m = by[s]; return `<figure class="${d.dex.have.includes(s) ? "" : "lost"}"><div class="s ${m && m.kind === "evolution" ? "field" : m && m.kind === "starter" ? "front" : ""}">${m ? pic(m) : ""}</div><b>${esc(s)}</b>${m ? esc(m.kind === "evolution" ? "evolved" : m.place || "") : ""}</figure>`; }).join(""));
+}
+async function load() {
+  try { const r = await fetch("data.json"); if (!r.ok) throw 0; d = await r.json(); head(); gyms(); chart(); feed(); side(); $("screen").src = `pictures/${d.moments.filter(m => m.picture).at(-1).id}.webp`; known = new Set(d.moments.map(m => m.id)); }
+  catch { $("now").classList.remove("on"); $("title").textContent = "The run could not be loaded"; }
+}
+function screen() {
+  if (document.hidden || !d || !d.alive) return setTimeout(screen, 2000);
+  const i = new Image(); i.onload = () => { $("screen").src = i.src; setTimeout(screen, 700); }; i.onerror = () => setTimeout(screen, 3000); i.src = "/screen?" + Date.now();
+}
+const ro = new ResizeObserver(() => d && chart()); ro.observe($("chart"));
+load();
+}
+</script>
+</html>
